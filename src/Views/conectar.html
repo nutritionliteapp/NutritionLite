@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
+    <title>Conectar aplicativo — NutritionLite</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/conectar.css">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#047857">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="/css/tema.css">
+    <script src="/scripts/conectar.js" defer></script>
+    <script src="/scripts/pwa.js" defer></script>
+</head>
+<body>
+    <main class="cx" aria-live="polite">
+        <header class="cx-topo">
+            <img src="/imgs/logos/logo.png" alt="" class="cx-logo" width="44" height="44">
+            <span class="cx-marca">NutritionLite</span>
+        </header>
+
+        <section class="cx-cartao" id="carregando">
+            <p class="cx-sub">Carregando…</p>
+        </section>
+
+        <section class="cx-cartao" id="erro" hidden>
+            <h1>Não foi possível conectar</h1>
+            <p class="cx-sub" id="erroTexto"></p>
+            <a class="cx-btn cx-btn--sec" href="/">Ir para o NutritionLite</a>
+        </section>
+
+        <section class="cx-cartao" id="entrar" hidden>
+            <h1>Entre na sua conta NutritionLite</h1>
+            <p class="cx-sub">para continuar no <strong class="nome-app"></strong>.</p>
+            <form id="formEntrar" novalidate>
+                <label for="email">E-mail</label>
+                <input id="email" name="email" type="email" autocomplete="email" required>
+                <label for="senha">Senha</label>
+                <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+                <p class="cx-msg" id="msgEntrar" role="alert"></p>
+                <button class="cx-btn" type="submit">Entrar</button>
+            </form>
+            <p class="cx-rodape">Não tem conta? <a href="/login" id="linkCadastro">Crie grátis no NutritionLite</a>.</p>
+        </section>
+
+        <section class="cx-cartao" id="autorizar" hidden>
+            <div class="cx-pessoa">
+                <span class="cx-avatar" id="avatar" aria-hidden="true"></span>
+                <div>
+                    <strong id="nomeUsuario"></strong>
+                    <span class="cx-sub" id="emailUsuario"></span>
+                </div>
+            </div>
+            <h1><span class="nome-app"></span> quer usar sua conta NutritionLite</h1>
+            <p class="cx-sub">Com isso, ele poderá ver:</p>
+            <ul class="cx-lista">
+                <li>Seu nome, e-mail e foto de perfil</li>
+                <li>Peso, altura, idade, sexo e nível de atividade</li>
+                <li>Seu objetivo e metas</li>
+                <li>As calorias registradas no diário (para comparar com o gasto nos treinos)</li>
+            </ul>
+            <p class="cx-sub">Ele não vê sua senha e não altera nada no NutritionLite.</p>
+            <p class="cx-msg" id="msgAutorizar" role="alert"></p>
+            <button class="cx-btn" type="button" id="btnPermitir">Continuar como <span id="primeiroNome"></span></button>
+            <div class="cx-acoes">
+                <button class="cx-link" type="button" id="btnOutraConta">Usar outra conta</button>
+                <a class="cx-link" id="btnCancelar" href="/">Cancelar</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

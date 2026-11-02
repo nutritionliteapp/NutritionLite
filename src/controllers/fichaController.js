@@ -1,5 +1,11 @@
 const { validationResult } = require('express-validator');
 const { sql, poolPromise } = require('../config/db');
+const alimentosBase = require('../services/alimentosBase');
+
+/** Banco ainda com a trava antiga (só alimentos da TACO): erro 547 na chave estrangeira de alimento_id. */
+const MSG_MIGRACAO_FICHA =
+  'Este alimento ainda não pode entrar em fichas neste servidor. Peça ao administrador para rodar "npm run migrar" (migration 010).';
+const ehTravaDeAlimento = (err) => Boolean(err) && err.number === 547 && /FK_fichaAlimentos_tbltacoNL/i.test(String(err.message));
 const logger = require('../utils/logger');
 const {
   normalizeFichaItem,
@@ -47,7 +53,7 @@ async function resolveAlimentosComQuantidade(transaction, alimentosRaw) {
 
   const result = await request.query(
     `SELECT id_alimento, nome_alimento, energia_kcal, proteina, carboidratos, lipideos, fibra_alimentar
-     FROM tbltacoNL WHERE CAST(id_alimento AS NVARCHAR(100)) IN (${placeholders})`
+     FROM ${await alimentosBase.tabela()} WHERE CAST(id_alimento AS NVARCHAR(100)) IN (${placeholders})`
   );
 
   const byId = new Map(
@@ -174,6 +180,7 @@ const criarFicha = async (req, res) => {
       /* ignore */
     }
     logger.error(`criarFicha: ${error.message}`);
+    if (ehTravaDeAlimento(error)) return res.status(503).json({ mensagem: MSG_MIGRACAO_FICHA, migracao_pendente: true });
     const status = error.status || 500;
     return res.status(status).json({
       mensagem:
@@ -379,6 +386,7 @@ const atualizarFicha = async (req, res) => {
       /* ignore */
     }
     logger.error(`atualizarFicha: ${error.message}`);
+    if (ehTravaDeAlimento(error)) return res.status(503).json({ mensagem: MSG_MIGRACAO_FICHA, migracao_pendente: true });
     const status = error.status || 500;
     return res.status(status).json({
       mensagem:

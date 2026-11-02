@@ -1,0 +1,17 @@
+/* Card "Treino de hoje" (WorkoutLite) na home. Cores pelos tokens do NutritionLite; o laranja identifica o WorkoutLite. */
+.treino-hoje-card { border: 1px solid var(--nl-line); }
+.treino-hoje-card .card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.treino-hoje-origem {
+    font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+    background: #fff1e6; color: #9a3412;
+}
+html[data-theme="dark"] .treino-hoje-origem { background: #3a2213; color: #fdba74; }
+.treino-hoje-numeros { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 8px; }
+.treino-hoje-numeros strong { font-size: 2rem; line-height: 1; font-weight: 800; color: var(--nl-ink-900); }
+.treino-hoje-numeros span { color: var(--nl-ink-600); font-weight: 600; }
+.treino-hoje-texto { margin: 0 0 14px; color: var(--nl-ink-700); line-height: 1.5; }
+.treino-hoje-acao {
+    display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px;
+    background: var(--nl-fill-ink); color: #fff; font-weight: 700; text-decoration: none;
+}
+.treino-hoje-acao:hover { background: var(--nl-fill-ink-hover); }

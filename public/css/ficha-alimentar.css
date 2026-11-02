@@ -524,3 +524,9 @@ body {
 .header { background: linear-gradient(135deg, #047857 0%, #059669 100%); }
 .btn-primary { background: var(--nl-action); }
 .btn-primary:hover:not(:disabled) { background: var(--nl-action-hover); }
+
+/* Base de alimentos por região e medidas caseiras */
+.regiao-ficha { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--nl-ink-600); font-size: 0.9rem; font-weight: 600; }
+.regiao-ficha[hidden] { display: none; }
+.regiao-ficha select { flex: 1; min-width: 0; max-width: 360px; padding: 10px 12px; border: 1px solid var(--nl-line); border-radius: 12px; background: var(--nl-surface); color: var(--nl-ink-800); font: inherit; }
+.chip-medida { max-width: 180px; padding: 6px 8px; border: 1px solid var(--nl-line); border-radius: 10px; background: var(--nl-surface); color: var(--nl-ink-800); font: inherit; font-size: 0.8rem; }

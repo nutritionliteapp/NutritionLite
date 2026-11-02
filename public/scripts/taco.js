@@ -13,6 +13,14 @@ const limiteInfo = document.getElementById('limiteInfo');
 
 let debounceTimer = null;
 let cotaEsgotada = false;
+let regiao = 'BR';
+
+// Quem criou cada base (citação exigida pelas licenças) e o que ela cobre.
+const FONTES_DA_REGIAO = {
+    BR: 'Fontes: TACO (NEPA/Unicamp, 4ª ed.) e IBGE, Pesquisa de Orçamentos Familiares 2008-2009. Valores por 100 g.',
+    US: 'Fonte: USDA FoodData Central, SR Legacy (domínio público). Valores por 100 g; nomes em inglês.',
+    EU: 'Fonte: ANSES-CIQUAL 2020, tabela francesa de composição de alimentos (Licence Ouverte). Valores por 100 g; nomes em inglês.',
+};
 
 // Repetir a mesma busca não deve gastar a cota do visitante.
 const cacheBuscas = new Map();
@@ -50,12 +58,12 @@ function mostrarEsgotado(info) {
 
 // Resultado: { itens } em sucesso, { esgotado: info } quando a cota do dia acabou.
 async function buscarAlimentos(termo) {
-    const chave = termo.toLowerCase();
+    const chave = regiao + '|' + termo.toLowerCase();
     if (cacheBuscas.has(chave)) return { itens: cacheBuscas.get(chave) };
 
     try {
         const q = encodeURIComponent(termo);
-        const res = await fetch(`/api/alimentos/consulta?busca=${q}`, { headers: cabecalhosAuth() });
+        const res = await fetch(`/api/alimentos/consulta?busca=${q}&regiao=${encodeURIComponent(regiao)}`, { headers: cabecalhosAuth() });
 
         if (res.status === 429) {
             const corpo = await res.json().catch(() => ({}));
@@ -83,6 +91,11 @@ async function buscarAlimentos(termo) {
     }
 }
 
+// A TACO usa hífen no lugar de espaço ("Carne-bovina-cozido"): na tela fica "Carne bovina cozido".
+function nomeLegivel(nome) {
+    return String(nome || '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
 function renderTable(data) {
     tableBody.innerHTML = '';
 
@@ -103,7 +116,7 @@ function renderTable(data) {
     data.forEach((item) => {
         const row = document.createElement('tr');
         const values = [
-            item.nome_alimento || item.nome || '',
+            item.fonte && item.fonte !== 'TACO' ? (item.nome_alimento || item.nome || '') : nomeLegivel(item.nome_alimento || item.nome),
             item.energia_kcal ?? item.kcal ?? '',
             item.proteina ?? item.prot ?? '',
             item.lipideos ?? item.lip ?? '',
@@ -116,12 +129,48 @@ function renderTable(data) {
         values.forEach((v, i) => {
             const td = document.createElement('td');
             td.textContent = v === null || v === undefined ? '' : String(v);
+            if (i === 0 && item.fonte && item.fonte !== 'TACO') {
+                const origem = document.createElement('small');
+                origem.className = 'fonte-tag';
+                origem.textContent = item.fonte;
+                td.appendChild(origem);
+            }
             if (ROTULOS[i]) td.setAttribute('data-label', ROTULOS[i]);
             row.appendChild(td);
         });
         tableBody.appendChild(row);
     });
 }
+
+function mostrarFonte() {
+    const el = document.getElementById('fonteInfo');
+    if (el) el.textContent = FONTES_DA_REGIAO[regiao] || '';
+}
+
+// Base de alimentos por região (Brasil, EUA, Europa): só aparece quando o servidor tem mais de uma.
+(function iniciarRegiao() {
+    const campo = document.getElementById('regiaoCampo');
+    const sel = document.getElementById('regiaoSelect');
+    mostrarFonte();
+    if (!campo || !sel) return;
+    let salva = null;
+    try { salva = localStorage.getItem('nl-regiao'); } catch (_) { /* sem armazenamento */ }
+    fetch('/api/alimentos/regioes').then((r) => r.json()).then((d) => {
+        const regioes = (d && d.regioes) || [];
+        regiao = regioes.some((r) => r.codigo === salva) ? salva : (d.padrao || 'BR');
+        mostrarFonte();
+        if (regioes.length < 2) return;
+        regioes.forEach((r) => sel.appendChild(new Option(`${r.nome} (${r.fonte})`, r.codigo)));
+        sel.value = regiao;
+        campo.hidden = false;
+    }).catch(() => { /* fica no Brasil */ });
+    sel.addEventListener('change', () => {
+        regiao = sel.value;
+        try { localStorage.setItem('nl-regiao', regiao); } catch (_) { /* ok */ }
+        mostrarFonte();
+        searchInput.dispatchEvent(new Event('input'));
+    });
+})();
 
 // Saldo inicial: visitante vê quantas consultas ainda tem (ou o aviso, se já acabaram); logado não vê nada.
 if (window.NLLimite) {
@@ -152,7 +201,7 @@ searchInput.addEventListener('input', (e) => {
     }
 
     // Cota do dia já esgotada e busca ainda não feita: nem tenta (o servidor recusaria).
-    if (cotaEsgotada && !cacheBuscas.has(term.toLowerCase())) {
+    if (cotaEsgotada && !cacheBuscas.has(regiao + '|' + term.toLowerCase())) {
         esconderResultados();
         return;
     }

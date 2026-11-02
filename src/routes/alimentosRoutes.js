@@ -56,6 +56,10 @@ router.get('/', authMiddleware, alimentosController.listarAlimentos);
 // Rota pública para consulta simples usada pela página TACO.
 // Visitante: cota diária (padrão 5); logado (Bearer válido): ilimitado.
 router.get('/consulta', limiteDiarioVisitante('taco'), alimentosController.listarAlimentos);
+// Regiões de alimentos disponíveis (Brasil/TACO, EUA/USDA, Europa/CIQUAL).
+router.get('/regioes', alimentosController.listarRegioes);
+// Medidas caseiras ("1 colher de sopa" = 25 g) de um alimento, para o diário.
+router.get('/medidas/:id', alimentosController.medidasDoAlimento);
 
 /**
  * @swagger

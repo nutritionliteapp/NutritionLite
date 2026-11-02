@@ -1,4 +1,5 @@
 const { sql, poolPromise } = require('../config/db');
+const alimentosBase = require('../services/alimentosBase');
 const logger = require('../utils/logger');
 const { montarResumo } = require('../services/dashboardResumo');
 const { resumirDiario, resumirPeso } = require('../services/evolucao');
@@ -68,7 +69,7 @@ const obterResumo = async (req, res) => {
     let itensUltimaFicha = [];
     if (fichas.length > 0) {
       const fichaId = fichas[0].id;
-      const juncao = `LEFT JOIN tbltacoNL t ON CAST(t.id_alimento AS NVARCHAR(100)) = CAST(fa.alimento_id AS NVARCHAR(100))`;
+      const juncao = `LEFT JOIN ${await alimentosBase.tabela()} t ON CAST(t.id_alimento AS NVARCHAR(100)) = CAST(fa.alimento_id AS NVARCHAR(100))`;
       itensUltimaFicha = await comFallbackLegado(
         async () =>
           (

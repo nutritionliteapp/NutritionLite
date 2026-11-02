@@ -104,6 +104,11 @@
                     <h2>Adicionar Alimentos</h2>
                 </div>
 
+                <label class="regiao-ficha" id="regiaoCampo" hidden>
+                    <span>Base de alimentos</span>
+                    <select id="regiaoSelect"></select>
+                </label>
+
                 <div class="search-wrapper">
                     <div class="search-box">
                         <i class='bx bx-search'></i>
@@ -205,10 +210,48 @@
             }
         });
 
+        // Medidas caseiras ("1 colher de sopa" = 25 g) do alimento; chegam depois e viram um seletor ao lado das gramas.
+        async function carregarMedidas(alimento) {
+            if (!alimento.food_id || alimento.medidas) return;
+            try {
+                const res = await fetch(`/api/alimentos/medidas/${encodeURIComponent(alimento.food_id)}`);
+                if (!res.ok) return;
+                const lista = await res.json();
+                if (Array.isArray(lista) && lista.length && alimentosSelecionados.includes(alimento)) {
+                    alimento.medidas = lista;
+                    if (alimento.medidaIdx === undefined) { alimento.medidaIdx = -1; alimento.qtdMedida = 1; }
+                    atualizarListaAlimentos();
+                }
+            } catch (_) { /* sem medidas: continua em gramas */ }
+        }
+
+        // Base de alimentos por região (Brasil, EUA, Europa); a escolha fica no aparelho e vale em todas as telas.
+        let regiaoAtual = 'BR';
+        (async function iniciarRegiao() {
+            const campo = document.getElementById('regiaoCampo');
+            const sel = document.getElementById('regiaoSelect');
+            let salva = null;
+            try { salva = localStorage.getItem('nl-regiao'); } catch (_) { /* sem armazenamento */ }
+            try {
+                const d = await (await fetch('/api/alimentos/regioes')).json();
+                const regioes = (d && d.regioes) || [];
+                regiaoAtual = regioes.some((r) => r.codigo === salva) ? salva : (d.padrao || 'BR');
+                if (regioes.length < 2) return;
+                regioes.forEach((r) => sel.appendChild(new Option(`${r.nome} (${r.fonte})`, r.codigo)));
+                sel.value = regiaoAtual;
+                campo.hidden = false;
+            } catch (_) { /* fica no Brasil */ }
+            sel.addEventListener('change', () => {
+                regiaoAtual = sel.value;
+                try { localStorage.setItem('nl-regiao', regiaoAtual); } catch (_) { /* ok */ }
+                if (searchInput.value.trim().length >= 2) buscarAlimentos(searchInput.value.trim());
+            });
+        })();
+
         // Função para buscar alimentos
         async function buscarAlimentos(termo) {
             try {
-                const res = await fetch(`/api/alimentos/consulta?busca=${encodeURIComponent(termo)}`, {
+                const res = await fetch(`/api/alimentos/consulta?busca=${encodeURIComponent(termo)}&regiao=${encodeURIComponent(regiaoAtual)}`, {
                     headers: { 'Authorization': `Bearer ${token}` } // logado: consultas ilimitadas
                 });
                 if (!res.ok) return;
@@ -250,9 +293,11 @@
                 const alimento = alimentos[idx];
                 const strong = item.querySelector('strong');
                 const small = item.querySelector('small');
-                if (strong) strong.textContent = alimento.nome_alimento || '';
+                // só a TACO usa hífen no lugar de espaço no nome
+                const legivel = (!alimento.fonte || alimento.fonte === 'TACO') ? String(alimento.nome_alimento || '').replace(/-/g, ' ') : (alimento.nome_alimento || '');
+                if (strong) strong.textContent = legivel;
                 if (small) {
-                    small.textContent = `${alimento.energia_kcal || 0} kcal • ${alimento.proteina || 0}g proteína (por 100g)`;
+                    small.textContent = `${alimento.energia_kcal || 0} kcal • ${alimento.proteina || 0}g proteína (por 100g)` + (alimento.fonte ? ` • ${alimento.fonte}` : '');
                 }
             });
 
@@ -278,14 +323,18 @@
                 return;
             }
 
-            alimentosSelecionados.push({
+            const novo = {
                 food_id: alimento.food_id,
                 nome_alimento: alimento.nome_alimento,
                 quantity_g: alimento.quantity_g || 100,
                 meal_type: alimento.meal_type || null,
-            });
+                medidaIdx: -1,
+                qtdMedida: 1,
+            };
+            alimentosSelecionados.push(novo);
             atualizarListaAlimentos();
             atualizarEstadoBotao();
+            carregarMedidas(novo);
         }
 
         // Remover alimento da lista
@@ -316,26 +365,64 @@
                 span.textContent = `${alimento.nome_alimento} (${alimento.quantity_g}g)`;
                 const input = document.createElement('input');
                 input.type = 'number';
-                input.min = '1';
-                input.max = '5000';
-                input.value = alimento.quantity_g;
-                input.title = 'Quantidade em gramas';
+                const medida = alimento.medidas && alimento.medidaIdx >= 0 ? alimento.medidas[alimento.medidaIdx] : null;
                 input.style.width = '70px';
-                input.addEventListener('change', () => {
-                    const v = Number(input.value);
-                    if (!Number.isFinite(v) || v < 1 || v > 5000) {
-                        input.value = alimento.quantity_g;
-                        return;
-                    }
-                    alimento.quantity_g = v;
-                    span.textContent = `${alimento.nome_alimento} (${alimento.quantity_g}g)`;
-                });
+                if (medida) {
+                    input.min = '0.5';
+                    input.max = '50';
+                    input.step = '0.5';
+                    input.value = alimento.qtdMedida;
+                    input.title = `Quantidade de ${medida.descricao}`;
+                    input.addEventListener('change', () => {
+                        const n = Number(input.value);
+                        if (!Number.isFinite(n) || n < 0.5 || n > 50) {
+                            input.value = alimento.qtdMedida;
+                            return;
+                        }
+                        alimento.qtdMedida = Math.round(n * 2) / 2;
+                        alimento.quantity_g = Math.min(5000, Math.max(1, Math.round(alimento.qtdMedida * medida.gramas)));
+                        atualizarListaAlimentos();
+                    });
+                } else {
+                    input.min = '1';
+                    input.max = '5000';
+                    input.value = alimento.quantity_g;
+                    input.title = 'Quantidade em gramas';
+                    input.addEventListener('change', () => {
+                        const v = Number(input.value);
+                        if (!Number.isFinite(v) || v < 1 || v > 5000) {
+                            input.value = alimento.quantity_g;
+                            return;
+                        }
+                        alimento.quantity_g = v;
+                        span.textContent = `${alimento.nome_alimento} (${alimento.quantity_g}g)`;
+                    });
+                }
+                let seletor = null;
+                if (alimento.medidas && alimento.medidas.length) {
+                    seletor = document.createElement('select');
+                    seletor.className = 'chip-medida';
+                    seletor.title = 'Medida';
+                    seletor.appendChild(new Option('gramas', '-1'));
+                    alimento.medidas.forEach((m, i) => seletor.appendChild(new Option(`${m.descricao} (${m.gramas} g)`, String(i))));
+                    seletor.value = String(medida ? alimento.medidaIdx : -1);
+                    seletor.addEventListener('change', () => {
+                        const i = Number(seletor.value);
+                        alimento.medidaIdx = i;
+                        if (i >= 0) {
+                            alimento.qtdMedida = 1;
+                            alimento.quantity_g = Math.min(5000, Math.max(1, Math.round(alimento.medidas[i].gramas)));
+                        }
+                        atualizarListaAlimentos();
+                    });
+                }
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.innerHTML = '<i class="bx bx-x"></i>';
                 btn.addEventListener('click', () => removerAlimento(alimento.food_id));
                 chip.appendChild(span);
                 chip.appendChild(input);
+                if (seletor) chip.appendChild(seletor);
                 chip.appendChild(btn);
                 alimentosContainer.appendChild(chip);
             });
@@ -394,6 +481,7 @@
 
                 atualizarListaAlimentos();
                 atualizarEstadoBotao();
+                alimentosSelecionados.slice(0, 40).forEach(carregarMedidas);
 
                 // Atualizar título da página para 'Editar Ficha Alimentar'
                 document.querySelector('.header h1').textContent = 'Editar Ficha Alimentar';

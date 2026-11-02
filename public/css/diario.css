@@ -183,3 +183,11 @@ body.modal-aberto { overflow: hidden; }
     .pend-qtd { flex: 1; }
 }
 @keyframes diarioFolha { from { transform: translateY(100%); } to { transform: none; } }
+
+/* Base de alimentos por região e medidas caseiras */
+.regiao-campo { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--nl-ink-600); font-size: 0.85rem; font-weight: 600; }
+.regiao-campo[hidden] { display: none; }
+.regiao-campo select { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--nl-line); border-radius: 10px; background: var(--nl-surface); color: var(--nl-ink-800); font: inherit; }
+.pend-qtd { flex-wrap: wrap; justify-content: flex-end; }
+.pend-medida { max-width: 190px; padding: 8px; border: 1px solid var(--nl-line); border-radius: 10px; background: var(--nl-surface); color: var(--nl-ink-800); font: inherit; font-size: 0.85rem; }
+.pend-equiv { color: var(--nl-ink-600); white-space: nowrap; }

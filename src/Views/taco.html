@@ -33,6 +33,10 @@
                 </svg>
                 <input type="text" id="searchInput" placeholder="Digite um alimento (ex: Arroz, Feijão, Chocolate)..." autocomplete="off">
             </div>
+            <label class="regiao-taco" id="regiaoCampo" hidden>
+                <span>Base de alimentos</span>
+                <select id="regiaoSelect"></select>
+            </label>
         </section>
 
         <!-- Aviso da cota diária (só aparece para visitantes) -->
@@ -81,6 +85,7 @@
                 <p>Comece digitando para buscar na tabela.</p>
             </div>
         </section>
+        <p class="fonte-info" id="fonteInfo"></p>
     </div>
 
     <script src="/scripts/domSafe.js"></script>

@@ -45,3 +45,10 @@ npm run migrar -- --todas
 ```
 
 Sem a 005 o site continua funcionando: o diário e o cardápio respondem 503 com a instrução acima e a cota de visitantes fica só em memória.
+
+
+## Migration 009: mais alimentos, regiões e medidas caseiras
+
+Cria `dbo.alimentosExtra`, `dbo.medidasCaseiras` e a view `dbo.vwAlimentos` (TACO + bases extras). **Não altera a `tbltacoNL`.**
+Depois de `npm run migrar`, carregue os dados com `npm run importar:alimentos` (veja `data/alimentos/README.md`).
+Sem a 009 o site segue só com a TACO (Brasil); com ela, aparece o seletor de região (Brasil, EUA, Europa) e as medidas caseiras no diário.

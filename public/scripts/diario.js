@@ -32,7 +32,7 @@
   ];
 
   var $ = function (id) { return document.getElementById(id); };
-  var estado = { data: hojeLocal(), resumo: null, pendentes: [], abaAtiva: 'foto', refeicaoAlvo: 'almoco' };
+  var estado = { data: hojeLocal(), resumo: null, pendentes: [], abaAtiva: 'foto', refeicaoAlvo: 'almoco', regiao: 'BR' };
 
   function hojeLocal() {
     // Brasília = UTC-3, igual ao servidor (o dia do diário não depende do fuso do aparelho)
@@ -331,19 +331,56 @@
       var qtd = el('label', 'pend-qtd');
       var input = document.createElement('input');
       input.type = 'number';
-      input.min = '1';
-      input.max = '5000';
-      input.step = '5';
-      input.inputMode = 'numeric';
-      input.value = p.quantidade_g;
-      input.setAttribute('aria-label', 'Quantidade em gramas de ' + p.nome);
-      input.addEventListener('change', function () {
-        var v = Math.round(Number(input.value));
-        p.quantidade_g = v >= 1 && v <= 5000 ? v : p.quantidade_g;
-        desenharPendentes();
-      });
+      var medida = p.medidas && p.medidaIdx >= 0 ? p.medidas[p.medidaIdx] : null;
+      if (medida) {
+        input.min = '0.5';
+        input.max = '50';
+        input.step = '0.5';
+        input.inputMode = 'decimal';
+        input.value = p.qtdMedida;
+        input.setAttribute('aria-label', 'Quantidade de ' + medida.descricao + ' de ' + p.nome);
+        input.addEventListener('change', function () {
+          var n = Number(input.value);
+          if (n >= 0.5 && n <= 50) {
+            p.qtdMedida = Math.round(n * 2) / 2;
+            p.quantidade_g = Math.min(5000, Math.max(1, Math.round(p.qtdMedida * medida.gramas)));
+          }
+          desenharPendentes();
+        });
+      } else {
+        input.min = '1';
+        input.max = '5000';
+        input.step = '5';
+        input.inputMode = 'numeric';
+        input.value = p.quantidade_g;
+        input.setAttribute('aria-label', 'Quantidade em gramas de ' + p.nome);
+        input.addEventListener('change', function () {
+          var v = Math.round(Number(input.value));
+          p.quantidade_g = v >= 1 && v <= 5000 ? v : p.quantidade_g;
+          desenharPendentes();
+        });
+      }
       qtd.appendChild(input);
-      qtd.appendChild(document.createTextNode(' g'));
+      if (p.medidas && p.medidas.length) {
+        var seletor = el('select', 'pend-medida');
+        seletor.setAttribute('aria-label', 'Medida de ' + p.nome);
+        seletor.appendChild(new Option('gramas', '-1'));
+        p.medidas.forEach(function (m, i) { seletor.appendChild(new Option(m.descricao + ' (' + fmt(m.gramas) + ' g)', String(i))); });
+        seletor.value = String(medida ? p.medidaIdx : -1);
+        seletor.addEventListener('change', function () {
+          var i = Number(seletor.value);
+          p.medidaIdx = i;
+          if (i >= 0) {
+            p.qtdMedida = 1;
+            p.quantidade_g = Math.min(5000, Math.max(1, Math.round(p.medidas[i].gramas)));
+          }
+          desenharPendentes();
+        });
+        qtd.appendChild(seletor);
+        if (medida) qtd.appendChild(el('small', 'pend-equiv', '= ' + fmt(p.quantidade_g) + ' g'));
+      } else {
+        qtd.appendChild(document.createTextNode(' g'));
+      }
       var rm = el('button', 'item-remover');
       rm.type = 'button';
       rm.setAttribute('aria-label', 'Tirar ' + p.nome);
@@ -404,7 +441,10 @@
           confianca: it.confianca,
           fonte: it.fonte,
           origem: 'foto',
+          medidaIdx: -1,
+          qtdMedida: 1,
         });
+        carregarMedidas(estado.pendentes[estado.pendentes.length - 1]);
       });
       if (r.refeicao_sugerida && !estado.refeicaoTravada) $('refeicaoSelect').value = r.refeicao_sugerida;
       msg.className = 'msg';
@@ -418,13 +458,47 @@
     });
   }
 
+  /* Medidas caseiras ("1 colher de sopa" = 25 g): chegam depois e viram um seletor ao lado das gramas. */
+  function carregarMedidas(p) {
+    if (!p.alimento_id || p.medidas) return;
+    api('/api/alimentos/medidas/' + encodeURIComponent(p.alimento_id)).then(function (lista) {
+      if (Array.isArray(lista) && lista.length && estado.pendentes.indexOf(p) >= 0) {
+        p.medidas = lista;
+        if (p.medidaIdx === undefined) { p.medidaIdx = -1; p.qtdMedida = 1; }
+        desenharPendentes();
+      }
+    }).catch(function () { /* sem medidas: continua em gramas */ });
+  }
+
+  /* Base de alimentos por região (Brasil, EUA, Europa); a escolha fica no aparelho e vale também na tela TACO. */
+  function iniciarRegiao() {
+    var campo = $('regiaoCampo');
+    var sel = $('regiaoSelect');
+    if (!campo || !sel) return;
+    var salva = null;
+    try { salva = localStorage.getItem('nl-regiao'); } catch (_) { /* sem armazenamento */ }
+    fetch('/api/alimentos/regioes').then(function (r) { return r.json(); }).then(function (d) {
+      var regioes = (d && d.regioes) || [];
+      estado.regiao = regioes.some(function (r) { return r.codigo === salva; }) ? salva : (d.padrao || 'BR');
+      if (regioes.length < 2) return;
+      regioes.forEach(function (r) { sel.appendChild(new Option(r.nome + ' (' + r.fonte + ')', r.codigo)); });
+      sel.value = estado.regiao;
+      campo.hidden = false;
+    }).catch(function () { /* fica no Brasil */ });
+    sel.addEventListener('change', function () {
+      estado.regiao = sel.value;
+      try { localStorage.setItem('nl-regiao', estado.regiao); } catch (_) { /* ok */ }
+      buscar($('buscaInput').value);
+    });
+  }
+
   /* Busca na TACO com espera (não dispara a cada tecla). */
   var temporizador = null;
   function buscar(texto) {
     var lista = $('buscaLista');
     var msg = $('buscaMsg');
     if (texto.trim().length < 2) { lista.textContent = ''; msg.textContent = ''; return; }
-    api('/api/diario/alimentos?q=' + encodeURIComponent(texto.trim())).then(function (itens) {
+    api('/api/diario/alimentos?q=' + encodeURIComponent(texto.trim()) + '&regiao=' + encodeURIComponent(estado.regiao)).then(function (itens) {
       lista.textContent = '';
       msg.textContent = itens.length ? '' : 'Nenhum alimento encontrado.';
       itens.forEach(function (a) {
@@ -432,10 +506,12 @@
         var b = el('button', 'busca-item');
         b.type = 'button';
         b.appendChild(el('span', 'item-nome', a.nome));
-        b.appendChild(el('small', '', fmt(a.kcal_100g) + ' kcal / 100 g'));
+        b.appendChild(el('small', '', fmt(a.kcal_100g) + ' kcal / 100 g' + (a.fonte ? ' · ' + a.fonte : '')));
         b.addEventListener('click', function () {
-          estado.pendentes.push({ nome: a.nome, alimento_id: a.id, quantidade_g: 100, kcal_por_g: a.kcal_100g / 100, fonte: 'TACO', origem: 'manual' });
+          var novo = { nome: a.nome, alimento_id: a.id, quantidade_g: 100, kcal_por_g: a.kcal_100g / 100, fonte: a.fonte || 'TACO', origem: 'manual', medidaIdx: -1, qtdMedida: 1 };
+          estado.pendentes.push(novo);
           desenharPendentes();
+          carregarMedidas(novo);
         });
         li.appendChild(b);
         lista.appendChild(li);
@@ -505,5 +581,6 @@
     })
     .catch(function () { /* mantém "Usuário" */ });
 
+  iniciarRegiao();
   atualizarTudo();
 })();

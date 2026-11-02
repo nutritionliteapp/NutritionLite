@@ -15,22 +15,16 @@ jest.mock('../src/config/db', () => {
         inputs: {},
         input(key, type, value) { this.inputs[key] = value; return this; },
         async query(q) {
-          if (q.includes('SELECT * FROM tbltacoNL')) {
-            return {
-              recordset: [
-                { id: 1, nome_alimento: 'banana', calorias: 89 },
-                { id: 2, nome_alimento: 'maçã', calorias: 52 },
-              ],
-            };
+          if (q.includes('OBJECT_ID')) return { recordset: [{}] }; // sem a view: só a TACO
+          const todos = [
+            { id: 1, nome_alimento: 'banana', calorias: 89 },
+            { id: 2, nome_alimento: 'maçã', calorias: 52 },
+          ];
+          if (q.includes('LIKE @b0')) {
+            const palavra = this.inputs.b0.replace(/%/g, '');
+            return { recordset: todos.filter((a) => a.nome_alimento.normalize('NFD').replace(/[^a-z]/g, '').includes(palavra)) };
           }
-          if (q.includes('WHERE nome_alimento LIKE')) {
-            const nome = this.inputs.nome.replace(/%/g, '').toLowerCase();
-            const all = [
-              { id: 1, nome_alimento: 'banana', calorias: 89 },
-              { id: 2, nome_alimento: 'maçã', calorias: 52 },
-            ];
-            return { recordset: all.filter(a => a.nome_alimento.toLowerCase().includes(nome)) };
-          }
+          if (q.includes('FROM tbltacoNL')) return { recordset: todos };
           return { recordset: [] };
         },
       };

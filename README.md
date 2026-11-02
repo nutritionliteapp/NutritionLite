@@ -31,6 +31,17 @@ As migrations ficam em `migrations/` e **nunca rodam sozinhas**: a aplicação n
 
 Azure SQL serverless pausa quando fica ocioso: o app tenta reconectar por até 60 s ao acordar (`DB_RETRY_WINDOW_MS`).
 
+## Base de alimentos
+
+A **TACO** (597 alimentos do Brasil) é a base principal. Para ter mais alimentos e escolher a região, o projeto traz bases públicas já tratadas em `data/alimentos/`: **IBGE** (~1.770 alimentos e preparações do Brasil que a TACO não tem, com medidas caseiras), **USDA** (EUA, ~7.800) e **CIQUAL** (Europa, ~3.180). Licenças e citações em [data/alimentos/README.md](data/alimentos/README.md).
+
+```bash
+npm run migrar               # migration 009 (tabelas novas + view; a TACO não é alterada)
+npm run importar:alimentos   # carrega as bases (pode repetir; usa transação)
+```
+
+A busca ignora acento, aceita as palavras em qualquer ordem ("bovina carne") e entende plural, gênero e nomes populares (macaxeira = mandioca).
+
 ## Publicar (checklist)
 
 1. `NODE_ENV=production` e `PUBLIC_URL` com o endereço final (usado nas prévias de compartilhamento e nos e-mails).

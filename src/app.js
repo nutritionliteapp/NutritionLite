@@ -32,7 +32,9 @@ const dashboardRoutes = require('./routes/dashboardRoutes');
 const diarioRoutes = require('./routes/diarioRoutes');
 const cardapioRoutes = require('./routes/cardapioRoutes');
 const lembreteRoutes = require('./routes/lembreteRoutes');
+const ssoRoutes = require('./routes/ssoRoutes');
 const socialRoutes = require('./routes/socialRoutes');
+const treinoRoutes = require('./routes/treinoRoutes');
 
 app.set('trust proxy', 1);
 
@@ -132,7 +134,9 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/diario', diarioRoutes);
 app.use('/api/cardapio', cardapioRoutes);
 app.use('/api/lembretes', lembreteRoutes);
+app.use('/api/sso', ssoRoutes);
 app.use('/api/auth', socialRoutes);
+app.use('/api/treino', treinoRoutes);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
 
 if (process.env.SENTRY_DSN && process.env.NODE_ENV !== 'test') {
@@ -220,6 +224,12 @@ app.get('/cardapio', (req, res) => {
 });
 
 app.get('/privacidade', paginaPublica('privacidade.html'));
+
+/* "Entrar com NutritionLite": tela de autorização dos apps parceiros (WorkoutLite) */
+app.get('/conectar', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.sendFile(path.join(__dirname, 'Views', 'conectar.html'));
+});
 
 /* /login.html, /home.html… → rota sem extensão (era 404 com a tela padrão do Express) */
 const PAGINAS = [

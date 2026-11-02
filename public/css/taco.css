@@ -463,3 +463,10 @@ tbody tr:last-child td {
     }
     tbody td:first-child::before { content: none; }
 }
+
+/* Base de alimentos por região e fonte dos dados */
+.regiao-taco { display: flex; align-items: center; gap: 10px; margin-top: 12px; color: var(--nl-ink-600); font-size: 0.9rem; font-weight: 600; }
+.regiao-taco[hidden] { display: none; }
+.regiao-taco select { flex: 1; min-width: 0; max-width: 360px; padding: 10px 12px; border: 1px solid var(--nl-line); border-radius: 12px; background: var(--nl-surface); color: var(--nl-ink-800); font: inherit; }
+.fonte-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--nl-emerald-100); color: var(--nl-txt-800); font-size: 0.7rem; font-weight: 700; vertical-align: middle; }
+.fonte-info { margin: 14px 4px 0; color: var(--nl-ink-600); font-size: 0.8rem; line-height: 1.5; }

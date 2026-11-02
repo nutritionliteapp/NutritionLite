@@ -2,6 +2,7 @@ const { sql, poolPromise } = require('../config/db');
 const logger = require('../utils/logger');
 const ia = require('../services/ia');
 const repo = require('../services/diarioRepo');
+const base = require('../services/alimentosBase');
 const { validateQuantity, roundNutrient, scaleNutrient } = require('../services/nutritionCalculator');
 const { calcularSequencia, dicaDoDia } = require('../services/metasDiarias');
 
@@ -73,23 +74,22 @@ const obterSemana = async (req, res) => {
   }
 };
 
-/** GET /api/diario/alimentos?q= — busca leve na TACO, já com id e macros por 100 g. */
+/** GET /api/diario/alimentos?q=&regiao= — busca leve na base de alimentos, já com id e macros por 100 g. */
 const buscarAlimentos = async (req, res) => {
   try {
     const q = String(req.query.q || '').trim().slice(0, 60);
     if (q.length < 2) return res.status(200).json([]);
-    const pool = await poolPromise;
-    const r = await pool
-      .request()
-      .input('q', sql.VarChar, `%${q}%`)
-      .query(`
-        SELECT TOP 15 id_alimento, nome_alimento, energia_kcal, proteina, carboidratos, lipideos
-        FROM tbltacoNL WHERE nome_alimento LIKE @q ORDER BY nome_alimento
-      `);
+    const { linhas } = await base.buscarPorNome(q, {
+      colunas: 'id_alimento, nome_alimento, energia_kcal, proteina, carboidratos, lipideos',
+      top: 15,
+      regiao: req.query.regiao,
+    });
     return res.status(200).json(
-      r.recordset.map((l) => ({
+      linhas.map((l) => ({
         id: String(l.id_alimento),
-        nome: l.nome_alimento,
+        // só a TACO usa hífen no lugar de espaço; IBGE ("Couve-flor"), USDA e CIQUAL já vêm legíveis
+        nome: !l.fonte || l.fonte === 'TACO' ? base.nomeLegivel(l.nome_alimento) : l.nome_alimento,
+        fonte: l.fonte || 'TACO',
         kcal_100g: repo.valorTaco(l.energia_kcal),
         proteina_100g: repo.valorTaco(l.proteina),
         carboidratos_100g: repo.valorTaco(l.carboidratos),
@@ -135,10 +135,10 @@ const registrar = async (req, res) => {
           .input('id', sql.VarChar, String(item.alimento_id).slice(0, 50))
           .query(`
             SELECT id_alimento, nome_alimento, energia_kcal, proteina, carboidratos, lipideos, fibra_alimentar, sodio
-            FROM tbltacoNL WHERE CAST(id_alimento AS NVARCHAR(100)) = @id
+            FROM ${await base.tabela()} WHERE CAST(id_alimento AS NVARCHAR(100)) = @id
           `);
         const taco = r.recordset[0];
-        if (!taco) return res.status(404).json({ mensagem: `Item ${i + 1}: alimento não encontrado na TACO.` });
+        if (!taco) return res.status(404).json({ mensagem: `Item ${i + 1}: alimento não encontrado na base de alimentos.` });
         linhas.push({
           nome: taco.nome_alimento,
           alimento_id: String(taco.id_alimento),
