@@ -35,3 +35,6 @@ Thumbs.db
 .cache/
 dist/
 build/
+
+# Configurações locais do editor/assistente
+.claude/
