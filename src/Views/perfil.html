@@ -302,6 +302,7 @@
                             <span class="stat-label stat-objetivo-valor">Objetivo Atual</span>
 <div class="select-wrapper">
     <select id="select-objetivo" class="modern-select">
+        ${objetivoAtual ? '' : '<option value="" selected disabled>Escolha um objetivo</option>'}
         <option value="perder_peso" ${objetivoAtual === "perder_peso" ? 'selected' : ''}>Perder Gordura</option>
         <option value="ganhar_massa" ${objetivoAtual === "ganhar_massa" ? 'selected' : ''}>Ganhar Massa</option>
         <option value="manter_saude" ${objetivoAtual === "manter_saude" ? 'selected' : ''}>Manter Saudável</option>

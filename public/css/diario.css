@@ -148,7 +148,7 @@ body.modal-aberto { overflow: hidden; }
 .pend-info { flex: 1; min-width: 0; display: grid; }
 .pend-info small { color: var(--nl-ink-600); font-size: 0.78rem; }
 .pend-qtd { display: flex; align-items: center; gap: 4px; color: var(--nl-ink-600); font-size: 0.85rem; }
-.pend-qtd input { width: 72px; padding: 8px; border: 1px solid var(--nl-line); border-radius: 10px; font-size: 1rem; text-align: right; }
+.pend-qtd input { width: 72px; padding: 8px; border: 1px solid var(--nl-line); border-radius: 10px; background: var(--nl-surface); color: var(--nl-ink-800); font-size: 1rem; text-align: right; }
 .pendentes-total { margin: 12px 0; font-weight: 800; color: var(--nl-txt-800); text-align: right; }
 .refeicao-escolha { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-weight: 700; color: var(--nl-ink-800); }
 .refeicao-escolha select { flex: 1; max-width: 240px; padding: 11px 12px; border: 1px solid var(--nl-line); border-radius: 12px; background: var(--nl-surface); font-size: 1rem; }

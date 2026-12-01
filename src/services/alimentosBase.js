@@ -18,6 +18,7 @@ const REGIOES = Object.freeze({
 const REGIAO_PADRAO = 'BR';
 
 const COLLATE = 'Latin1_General_100_CI_AI';
+const BONUS_COMECA_COM_O_TERMO = 25;
 const MAX_PALAVRAS = 5;
 /** Nomes populares/regionais → como a base chama ("macaxeira" é "mandioca"). Chaves e valores já normalizados. */
 const SINONIMOS = Object.freeze({
@@ -126,6 +127,14 @@ function nomeLegivel(nome) {
   return String(nome || '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * Nome como deve ser gravado no diário e nas fichas: só os alimentos da TACO (id numérico) usam hífen no lugar de
+ * espaço; "Couve-flor" do IBGE e "oven-roasted" do USDA ficam como são.
+ */
+function nomeParaSalvar(id, nome) {
+  return /^\d+$/.test(String(id)) ? nomeLegivel(nome) : String(nome || '');
+}
+
 /* ---------- Escolha da tabela (view com todas as regiões, se já existir) ---------- */
 const VALIDADE_COM_VIEW_MS = 5 * 60 * 1000;
 const VALIDADE_SEM_VIEW_MS = 30 * 1000;
@@ -173,8 +182,13 @@ async function buscarPorNome(termo, { colunas, top = 15, regiao } = {}) {
   // 'fonte' (TACO, IBGE, USDA…) sempre acompanha o resultado; sem a view, tudo é TACO.
   // no empate de relevância, a base oficial brasileira (TACO) vem antes das extras
   // (e, nas bases estrangeiras, o alimento mais procurado antes: coluna popularidade, migration 011)
+  // Em inglês a palavra vale em qualquer posição, então quem COMEÇA com ela ganha um bônus: "Milk, whole" passa de
+  // "Yogurt, plain, skim milk", e "Fish, salmon, Atlantic" (muito popular) continua antes de "Salmon nuggets".
+  const bonusInicio = REGIOES[regiaoFinal].idioma !== 'pt-BR'
+    ? ` + CASE WHEN ${['be', 'bx', 'by', 'bc', 'bp', 'bq', 'br', 'bu'].map((p) => `nome_alimento COLLATE ${COLLATE} LIKE @${p}`).join(' OR ')} THEN ${BONUS_COMECA_COM_O_TERMO} ELSE 0 END`
+    : '';
   const preferencias = cache.popularidade
-    ? "CASE WHEN fonte = 'TACO' THEN 0 ELSE 1 END, ISNULL(popularidade, 50) DESC, "
+    ? `CASE WHEN fonte = 'TACO' THEN 0 ELSE 1 END, (ISNULL(popularidade, 50)${bonusInicio}) DESC, `
     : "CASE WHEN fonte = 'TACO' THEN 0 ELSE 1 END, ";
   const ordem = nomeTabela === 'vwAlimentos' ? busca.order.replace('END, LEN(', `END, ${preferencias}LEN(`) : busca.order;
   const fonte = nomeTabela === 'vwAlimentos' ? 'fonte' : "'TACO' AS fonte";
@@ -197,6 +211,7 @@ module.exports = {
   montarBusca,
   aplicarParametros,
   nomeLegivel,
+  nomeParaSalvar,
   tabela,
   filtroRegiao,
   buscarPorNome,

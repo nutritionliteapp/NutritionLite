@@ -95,3 +95,13 @@ describe('migration 010', () => {
     expect(sql).not.toMatch(/DELETE\s+FROM|DROP\s+TABLE|TRUNCATE/i);
   });
 });
+
+describe('data da ficha (a coluna não tem valor padrão no banco)', () => {
+  it('a ficha é gravada com a data de criação', async () => {
+    const r = await request(app).post('/api/ficha/refeicao').set(auth()).send(corpo);
+    expect(r.status).toBe(201);
+    const insert = mockEstado.queries.find((c) => /INSERT INTO fichaAlimentar\s/.test(c.q));
+    expect(insert.q).toContain('data_criacao');
+    expect(insert.q).toContain('GETDATE()');
+  });
+});

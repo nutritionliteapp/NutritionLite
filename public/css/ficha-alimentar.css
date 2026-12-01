@@ -529,4 +529,17 @@ body {
 .regiao-ficha { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--nl-ink-600); font-size: 0.9rem; font-weight: 600; }
 .regiao-ficha[hidden] { display: none; }
 .regiao-ficha select { flex: 1; min-width: 0; max-width: 360px; padding: 10px 12px; border: 1px solid var(--nl-line); border-radius: 12px; background: var(--nl-surface); color: var(--nl-ink-800); font: inherit; }
-.chip-medida { max-width: 180px; padding: 6px 8px; border: 1px solid var(--nl-line); border-radius: 10px; background: var(--nl-surface); color: var(--nl-ink-800); font: inherit; font-size: 0.8rem; }
+.chip-medida { flex: 1 1 130px; min-width: 0; max-width: 220px; padding: 6px 8px; border: 1px solid var(--nl-line); border-radius: 10px; background: var(--nl-surface); color: var(--nl-ink-800); font: inherit; font-size: 0.8rem; }
+/* O cartão do alimento (nome, quantidade, medida, remover) nunca pode passar da largura da tela. */
+.chip-alimento { flex-wrap: wrap; max-width: 100%; }
+.chip-alimento span { min-width: 0; overflow-wrap: anywhere; }
+.chip-alimento input[type="number"] { padding: 6px 8px; border: 1px solid var(--nl-line); border-radius: 10px; background: var(--nl-surface); color: var(--nl-ink-800); font: inherit; }
+.chip-alimento button { flex: 0 0 auto; }
+@media (max-width: 600px) {
+    .alimentos-selecionados { padding: 12px; }
+    .chip-alimento { width: 100%; border-radius: 14px; padding: 10px 12px; }
+    .chip-alimento span { flex: 1 1 calc(100% - 44px); }
+    .chip-alimento button { order: 1; width: 32px; height: 32px; }
+    .chip-alimento input[type="number"] { order: 2; }
+    .chip-medida { order: 3; max-width: none; }
+}

@@ -70,7 +70,7 @@ async function metasDoUsuario(usuarioId) {
         SELECT u.nome, u.peso, u.altura, u.idade, ${variantes[i]}
         FROM usuarios u
         LEFT JOIN metasUsuario m ON m.usuario_id = u.id
-        OUTER APPLY (SELECT TOP 1 objetivo FROM fichaAlimentar WHERE usuario_id = u.id ORDER BY data_criacao DESC) f
+        OUTER APPLY (SELECT TOP 1 objetivo FROM fichaAlimentar WHERE usuario_id = u.id ORDER BY data_criacao DESC, id DESC) f
         WHERE u.id = @id
       `);
       break;

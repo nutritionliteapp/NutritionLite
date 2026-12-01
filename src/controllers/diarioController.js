@@ -140,7 +140,7 @@ const registrar = async (req, res) => {
         const taco = r.recordset[0];
         if (!taco) return res.status(404).json({ mensagem: `Item ${i + 1}: alimento não encontrado na base de alimentos.` });
         linhas.push({
-          nome: taco.nome_alimento,
+          nome: base.nomeParaSalvar(taco.id_alimento, taco.nome_alimento),
           alimento_id: String(taco.id_alimento),
           quantidade_g: q.value,
           ...repo.macrosDaTaco(taco, q.value),
@@ -274,7 +274,7 @@ const analisarFoto = async (req, res) => {
 
       if (taco) {
         itens.push({
-          nome: taco.nome_alimento,
+          nome: base.nomeParaSalvar(taco.id_alimento, taco.nome_alimento),
           nome_original: nomeIA,
           alimento_id: String(taco.id_alimento),
           quantidade_g: Math.round(qtd),

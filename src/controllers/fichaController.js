@@ -70,6 +70,7 @@ async function resolveAlimentosComQuantidade(transaction, alimentosRaw) {
     }
     rows.push({
       ...food,
+      nome_alimento: alimentosBase.nomeParaSalvar(food.id_alimento, food.nome_alimento),
       food_id: String(food.id_alimento),
       quantity_g: item.quantity_g,
       meal_type: item.meal_type,
@@ -96,12 +97,15 @@ async function insertFichaItens(transaction, fichaId, rows) {
     } catch (err) {
       // Fallback legado pré-migration 002
       if (/Invalid column name|ficha_id|quantity_g/i.test(err.message)) {
+        // Esquema antigo (sem a migration 002): [fich-id] e quantidade_gramas. Sem gravar a quantidade, a ficha
+        // reabria sempre com 100 g.
         await new sql.Request(transaction)
           .input('ficha_id', sql.Int, fichaId)
           .input('alimento_id', sql.NVarChar, String(item.id_alimento))
           .input('nome_alimento', sql.VarChar, item.nome_alimento)
+          .input('quantity_g', sql.Decimal(10, 2), item.quantity_g)
           .query(
-            'INSERT INTO fichaAlimentos ([fich-id], alimento_id, nome_alimento) VALUES (@ficha_id, @alimento_id, @nome_alimento)'
+            'INSERT INTO fichaAlimentos ([fich-id], alimento_id, nome_alimento, quantidade_gramas) VALUES (@ficha_id, @alimento_id, @nome_alimento, @quantity_g)'
           );
       } else {
         throw err;
@@ -123,6 +127,21 @@ async function deleteFichaItens(transaction, fichaId) {
     } else if (!/Invalid object name/i.test(err.message)) {
       throw err;
     }
+  }
+}
+
+/**
+ * metasUsuario.objetivo_atual guarda o objetivo de quem ainda não tem ficha (o perfil e o diário o leem com
+ * prioridade sobre o da ficha). Assim que há uma ficha, ela passa a valer e este campo é limpo.
+ */
+async function limparObjetivoDasMetas(pool, usuarioId) {
+  try {
+    await pool
+      .request()
+      .input('usuario_id', sql.Int, usuarioId)
+      .query('UPDATE metasUsuario SET objetivo_atual = NULL WHERE usuario_id = @usuario_id AND objetivo_atual IS NOT NULL');
+  } catch (err) {
+    logger.warn(`limparObjetivoDasMetas: ${err.message}`);
   }
 }
 
@@ -153,14 +172,15 @@ const criarFicha = async (req, res) => {
       .input('total_fibra', sql.Float, totals.total_fibra)
       .query(`
         INSERT INTO fichaAlimentar
-        (usuario_id, objetivo, total_kcal, total_proteina, total_carboidratos, total_gordura, total_fibra)
+        (usuario_id, objetivo, total_kcal, total_proteina, total_carboidratos, total_gordura, total_fibra, data_criacao)
         OUTPUT INSERTED.id AS id
-        VALUES (@usuario_id, @objetivo, @total_kcal, @total_proteina, @total_carboidratos, @total_gordura, @total_fibra)
+        VALUES (@usuario_id, @objetivo, @total_kcal, @total_proteina, @total_carboidratos, @total_gordura, @total_fibra, GETDATE())
       `);
 
     const fichaId = insertResult.recordset[0].id;
     await insertFichaItens(transaction, fichaId, rows);
     await transaction.commit();
+    await limparObjetivoDasMetas(pool, usuarioId);
 
     return res.status(201).json({
       mensagem: 'Ficha alimentar criada com sucesso!',
@@ -203,7 +223,7 @@ const listarFichas = async (req, res) => {
                 total_gordura, total_fibra, data_criacao
          FROM fichaAlimentar
          WHERE usuario_id = @usuario_id
-         ORDER BY data_criacao DESC`
+         ORDER BY data_criacao DESC, id DESC`
       );
     return res.status(200).json(result.recordset);
   } catch (error) {
@@ -286,15 +306,27 @@ const atualizarObjetivoFicha = async (req, res) => {
         WHERE id = (
           SELECT TOP 1 id FROM fichaAlimentar
           WHERE usuario_id = @usuario_id
-          ORDER BY data_criacao DESC
+          ORDER BY data_criacao DESC, id DESC
         )
       `);
 
-    if (!result.rowsAffected || result.rowsAffected[0] === 0) {
-      return res.status(404).json({ mensagem: 'Nenhuma ficha encontrada para atualizar.' });
+    if (result.rowsAffected && result.rowsAffected[0] > 0) {
+      await limparObjetivoDasMetas(pool, usuarioId);
+      return res.status(200).json({ mensagem: 'Objetivo da ficha atualizado com sucesso!', objetivo });
     }
 
-    return res.status(200).json({ mensagem: 'Objetivo da ficha atualizado com sucesso!', objetivo });
+    // Sem ficha ainda: o objetivo fica nas metas da pessoa (antes, a escolha no perfil era recusada).
+    await pool
+      .request()
+      .input('usuario_id', sql.Int, usuarioId)
+      .input('objetivo', sql.VarChar, objetivo)
+      .query(`
+        IF EXISTS (SELECT 1 FROM metasUsuario WHERE usuario_id = @usuario_id)
+          UPDATE metasUsuario SET objetivo_atual = @objetivo, data_atualizacao = GETDATE() WHERE usuario_id = @usuario_id
+        ELSE
+          INSERT INTO metasUsuario (usuario_id, objetivo_atual) VALUES (@usuario_id, @objetivo)
+      `);
+    return res.status(200).json({ mensagem: 'Objetivo atualizado com sucesso!', objetivo });
   } catch (error) {
     logger.error(`atualizarObjetivoFicha: ${error.message}`);
     return res.status(500).json({ mensagem: 'Erro ao atualizar objetivo da ficha.' });
@@ -435,7 +467,7 @@ const buscarFichaPorId = async (req, res) => {
             .request()
             .input('ficha_id', sql.Int, id)
             .query(`
-              SELECT alimento_id AS food_id, nome_alimento, 100 AS quantity_g, NULL AS meal_type
+              SELECT alimento_id AS food_id, nome_alimento, COALESCE(quantidade_gramas, 100) AS quantity_g, NULL AS meal_type
               FROM fichaAlimentos WHERE [fich-id] = @ficha_id
             `);
         } else {

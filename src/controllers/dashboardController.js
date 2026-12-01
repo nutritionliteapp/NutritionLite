@@ -56,7 +56,7 @@ const obterResumo = async (req, res) => {
              total_gordura, total_fibra, data_criacao
       FROM fichaAlimentar
       WHERE usuario_id = @id
-      ORDER BY data_criacao DESC
+      ORDER BY data_criacao DESC, id DESC
     `);
     const fichas = fichasResult.recordset;
 
@@ -82,7 +82,7 @@ const obterResumo = async (req, res) => {
         async () =>
           (
             await pool.request().input('ficha_id', sql.Int, fichaId).query(`
-              SELECT fa.nome_alimento, 100 AS quantity_g, NULL AS meal_type, t.energia_kcal
+              SELECT fa.nome_alimento, COALESCE(fa.quantidade_gramas, 100) AS quantity_g, NULL AS meal_type, t.energia_kcal
               FROM fichaAlimentos fa ${juncao}
               WHERE fa.[fich-id] = @ficha_id
             `)

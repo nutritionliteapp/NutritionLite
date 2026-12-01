@@ -487,7 +487,7 @@ const buscarPerfil = async (req, res) => {
             total_gordura,
             total_fibra,
             data_criacao,
-            ROW_NUMBER() OVER (PARTITION BY usuario_id ORDER BY data_criacao DESC) as rn
+            ROW_NUMBER() OVER (PARTITION BY usuario_id ORDER BY data_criacao DESC, id DESC) as rn
           FROM fichaAlimentar
         ) f ON u.id = f.usuario_id AND f.rn = 1
         WHERE u.id = @id
@@ -681,7 +681,7 @@ const exportarDados = async (req, res) => {
       exportado_em: new Date().toISOString(),
       usuario,
       metas: await consulta('SELECT * FROM metasUsuario WHERE usuario_id = @id'),
-      fichas: await consulta('SELECT * FROM fichaAlimentar WHERE usuario_id = @id ORDER BY data_criacao DESC'),
+      fichas: await consulta('SELECT * FROM fichaAlimentar WHERE usuario_id = @id ORDER BY data_criacao DESC, id DESC'),
       diario: await consulta('SELECT * FROM diarioRefeicoes WHERE usuario_id = @id ORDER BY data DESC, id'),
       cardapios: await consulta('SELECT id, orcamento, conteudo, criado_em FROM cardapios WHERE usuario_id = @id ORDER BY id DESC'),
       conversas: await consulta('SELECT * FROM chatHistorico WHERE usuario_id = @id ORDER BY id'),

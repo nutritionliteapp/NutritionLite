@@ -261,7 +261,7 @@ const buscarFichaParaContexto = async (usuarioId) => {
       SELECT TOP 1 *
       FROM fichaAlimentar
       WHERE usuario_id = @usuario_id
-      ORDER BY data_criacao DESC
+      ORDER BY data_criacao DESC, id DESC
     `);
 
   if (fichaResult.recordset.length === 0) {

@@ -227,7 +227,14 @@ describe('bases em inglês (EUA e Europa) e popularidade', () => {
     mockTemView = true;
     mockTemPopularidade = true;
     await base.buscarPorNome('milk', { colunas: 'nome_alimento', regiao: 'US' });
-    expect(mockConsultas.find((c) => c.q.includes('SELECT TOP')).q).toContain('ISNULL(popularidade, 50) DESC');
+    // em inglês: popularidade + bônus para o nome que começa com o termo ("Milk, whole" antes de "Yogurt, ... milk")
+    const emIngles = mockConsultas.find((c) => c.q.includes('SELECT TOP')).q;
+    expect(emIngles).toContain('(ISNULL(popularidade, 50) + CASE WHEN');
+    expect(emIngles).toContain('THEN 25 ELSE 0 END) DESC');
+
+    mockConsultas.length = 0;
+    await base.buscarPorNome('leite', { colunas: 'nome_alimento', regiao: 'BR' });
+    expect(mockConsultas.find((c) => c.q.includes('SELECT TOP')).q).toContain('(ISNULL(popularidade, 50)) DESC'); // sem bônus em português
 
     mockConsultas.length = 0;
     mockTemPopularidade = false;
@@ -247,5 +254,14 @@ describe('ficha (código-fonte)', () => {
     expect(html).toContain('/api/alimentos/medidas/');
     expect(html).toContain('regiao=');
     expect(html).toContain('alimento.qtdMedida * medida.gramas');
+  });
+});
+
+describe('nomeParaSalvar (diário e fichas)', () => {
+  it('troca hífen por espaço só nos alimentos da TACO (id numérico)', () => {
+    expect(base.nomeParaSalvar('1', 'Arroz-integral-cozido')).toBe('Arroz integral cozido');
+    expect(base.nomeParaSalvar(10, 'Biscoito-doce-recheado')).toBe('Biscoito doce recheado');
+    expect(base.nomeParaSalvar('IBGE6400101-99', 'Couve-flor, cozido')).toBe('Couve-flor, cozido');
+    expect(base.nomeParaSalvar('US1', 'Chicken breast, oven-roasted')).toBe('Chicken breast, oven-roasted');
   });
 });
