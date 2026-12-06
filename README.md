@@ -42,6 +42,16 @@ npm run importar:alimentos   # carrega as bases (pode repetir; usa transação)
 
 A busca ignora acento, aceita as palavras em qualquer ordem ("bovina carne") e entende plural, gênero e nomes populares (macaxeira = mandioca).
 
+## Tutorial do Salus (mascote)
+
+O Salus ensina o site em dois formatos, ambos em `public/scripts/salus-guia.js` + `public/css/salus-guia.css` (só guardam no aparelho o que já foi visto, nada vai ao servidor):
+
+- **Tutorial de início (7 passos):** abre sozinho **uma única vez por conta**, no primeiro acesso depois de criar a conta (a marcação usa o id do usuário no token). Ao fechar, a Salus avisa que dá para rever em Perfil → "Tutorial do Salus". Visitantes só veem se clicarem em "Ver como funciona" (ou `/?tutorial=1`).
+- **Dica por área:** depois do tutorial, na 1ª vez em cada área (Diário, Rótulos, Cardápio…) um cartão curto destaca o campo certo da tela. O texto de cada área fica no objeto `DICAS` do script.
+- **Rever a qualquer hora:** cartão "Tutorial do Salus" no Perfil (assistir de novo / rever as dicas) e botão de ajuda no canto da tela.
+
+O mascote é a imagem oficial em `public/imgs/salus/` (fundo removido, rosto sem olhos/boca) com as expressões desenhadas em SVG por cima, então muda de expressão e se mexe sem alterar o personagem. Para testar de novo como 1ª visita: `NLSalus.reiniciar()` no console.
+
 ## Publicar (checklist)
 
 1. `NODE_ENV=production` e `PUBLIC_URL` com o endereço final (usado nas prévias de compartilhamento e nos e-mails).

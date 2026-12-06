@@ -4,6 +4,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const loginBtn = document.querySelector('.login-btn');
 
     if (container && registerBtn && loginBtn) {
+        // /login#cadastro (vindo do tutorial do Salus) já abre o formulário de cadastro
+        if (location.hash === '#cadastro') container.classList.add('active');
+
         registerBtn.addEventListener('click', (e) => {
             e.preventDefault();
             container.classList.add('active');

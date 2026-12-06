@@ -8,6 +8,7 @@
     <script src="/scripts/theme.js"></script>
     <link rel="stylesheet" href="/css/tokens.css">
     <link rel="stylesheet" href="/css/perfil.css" />
+    <link rel="stylesheet" href="/css/salus-guia.css" />
     <link rel="stylesheet" href="/css/sidebar.css">
     <script src="/scripts/sidebar.js"></script>
     <script src="/scripts/voltar.js"></script>
@@ -126,6 +127,23 @@
                     <button type="button" role="radio" data-tema-opcao="escuro" aria-checked="false">Escuro</button>
                 </div>
                 <p class="tema-dica">Automático acompanha o tema do seu aparelho.</p>
+            </div>
+
+            <div class="card" id="salus-card">
+                <div class="card-header">
+                    <h1>Tutorial do Salus</h1>
+                </div>
+                <div class="salus-config">
+                    <img class="salus-config-avatar" src="/imgs/salus/salus-avatar.webp" alt="Salus, o mascote do NutritionLite" width="92" height="92" loading="lazy">
+                    <div class="salus-config-corpo">
+                        <p>Quer rever como o NutritionLite funciona? Assista ao tutorial de novo, no seu ritmo, ou peça para o Salus mostrar de novo as dicas de cada área.</p>
+                        <div class="salus-config-acoes">
+                            <button type="button" class="btn btn-primary" data-salus-tour><i class='bx bx-play-circle'></i> Assistir ao tutorial</button>
+                            <button type="button" class="btn btn-edit" id="salusDicas"><i class='bx bx-bulb'></i> Rever dicas das áreas</button>
+                        </div>
+                        <span class="salus-config-msg" id="salusMsg" role="status"></span>
+                    </div>
+                </div>
             </div>
 
             <div class="card" id="goals-card">
@@ -443,6 +461,7 @@
         });
     </script>
     <script src="/scripts/pwa.js"></script>
+    <script src="/scripts/salus-guia.js" defer></script>
 
     <script>
         (function () {
