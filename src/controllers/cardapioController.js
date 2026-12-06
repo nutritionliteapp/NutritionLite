@@ -1,4 +1,5 @@
 const { sql, poolPromise } = require('../config/db');
+const { SQL_COM_DADOS } = require('../services/alimentosBase');
 const logger = require('../utils/logger');
 const ia = require('../services/ia');
 const repo = require('../services/diarioRepo');
@@ -27,7 +28,7 @@ async function carregarCandidatos() {
   const comPreco = await pool.request().query(`
     SELECT TOP ${CANDIDATOS_COM_PRECO} ${colunas}
     FROM tbltacoNL
-    WHERE preco_medio IS NOT NULL AND preco_medio > 0 AND energia_kcal LIKE '%[0-9]%'
+    WHERE preco_medio IS NOT NULL AND preco_medio > 0 AND energia_kcal LIKE '%[0-9]%' AND ${SQL_COM_DADOS}
     ORDER BY NEWID()
   `);
   let linhas = comPreco.recordset;
@@ -35,7 +36,7 @@ async function carregarCandidatos() {
     const semPreco = await pool.request().query(`
       SELECT TOP ${CANDIDATOS_SEM_PRECO} ${colunas}
       FROM tbltacoNL
-      WHERE (preco_medio IS NULL OR preco_medio = 0) AND energia_kcal LIKE '%[0-9]%'
+      WHERE (preco_medio IS NULL OR preco_medio = 0) AND energia_kcal LIKE '%[0-9]%' AND ${SQL_COM_DADOS}
       ORDER BY NEWID()
     `);
     linhas = linhas.concat(semPreco.recordset);

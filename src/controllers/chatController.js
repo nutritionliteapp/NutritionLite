@@ -2,6 +2,7 @@ require('dotenv').config();
 const crypto = require('crypto');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const { poolPromise, sql } = require('../config/db.js');
+const { SQL_COM_DADOS } = require('../services/alimentosBase');
 const logger = require('../utils/logger');
 const repo = require('../services/diarioRepo');
 
@@ -224,7 +225,7 @@ const buscarAlimentos = async (mensagem) => {
   const request = pool.request();
   const resultado = await request
     .input('nome', sql.VarChar, `%${mensagem}%`)
-    .query('SELECT TOP 5 * FROM tbltacoNL WHERE nome_alimento LIKE @nome');
+    .query(`SELECT TOP 5 * FROM tbltacoNL WHERE nome_alimento LIKE @nome AND ${SQL_COM_DADOS}`);
 
   if (resultado.recordset.length === 0) return [];
   return resultado.recordset.map((a) => ({

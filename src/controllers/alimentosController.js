@@ -20,7 +20,7 @@ const listarAlimentos = async (req, res) => {
     const pool = await poolPromise;
     const result = await base
       .aplicarParametros(pool.request(), filtro.params)
-      .query(`SELECT * FROM ${tabela} WHERE 1 = 1${filtro.sql}`);
+      .query(`SELECT * FROM ${tabela} WHERE ${base.SQL_COM_DADOS}${filtro.sql}`);
     return res.status(200).json(result.recordset);
   } catch (error) {
     console.error('Erro ao listar alimentos:', error);

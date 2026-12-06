@@ -3,6 +3,7 @@
  * Quem chama trata os erros 207/208 (coluna/tabela ausente) com `ehTabelaAusente`.
  */
 const { sql, poolPromise } = require('../config/db');
+const { SQL_COM_DADOS, doDiaADia, ordemDoDiaADia, singular } = require('./alimentosBase');
 const { roundNutrient, scaleNutrient } = require('./nutritionCalculator');
 const { calcularMetas, somarDia, progressoDoDia } = require('./metasDiarias');
 
@@ -110,26 +111,53 @@ async function acharNaTaco(nome) {
   const pool = await poolPromise;
   const palavras = normalizarTexto(nome)
     .split(' ')
-    .filter((p) => p.length > 2);
+    .filter((p) => p.length > 2)
+    .map(singular); // a foto pode dizer "bananas" ou "ovos"; a base está no singular
   if (!palavras.length) return null;
+  // a TACO não tem leite de vaca líquido com valores: melhor ficar a estimativa da IA que virar leite de coco
+  if (/^leites?$/.test(normalizarTexto(nome).trim())) return null;
+  const preferidos = doDiaADia(nome);
 
   const r = await pool
     .request()
     .input('p', sql.VarChar, `%${palavras[0]}%`)
     .query(`
-      SELECT TOP 40 id_alimento, nome_alimento, energia_kcal, proteina, carboidratos, lipideos,
+      SELECT TOP 200 id_alimento, nome_alimento, energia_kcal, proteina, carboidratos, lipideos,
              fibra_alimentar, sodio
-      FROM tbltacoNL WHERE nome_alimento LIKE @p
+      FROM tbltacoNL WHERE nome_alimento LIKE @p AND ${SQL_COM_DADOS}
+      ORDER BY ${ordemDoDiaADia(preferidos)}LEN(nome_alimento)
     `);
+
+  const pediuPo = normalizarTexto(nome).split(' ').includes('po');
+  // "leite" na foto é o líquido: não casar com a versão em pó (e quem diz "em pó" só casa com o pó)
+  const candidatos = r.recordset
+    .map((linha) => ({ linha, alvo: normalizarTexto(linha.nome_alimento) }))
+    .filter(({ alvo }) => alvo.split(' ').includes('po') === pediuPo);
+  // Se há alimento que COMEÇA com a palavra principal, só esses valem ("leite integral" não é "canjica com leite").
+  // palavra inteira primeiro ("maçã" não é "macaúba"); sem isso, o começo da palavra (plural: "bananas")
+  const palavraInteira = candidatos.filter(({ alvo }) => alvo.split(' ')[0] === palavras[0]);
+  const comecam = palavraInteira.length ? palavraInteira : candidatos.filter(({ alvo }) => alvo.startsWith(palavras[0]));
+  const minimo = Math.min(2, palavras.length); // nome com várias palavras precisa de ao menos duas em comum
 
   let melhor = null;
   let melhorPontos = 0;
-  for (const linha of r.recordset) {
-    const alvo = normalizarTexto(linha.nome_alimento);
-    const pontos = palavras.reduce((s, p) => s + (alvo.includes(p) ? 1 : 0), 0);
-    // desempate: nomes mais curtos (o alimento "puro") ganham; ex.: "Arroz, cozido" > "Arroz, tipo 1, cozido"
-    const ajustado = pontos - alvo.length / 1000;
-    if (pontos > 0 && ajustado > melhorPontos) {
+  for (const { linha, alvo } of comecam.length ? comecam : candidatos) {
+    const pontos = palavras.reduce((soma, p) => soma + (alvo.includes(p) ? 1 : 0), 0);
+    // desempate: nomes mais curtos (o alimento "puro") ganham; ex.: "Arroz, cozido" > "Arroz, tipo 1, cozido".
+    // Prato fotografado está pronto para comer: sem pedir "cru" ou miúdos, essas versões perdem o desempate
+    // (feijão cru tem 4x as calorias do cozido).
+    const partes = alvo.split(' ');
+    const naoPedida = (lista) => lista.some((x) => partes.includes(x) && !palavras.includes(x));
+    const precisaCozinhar = ['arroz', 'feijao', 'frango', 'carne', 'porco', 'peixe', 'macarrao', 'mandioca', 'batata', 'lentilha', 'ervilha', 'ovo'].includes(palavras[0]);
+    const penalidade =
+      (precisaCozinhar && naoPedida(['cru', 'crua']) ? 0.4 : 0) +
+      (naoPedida(['coracao', 'figado', 'bucho', 'moela', 'lingua']) ? 0.3 : 0) +
+      (naoPedida(['doce', 'barra', 'frita', 'frito', 'instantaneo', 'farofa', 'chips', 'pure', 'extrato', 'suco']) ? 0.2 : 0);
+    // "banana" sozinha é a prata ou a nanica, não a que tiver o nome mais curto
+    const posicao = preferidos.indexOf(linha.nome_alimento);
+    const preferencia = posicao < 0 ? 0 : 0.2 - posicao * 0.05;
+    const ajustado = pontos + preferencia - penalidade - alvo.length / 1000;
+    if (pontos >= minimo && ajustado > melhorPontos) {
       melhorPontos = ajustado;
       melhor = linha;
     }

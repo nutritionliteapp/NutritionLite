@@ -20,6 +20,33 @@ const REGIAO_PADRAO = 'BR';
 const COLLATE = 'Latin1_General_100_CI_AI';
 const BONUS_COMECA_COM_O_TERMO = 25;
 const MAX_PALAVRAS = 5;
+/**
+ * Alimentos da TACO publicados SEM os valores de energia e macros (a base grava 0): iogurte de abacaxi (450), leite
+ * desnatado UHT (457), leite integral (458) e coco verde (591). Aparecer como "0 kcal" faria a conta do diário e da
+ * ficha sair errada, então ficam fora das buscas e sugestões (o IBGE traz o leite com os valores).
+ * Os sais (516, 517) são zero de verdade e continuam.
+ */
+const TACO_SEM_DADOS = Object.freeze(['450', '457', '458', '591']);
+const SQL_COM_DADOS = `id_alimento NOT IN (${TACO_SEM_DADOS.map((id) => `'${id}'`).join(', ')})`;
+
+/**
+ * Busca de UMA palavra comum (só na base do Brasil): o que quase sempre se quer comer vem primeiro. Sem isto, "arroz"
+ * mostrava o cru (quase 3x as calorias do cozido), "café" mostrava o pó e "leite" não mostrava leite de vaca líquido.
+ * Chaves no singular, sem acento; valores são nomes exatos da base.
+ */
+const DO_DIA_A_DIA = Object.freeze({
+  leite: ['Leite de vaca integral', 'Leite de vaca desnatado', 'Leite de vaca semidesnatado'],
+  arroz: ['Arroz-tipo-1-cozido', 'Arroz-integral-cozido'],
+  feijao: ['Feijao-carioca-cozido', 'Feijao-preto-cozido'],
+  frango: ['Frango-peito-sem-pele-grelhado', 'Frango-peito-sem-pele-cozido'],
+  carne: ['Carne-bovina-patinho-sem-gordura-grelhado', 'Carne-bovina-acem-moido-cozido'],
+  ovo: ['Ovo-de-galinha-inteiro-cozido/10minutos', 'Ovo-de-galinha-inteiro-frito'],
+  banana: ['Banana-prata-crua', 'Banana-nanica-crua'],
+  batata: ['Batata-inglesa-cozida', 'Batata-doce-cozida'],
+  pao: ['Pao-trigo-frances', 'Pao-trigo-forma-integral'],
+  cafe: ['Cafe-infusao-10%'],
+});
+
 /** Nomes populares/regionais → como a base chama ("macaxeira" é "mandioca"). Chaves e valores já normalizados. */
 const SINONIMOS = Object.freeze({
   mussarela: 'mozarela', mucarela: 'mozarela', muzzarela: 'mozarela', mozzarela: 'mozarela', mozzarella: 'mozarela',
@@ -60,6 +87,20 @@ function singular(palavra) {
 /** Raiz para casar gênero ("bovino"/"bovina", "cozido"/"cozida"): tira o "o"/"a" final de palavras com 5+ letras. */
 function raiz(palavra) {
   return palavra.length >= 5 && /[oa]$/.test(palavra) ? palavra.slice(0, -1) : palavra;
+}
+
+/** Alimentos preferidos quando a busca é só uma palavra comum ("arroz", "ovos"); senão, lista vazia. */
+function doDiaADia(termo) {
+  const t = normalizar(termo);
+  if (t.includes(' ')) return [];
+  const chave = singular(t);
+  return Object.hasOwn(DO_DIA_A_DIA, chave) ? DO_DIA_A_DIA[chave] : [];
+}
+
+/** Pedaço do ORDER BY que põe os preferidos na frente (os nomes são constantes daqui, nunca texto do usuário). */
+function ordemDoDiaADia(nomes) {
+  if (!nomes.length) return '';
+  return `CASE nome_alimento ${nomes.map((n, i) => `WHEN '${n}' THEN ${i}`).join(' ')} ELSE ${nomes.length} END, `;
 }
 
 /**
@@ -190,13 +231,19 @@ async function buscarPorNome(termo, { colunas, top = 15, regiao } = {}) {
   const preferencias = cache.popularidade
     ? `CASE WHEN fonte = 'TACO' THEN 0 ELSE 1 END, (ISNULL(popularidade, 50)${bonusInicio}) DESC, `
     : "CASE WHEN fonte = 'TACO' THEN 0 ELSE 1 END, ";
-  const ordem = nomeTabela === 'vwAlimentos' ? busca.order.replace('END, LEN(', `END, ${preferencias}LEN(`) : busca.order;
+  // "leite" quer dizer o líquido: a versão em pó (muito mais calórica por 100 g) só vem antes se a pessoa pedir "pó"
+  const emPoPorUltimo = normalizar(termo).split(' ').includes('po')
+    ? ''
+    : `CASE WHEN nome_alimento COLLATE ${COLLATE} LIKE '%-po' OR nome_alimento COLLATE ${COLLATE} LIKE '% em po%' THEN 1 ELSE 0 END, `;
+  const criterios = emPoPorUltimo + (nomeTabela === 'vwAlimentos' ? preferencias : '');
+  const preferidos = regiaoFinal === 'BR' ? ordemDoDiaADia(doDiaADia(termo)) : '';
+  const ordem = preferidos + busca.order.replace('END, LEN(', `END, ${criterios}LEN(`);
   const fonte = nomeTabela === 'vwAlimentos' ? 'fonte' : "'TACO' AS fonte";
   const selecao = colunas === '*' ? (nomeTabela === 'vwAlimentos' ? '*' : `*, ${fonte}`) : `${colunas}, ${fonte}`;
   const r = await aplicarParametros(pool.request(), [...busca.params, ...reg.params]).query(`
     SELECT TOP ${Math.max(1, Math.min(200, top | 0))} ${selecao}
     FROM ${nomeTabela}
-    WHERE ${busca.where}${reg.sql}
+    WHERE ${busca.where}${reg.sql} AND ${SQL_COM_DADOS}
     ORDER BY ${ordem}
   `);
   return { linhas: r.recordset || [], vazia: false };
@@ -212,6 +259,11 @@ module.exports = {
   aplicarParametros,
   nomeLegivel,
   nomeParaSalvar,
+  TACO_SEM_DADOS,
+  SQL_COM_DADOS,
+  singular,
+  doDiaADia,
+  ordemDoDiaADia,
   tabela,
   filtroRegiao,
   buscarPorNome,

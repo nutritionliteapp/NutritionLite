@@ -342,6 +342,7 @@ const recomendarDieta = async (req, res) => {
       SELECT id_alimento, nome_alimento, energia_kcal, proteina, carboidratos,
              lipideos, fibra_alimentar, sodio
       FROM tbltacoNL
+      WHERE ${alimentosBase.SQL_COM_DADOS}
     `);
     // Bebidas açucaradas, doces, embutidos e temperos ficam de fora; o resto é ordenado por qualidade nutricional.
     const recomendados = recomendar(result.recordset, objetivo);

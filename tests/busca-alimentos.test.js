@@ -265,3 +265,61 @@ describe('nomeParaSalvar (diário e fichas)', () => {
     expect(base.nomeParaSalvar('US1', 'Chicken breast, oven-roasted')).toBe('Chicken breast, oven-roasted');
   });
 });
+
+describe('alimentos da TACO sem valores (apareciam como 0 kcal)', () => {
+  const ler = (arq) => require('fs').readFileSync(require('path').join(__dirname, '..', arq), 'utf8');
+
+  it('a lista tem só os sem dados: iogurte de abacaxi, os dois leites e o coco verde (os sais ficam)', () => {
+    expect(base.TACO_SEM_DADOS).toEqual(['450', '457', '458', '591']);
+    expect(base.SQL_COM_DADOS).toBe("id_alimento NOT IN ('450', '457', '458', '591')");
+  });
+
+  it('a busca por nome os deixa de fora', async () => {
+    await base.buscarPorNome('leite integral', { colunas: 'nome_alimento' });
+    expect(mockConsultas.find((c) => c.q.includes('SELECT TOP')).q).toContain(base.SQL_COM_DADOS);
+  });
+
+  it('chat, foto do diário, cardápio e recomendação também', () => {
+    for (const arq of ['src/controllers/chatController.js', 'src/services/diarioRepo.js', 'src/controllers/cardapioController.js', 'src/controllers/fichaController.js']) {
+      expect(ler(arq)).toContain('SQL_COM_DADOS}');
+    }
+  });
+});
+
+describe('leite em pó não passa na frente do leite', () => {
+  const consulta = () => mockConsultas.find((c) => c.q.includes('SELECT TOP')).q;
+
+  it('sem a palavra "pó" na busca, a versão em pó vai para depois (com e sem a view)', async () => {
+    await base.buscarPorNome('leite integral', { colunas: 'nome_alimento' });
+    expect(consulta()).toContain("LIKE '%-po'");
+    mockConsultas.length = 0;
+    mockTemView = true;
+    base._test.resetar();
+    await base.buscarPorNome('leite integral', { colunas: 'nome_alimento' });
+    expect(consulta()).toContain("LIKE '% em po%'");
+  });
+
+  it('quem pede "leite em pó" recebe o pó normalmente', async () => {
+    await base.buscarPorNome('leite em pó', { colunas: 'nome_alimento' });
+    expect(consulta()).not.toContain("LIKE '%-po'");
+  });
+});
+
+describe('o que se come no dia a dia vem primeiro', () => {
+  const buscar = async (termo, regiao) => {
+    await base.buscarPorNome(termo, { colunas: 'id_alimento, nome_alimento', regiao });
+    return mockConsultas.at(-1).q;
+  };
+
+  it('palavra sozinha, com plural e acento: os preferidos abrem o ORDER BY', async () => {
+    expect(base.doDiaADia('Feijões')[0]).toBe('Feijao-carioca-cozido');
+    expect(base.doDiaADia('café')).toEqual(['Cafe-infusao-10%']);
+    expect(await buscar('arroz')).toContain("ORDER BY CASE nome_alimento WHEN 'Arroz-tipo-1-cozido' THEN 0");
+  });
+
+  it('com mais palavras, ou fora do Brasil, a ordem normal vale', async () => {
+    expect(base.doDiaADia('arroz cru')).toEqual([]);
+    expect(base.doDiaADia('abacate')).toEqual([]);
+    expect(await buscar('arroz', 'US')).not.toContain('CASE nome_alimento WHEN');
+  });
+});
