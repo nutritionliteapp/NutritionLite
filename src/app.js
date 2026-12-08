@@ -10,6 +10,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const path = require('path');
 const { limiteGeral } = require('./middlewares/rateLimiter');
+const { emailSuporte } = require('./config/suporte');
 const { swaggerUi, specs } = require('./swagger');
 const logger = require('./utils/logger');
 const { renderPaginaStatus } = require('./utils/paginaStatus');
@@ -35,6 +36,7 @@ const lembreteRoutes = require('./routes/lembreteRoutes');
 const ssoRoutes = require('./routes/ssoRoutes');
 const socialRoutes = require('./routes/socialRoutes');
 const treinoRoutes = require('./routes/treinoRoutes');
+const relatoRoutes = require('./routes/relatoRoutes');
 
 app.set('trust proxy', 1);
 
@@ -117,8 +119,15 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 app.use(express.static(publicPath));
-app.use(express.json({ limit: '15mb' }));
-app.use(express.urlencoded({ extended: true, limit: '15mb' }));
+/*
+ * Tamanho do corpo: 100 KB por padrão. Só as rotas que recebem foto (rótulo, prato, foto de perfil) aceitam
+ * até 15 MB; um corpo gigante em qualquer outra rota só serviria para derrubar o servidor.
+ */
+const ROTAS_COM_FOTO = new Set(['/api/rotulos/analisar', '/api/diario/analisar-foto', '/api/usuarios/foto']);
+const jsonPadrao = express.json({ limit: '100kb' });
+const jsonComFoto = express.json({ limit: '15mb' });
+app.use((req, res, next) => (ROTAS_COM_FOTO.has(req.path) ? jsonComFoto : jsonPadrao)(req, res, next));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 app.use(limiteGeral);
 
 app.use('/api/usuarios', userRoutes);
@@ -137,7 +146,11 @@ app.use('/api/lembretes', lembreteRoutes);
 app.use('/api/sso', ssoRoutes);
 app.use('/api/auth', socialRoutes);
 app.use('/api/treino', treinoRoutes);
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
+app.use('/api/relatos', relatoRoutes);
+/* Documentação da API (mapa completo das rotas): fora de produção, ou em produção só com API_DOCS=1. */
+if (process.env.NODE_ENV !== 'production' || process.env.API_DOCS === '1') {
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
+}
 
 if (process.env.SENTRY_DSN && process.env.NODE_ENV !== 'test') {
   Sentry.setupExpressErrorHandler(app);
@@ -161,7 +174,13 @@ function paginaPublica(arquivo) {
       modelosPublicos.set(arquivo, require('fs').readFileSync(path.join(__dirname, 'Views', arquivo), 'utf8'));
     }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.send(modelosPublicos.get(arquivo).split('__BASE_URL__').join(enderecoBase(req)));
+    res.send(
+      modelosPublicos
+        .get(arquivo)
+        .split('__BASE_URL__').join(enderecoBase(req))
+        .split('__ANO__').join(String(new Date().getFullYear()))
+        .split('__SUPORTE_EMAIL__').join(emailSuporte())
+    );
   };
 }
 
@@ -224,6 +243,8 @@ app.get('/cardapio', (req, res) => {
 });
 
 app.get('/privacidade', paginaPublica('privacidade.html'));
+app.get('/termos', paginaPublica('termos.html'));
+app.get('/reportar', paginaPublica('reportar.html'));
 
 /* "Entrar com NutritionLite": tela de autorização dos apps parceiros (WorkoutLite) */
 app.get('/conectar', (req, res) => {
@@ -234,7 +255,7 @@ app.get('/conectar', (req, res) => {
 /* /login.html, /home.html… → rota sem extensão (era 404 com a tela padrão do Express) */
 const PAGINAS = [
   'home', 'login', 'chat', 'noticias', 'novasenha', 'perfil', 'recuperacaodesenha',
-  'taco', 'dashboard', 'ficha', 'minhas-fichas', 'rotulos', 'diario', 'cardapio', 'privacidade',
+  'taco', 'dashboard', 'ficha', 'minhas-fichas', 'rotulos', 'diario', 'cardapio', 'privacidade', 'termos', 'reportar',
 ];
 app.get(/^\/([a-z-]+)\.html$/, (req, res, next) => {
   const pagina = req.params[0];

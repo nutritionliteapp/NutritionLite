@@ -12,7 +12,7 @@
     
     /* Tipografia */
     --text-main: #111827;
-    --text-secondary: #6b7280;
+    --text-secondary: #4b5563;
     --text-light: #9ca3af;
     
     /* Estados */
@@ -36,8 +36,7 @@ body {
     background-color: var(--bg-body);
     /* Um gradiente sutil no fundo para dar vida */
     background-image: 
-        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.1) 0px, transparent 50%),
-        radial-gradient(at 0% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
     background-attachment: fixed;
     color: var(--text-main);
     line-height: 1.6;
@@ -78,12 +77,7 @@ header {
 }
 
 .logo img { height: 42px; }
-.logo span { background: linear-gradient(135deg, 
-    var(--primary) 0%, 
-    var(--primary-dark) 100%); 
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent; }
+.logo span { color: var(--primary-dark); }
 
 nav ul { display: flex; gap: 2.5rem; list-style: none; padding: 0; margin: 0; }
 nav ul li a {
@@ -110,7 +104,6 @@ nav ul li a:hover::after { width: 100%; }
     max-width: 1280px;
     margin: 3rem auto;
     padding: 0 2rem;
-    animation: fadeIn 0.6s ease-out;
 }
 
 @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
@@ -281,11 +274,10 @@ nav ul li a:hover::after { width: 100%; }
 
 .btn-danger {
     background: transparent;
-    color: var(--danger);
+    color: var(--nl-danger);
     width: 100%;
-    opacity: 0.7;
     margin-top: 1rem;
-    border: 1px dashed var(--danger);
+    border: 1px dashed var(--nl-danger);
 }
 
 .btn-danger:hover {
@@ -450,4 +442,4 @@ nav ul li a:hover::after { width: 100%; }
 /* Objetivo atual em destaque e título do último registro (antes eram estilos inline) */
 .stat-item--objetivo { grid-column: 1 / -1; background: #f0fdf4; border-color: var(--nl-emerald-100); }
 .stat-objetivo-valor { color: var(--nl-txt-700); }
-.macros-titulo { font-size: 0.9rem; color: #6b7280; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem; }
+.macros-titulo { font-size: 0.9rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem; }

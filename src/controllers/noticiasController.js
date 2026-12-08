@@ -1,11 +1,15 @@
 const axios = require('axios');
 const Parser = require('rss-parser');
 
+const { urlBase } = require('../config/urls');
+
+/** Identificação do leitor de feeds; o endereço vem da configuração (nunca fixo no código). */
+const userAgent = () => `Mozilla/5.0 (compatible; NutritionLite/1.0; +${urlBase()})`;
+
 const parser = new Parser({
   timeout: 25000,
   headers: {
-    'User-Agent':
-      'Mozilla/5.0 (compatible; NutritionLite/1.0; +https://nutritionlite-api.onrender.com)',
+    'User-Agent': userAgent(),
     Accept: 'application/rss+xml, application/xml, text/xml, */*',
   },
 });
@@ -80,8 +84,7 @@ function normalizarItem(item, categoria) {
 async function buscarXml(url) {
   const { data } = await axios.get(url, {
     headers: {
-      'User-Agent':
-        'Mozilla/5.0 (compatible; NutritionLite/1.0; +https://nutritionlite-api.onrender.com)',
+      'User-Agent': userAgent(),
       Accept: 'application/rss+xml, application/xml, text/xml, */*',
     },
     timeout: 25000,

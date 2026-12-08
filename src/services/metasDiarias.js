@@ -165,7 +165,7 @@ function dicaDoDia(progresso, horaLocal, refeicoesHoje) {
   }
   return {
     tipo: 'seguir',
-    texto: `Você já consumiu ${kcal.pct ?? 0}% da meta de calorias. Faltam ${Math.round(kcal.falta)} kcal — registre a próxima refeição para manter o diário em dia.`,
+    texto: `Você já consumiu ${kcal.pct ?? 0}% da meta de calorias. Faltam ${Math.round(kcal.falta)} kcal. Registre a próxima refeição para manter o diário em dia.`,
     acao: { texto: 'Registrar refeição', href: '/diario' },
   };
 }

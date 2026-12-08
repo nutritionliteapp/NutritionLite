@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Reportar um problema | NutritionLite</title>
+    <meta name="description" content="Encontrou um erro, um valor estranho ou quer sugerir uma melhoria? Conte para a gente em poucas linhas.">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="canonical" href="__BASE_URL__/reportar">
+    <meta name="robots" content="noindex">
+    <script src="/scripts/theme.js"></script>
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/privacidade.css">
+    <link rel="stylesheet" href="/css/reportar.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#047857">
+    <script src="/scripts/sidebar.js" data-publica></script>
+    <link rel="stylesheet" href="/css/tema.css">
+</head>
+<body>
+    <main class="doc">
+        <header class="doc-topo">
+            <h1>Reportar um problema</h1>
+            <p>Encontrou um erro, um valor estranho ou tem uma sugestão? Conte em poucas linhas. Quanto mais detalhe, mais rápido a gente resolve.</p>
+        </header>
+
+        <form id="formRelato" class="relato" novalidate>
+            <section>
+                <h2>O que aconteceu?</h2>
+                <div class="relato-tipos" role="radiogroup" aria-label="Tipo do problema">
+                    <label class="relato-tipo"><input type="radio" name="tipo" value="bug" checked><span><i class='bx bx-bug' aria-hidden="true"></i> Algo não funciona</span></label>
+                    <label class="relato-tipo"><input type="radio" name="tipo" value="login"><span><i class='bx bx-log-in' aria-hidden="true"></i> Não consigo entrar</span></label>
+                    <label class="relato-tipo"><input type="radio" name="tipo" value="dados"><span><i class='bx bx-error-circle' aria-hidden="true"></i> Valor ou informação errada</span></label>
+                    <label class="relato-tipo"><input type="radio" name="tipo" value="sugestao"><span><i class='bx bx-bulb' aria-hidden="true"></i> Sugestão</span></label>
+                    <label class="relato-tipo"><input type="radio" name="tipo" value="outro"><span><i class='bx bx-dots-horizontal-rounded' aria-hidden="true"></i> Outro assunto</span></label>
+                </div>
+
+                <label class="relato-campo" for="mensagem">Conte o que houve</label>
+                <textarea id="mensagem" name="mensagem" rows="7" maxlength="2000" required
+                    placeholder="O que você tentou fazer, o que apareceu na tela e o que esperava que acontecesse."></textarea>
+                <p class="relato-contador"><span id="contador">0</span> / 2000</p>
+
+                <div id="blocoEmail" hidden>
+                    <label class="relato-campo" for="email">Seu e-mail <small>(opcional, só para a gente responder)</small></label>
+                    <input id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="voce@exemplo.com">
+                </div>
+                <p id="avisoLogado" class="relato-nota" hidden>Você está logado: a resposta vai para o e-mail da sua conta.</p>
+
+                <!-- Campo-isca contra robôs: pessoas não veem nem preenchem. -->
+                <div class="relato-isca" aria-hidden="true">
+                    <label for="site">Deixe em branco</label>
+                    <input id="site" name="site" type="text" tabindex="-1" autocomplete="off">
+                </div>
+
+                <p class="relato-nota"><i class='bx bx-lock-alt' aria-hidden="true"></i> Não envie senha, número de cartão nem documentos. O relato vai por e-mail para o suporte, como explicado na <a href="/privacidade">política de privacidade</a>.</p>
+
+                <p id="relatoMsg" class="relato-msg" role="status" aria-live="polite"></p>
+                <button type="submit" class="relato-enviar" id="btnEnviar"><i class='bx bx-send' aria-hidden="true"></i> Enviar relato</button>
+            </section>
+        </form>
+
+        <section id="relatoOk" class="relato-ok" hidden>
+            <h2><i class='bx bx-check-circle' aria-hidden="true"></i> Relato enviado</h2>
+            <p>Obrigado por avisar! Se você informou um e-mail (ou está logado), a resposta chega nele.</p>
+            <p><a href="/">Voltar ao início</a></p>
+        </section>
+
+        <p class="doc-rodape">Prefere e-mail? Escreva para <a href="mailto:__SUPORTE_EMAIL__">__SUPORTE_EMAIL__</a>.</p>
+    </main>
+    <script src="/scripts/reportar.js"></script>
+    <script src="/scripts/pwa.js"></script>
+</body>
+</html>

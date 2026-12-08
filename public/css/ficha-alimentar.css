@@ -8,8 +8,8 @@
     --background-color: #f8fafc;
     
     --text-primary: #1e293b;
-    --text-secondary: #64748b;
-    --text-light: #94a3b8;
+    --text-secondary: #475569;
+    --text-light: #64748b;
     
     --border-color: #e2e8f0;
     --border-focus: #10b981;
@@ -25,7 +25,6 @@
     
     --radius-lg: 16px;
     --radius-md: 12px;
-    --radius-full: 9999px;
 }
 
 * {
@@ -61,7 +60,7 @@ body {
 
 /* Animação de entrada */
 .fade-in {
-    animation: fadeInUp 0.6s ease-out forwards;
+    opacity: 1;
 }
 
 @keyframes fadeInUp {
@@ -106,7 +105,7 @@ body {
     gap: 10px;
     background: rgba(255,255,255,0.2);
     padding: 8px 16px;
-    border-radius: var(--radius-full);
+    border-radius: 10px;
     backdrop-filter: blur(4px);
     margin-bottom: 24px;
     font-weight: 600;
@@ -378,7 +377,7 @@ body {
     background: var(--nl-surface);
     border: 1px solid var(--border-color);
     padding: 8px 16px;
-    border-radius: var(--radius-full);
+    border-radius: 10px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -386,7 +385,6 @@ body {
     font-weight: 500;
     color: var(--text-primary);
     box-shadow: var(--shadow-sm);
-    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 @keyframes popIn {
@@ -521,7 +519,7 @@ body {
 }
 
 /* Design v2 — cabeçalho e botão principal em esmeralda escuro (texto branco legível) */
-.header { background: linear-gradient(135deg, #047857 0%, #059669 100%); }
+.header { background: linear-gradient(135deg, #065f46 0%, #047857 100%); }
 .btn-primary { background: var(--nl-action); }
 .btn-primary:hover:not(:disabled) { background: var(--nl-action-hover); }
 

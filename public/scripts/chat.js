@@ -115,15 +115,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 chatContainer.innerHTML = `
                     <div class="message assistant-message">
                         <div class="avatar">
-                            <img src="src/assets/imgs/logos/logo com borda.png" alt="NutritionLite" style="width: 36px; height: 36px; object-fit: cover; border-radius: 50%;">
+                            <img src="/imgs/logos/logo com borda.png" alt="NutritionLite" style="width: 36px; height: 36px; object-fit: cover; border-radius: 50%;">
                         </div>
                         <div class="message-content">
                             <p>Olá! Sou o assistente virtual da NutritionLite. Posso te ajudar com:</p>
                             <ul style="margin: 15px 0 15px 20px;">
-                                <li>🥗 Planos alimentares personalizados</li>
-                                <li>📌 Dicas de nutrição</li>
-                                <li>🧠 Orientações sobre hábitos saudáveis</li>
-                                <li>🍲 Receitas balanceadas</li>
+                                <li><i class='bx bx-food-menu'></i> Registro e metas do seu dia</li>
+                                <li><i class='bx bx-bulb'></i> Dicas de nutrição</li>
+                                <li><i class='bx bx-heart'></i> Orientações sobre hábitos saudáveis</li>
+                                <li><i class='bx bx-bowl-hot'></i> Ideias de refeições equilibradas</li>
                             </ul>
                             <p>Como posso te ajudar hoje?</p>
                         </div>

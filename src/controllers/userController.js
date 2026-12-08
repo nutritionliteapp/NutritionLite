@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const { sql, poolPromise } = require('../config/db');
-const jwt = require('jsonwebtoken');
+const { assinarSessao, podeRenovar, loginOriginal } = require('../utils/sessao');
+const { urlBase } = require('../config/urls');
 const { enviarEmailConfirmacao, enviarEmail } = require('../utils/emailService');
 const logger = require('../utils/logger');
 const { renderPaginaStatus } = require('../utils/paginaStatus');
@@ -12,6 +13,9 @@ const {
   generateTokenPair,
   validatePasswordStrength,
 } = require('../utils/security');
+
+/** Hash bcrypt (custo 10) de um valor aleatório descartado: gasta o mesmo tempo quando o e-mail não existe. */
+const HASH_FALSO = bcrypt.hashSync(require('crypto').randomBytes(16).toString('hex'), 10);
 
 const MENSAGEM_RECUPERACAO_NEUTRA =
   'Se o e-mail estiver cadastrado, você receberá instruções de recuperação.';
@@ -233,7 +237,14 @@ const loginUsuario = async (req, res) => {
       .query('SELECT * FROM usuarios WHERE email = @email');
 
     const usuario = result.recordset[0];
-    if (!usuario) {
+
+    // A senha é conferida SEMPRE (mesmo sem conta, contra um hash falso): o tempo de resposta não entrega se o
+    // e-mail existe, e só quem acertou a senha fica sabendo que a conta ainda precisa ser confirmada.
+    const senhaValida = await bcrypt.compare(
+      String(senha),
+      usuario && usuario.senha_hash ? usuario.senha_hash : HASH_FALSO
+    );
+    if (!usuario || !senhaValida) {
       return res.status(401).json({ mensagem: 'Email ou senha inválidos!' });
     }
 
@@ -243,16 +254,7 @@ const loginUsuario = async (req, res) => {
         .json({ mensagem: 'Confirme seu e-mail antes de fazer login.' });
     }
 
-    const senhaValida = await bcrypt.compare(senha, usuario.senha_hash);
-    if (!senhaValida) {
-      return res.status(401).json({ mensagem: 'Email ou senha inválidos!' });
-    }
-
-    const token = jwt.sign(
-      { id: usuario.id, email: usuario.email },
-      process.env.JWT_SECRET,
-      { expiresIn: '1h' }
-    );
+    const token = assinarSessao({ id: usuario.id, email: usuario.email });
 
     return res.status(200).json({
       mensagem: 'Login realizado com sucesso!',
@@ -369,13 +371,7 @@ const forgotPassword = async (req, res) => {
           WHERE email = @email
         `);
 
-      // Mesma precedência do e-mail de confirmação (emailService).
-      const baseUrl = (
-        process.env.BASE_URL ||
-        process.env.APP_URL ||
-        'http://localhost:3000'
-      ).replace(/\/$/, '');
-      const resetLink = `${baseUrl}/novasenha?token=${token}`;
+      const resetLink = `${urlBase()}/novasenha?token=${token}`;
 
       try {
         const { html, text } = renderEmail({
@@ -705,12 +701,17 @@ const exportarDados = async (req, res) => {
  */
 const renovarSessao = async (req, res) => {
   try {
+    // Teto: depois de SESSAO_MAX_DIAS do login original, a pessoa entra de novo (token roubado não vive para sempre).
+    if (!podeRenovar(req.usuario)) {
+      return res.status(401).json({ mensagem: 'Sessão expirada. Entre novamente.' });
+    }
+
     const pool = await poolPromise;
     const r = await pool.request().input('id', sql.Int, req.usuario.id).query('SELECT id, email FROM usuarios WHERE id = @id');
     const usuario = r.recordset && r.recordset[0];
     if (!usuario) return res.status(401).json({ mensagem: 'Sessão inválida.' });
 
-    const token = jwt.sign({ id: usuario.id, email: usuario.email }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const token = assinarSessao({ id: usuario.id, email: usuario.email }, loginOriginal(req.usuario));
     res.set('Cache-Control', 'no-store');
     return res.status(200).json({ token });
   } catch (error) {

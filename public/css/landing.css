@@ -240,19 +240,6 @@
       transform: translateY(-10px);
     }
     
-    /* Imagens de fundo para cada card */
-    .card:nth-child(1) {
-      background-image: url('https://images.unsplash.com/photo-1490645935967-10de6ba17061?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80');
-    }
-    
-    .card:nth-child(2) {
-      background-image: url('https://images.unsplash.com/photo-1505576399279-565b52d4ac71?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80');
-    }
-    
-    .card:nth-child(3) {
-      background-image: url('https://images.unsplash.com/photo-1543351611-58f69d7c1781?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80');
-    }
-    
     .sobre {
       padding: 80px 20px;
       background-color: var(--cinza-claro);
@@ -829,3 +816,39 @@ header nav .btn.signup-btn:hover {
   from { opacity: 0; transform: translateY(-8px) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
+
+/* =============================================================================
+   Revisão de design: sem foto de banco nos cards, sem elementos que flutuam no hover,
+   ícones da biblioteca do site (Boxicons) e cores de contato da paleta da marca.
+   ============================================================================= */
+.cards-servicos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.card {
+  width: auto;
+  height: auto;
+  min-height: 230px;
+  padding: 28px;
+  border-radius: var(--nl-radius-lg);
+  background-color: var(--nl-emerald-900);
+  text-align: left;
+  justify-content: flex-start;
+}
+.card::before { display: none; }
+.card-content { transform: none; opacity: 1; }
+.card:hover { transform: none; box-shadow: var(--nl-shadow-md); }
+.card-icone { display: block; margin-bottom: 12px; font-size: 2rem; color: var(--nl-mint-400); }
+/* Texto sempre claro: o fundo do card é verde escuro nos dois temas (o tema escuro deixava o título quase preto) */
+.card h3 { margin-bottom: 10px; color: #fff; }
+.card .card-content > p { color: rgba(255, 255, 255, 0.92); }
+.card p { margin-bottom: 20px; }
+
+.text-content .btn:hover { transform: none; }
+
+.contact-icon i { font-size: 2rem; color: var(--nl-emerald-800); }
+.contact-icon:hover { transform: none; opacity: 0.75; }
+.rodape-legal + .rodape-legal { margin-top: 6px; }

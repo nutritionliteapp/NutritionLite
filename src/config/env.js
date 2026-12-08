@@ -11,17 +11,33 @@ const REQUIRED_VARS = [
   'DB_NAME',
 ];
 
+const crypto = require('crypto');
+
 /** Comprimento mínimo absoluto (falha no boot). */
 const JWT_SECRET_MIN_LENGTH = 16;
 /** Comprimento recomendado (apenas aviso). */
 const JWT_SECRET_RECOMMENDED_LENGTH = 32;
 
 /**
+ * SHA-256 de um JWT_SECRET que foi commitado por engano no histórico PÚBLICO do repositório (jul/2025).
+ * Quem lê o histórico consegue forjar logins de qualquer conta enquanto esse valor estiver em uso.
+ * Só o hash fica aqui (não dá para recuperar o segredo a partir dele): serve para recusar o valor vazado.
+ */
+const JWT_SECRETS_VAZADOS_SHA256 = Object.freeze([
+  '94dbd977900e721e8ebc36360515edfff60a59f113b093124dbc8198802998d7',
+]);
+
+function secretVazado(valor, lista = JWT_SECRETS_VAZADOS_SHA256) {
+  const hash = crypto.createHash('sha256').update(String(valor).trim(), 'utf8').digest('hex');
+  return lista.includes(hash);
+}
+
+/**
  * @param {{ exitOnError?: boolean }} [options]
  * @returns {{ ok: boolean, errors: string[], warnings: string[] }}
  */
 function validateEnv(options = {}) {
-  const { exitOnError = true } = options;
+  const { exitOnError = true, vazados = JWT_SECRETS_VAZADOS_SHA256 } = options;
   const errors = [];
   const warnings = [];
 
@@ -43,6 +59,14 @@ function validateEnv(options = {}) {
       warnings.push(
         `JWT_SECRET tem menos de ${JWT_SECRET_RECOMMENDED_LENGTH} caracteres; recomenda-se reforçar`
       );
+    }
+
+    if (secretVazado(jwtSecret, vazados)) {
+      const msg =
+        'JWT_SECRET é o valor que vazou no histórico público do GitHub: qualquer pessoa consegue forjar logins. ' +
+        'Gere outro com "npm run segredo" e troque no ambiente (Render e .env local)';
+      if (process.env.NODE_ENV === 'production') errors.push(msg);
+      else warnings.push(msg);
     }
   }
 
@@ -73,6 +97,7 @@ function validateEnv(options = {}) {
 
 module.exports = {
   validateEnv,
+  secretVazado,
   REQUIRED_VARS,
   JWT_SECRET_MIN_LENGTH,
   JWT_SECRET_RECOMMENDED_LENGTH,

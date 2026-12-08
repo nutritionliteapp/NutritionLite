@@ -23,7 +23,7 @@ html.nl-logado body { padding-left: 260px; }
     --nl-primary-dark: #047857;
     --nl-primary-light: #d1fae5;
     --nl-text-main: #1e293b;
-    --nl-text-muted: #64748b;
+    --nl-text-muted: #475569;
 
     position: fixed;
     top: 0;
@@ -42,7 +42,6 @@ html.nl-logado body { padding-left: 260px; }
     line-height: normal;
     color: var(--nl-text-main);
     overflow-y: auto;
-    animation: nlSlideInLeft 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
 }
 
 @keyframes nlSlideInLeft {
@@ -97,8 +96,8 @@ html.nl-logado body { padding-left: 260px; }
 }
 .nl-sidebar .nl-menu a:hover i { color: var(--nl-primary); transform: scale(1.1); }
 
-.nl-sidebar .nl-menu a.active { background-color: var(--nl-primary-light); color: var(--nl-primary-dark); }
-.nl-sidebar .nl-menu a.active i { color: var(--nl-primary-dark); }
+.nl-sidebar .nl-menu a.active { background-color: var(--nl-primary-light); color: var(--nl-txt-800); }
+.nl-sidebar .nl-menu a.active i { color: var(--nl-txt-800); }
 
 .nl-sidebar .nl-footer { padding-top: 20px; border-top: 1px solid rgba(0, 0, 0, 0.05); }
 
@@ -138,7 +137,10 @@ html.nl-logado body { padding-left: 260px; }
     border-radius: 8px;
     transition: all 0.2s ease;
 }
-.nl-sidebar .nl-logout:hover { background: var(--nl-danger-soft); transform: rotate(90deg); }
+.nl-sidebar .nl-logout:hover { background: var(--nl-danger-soft); }
+.nl-sidebar .nl-reportar { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 4px; color: var(--nl-text-muted); font-size: 0.85rem; font-weight: 600; text-decoration: none; }
+.nl-sidebar .nl-reportar:hover { color: var(--nl-txt-800); text-decoration: underline; }
+.nl-sidebar .nl-reportar i { font-size: 1.1rem; }
 
 /* --- Mobile: vira barra inferior só com ícones (igual ao dashboard) --- */
 @media (max-width: 768px) {
@@ -194,7 +196,7 @@ html.nl-logado body { padding-left: 260px; }
     .nl-sidebar .nl-menu a:hover { transform: translateY(-3px); }
     .nl-sidebar .nl-menu a i { font-size: 1.5rem; color: var(--nl-text-muted); transition: color 0.2s ease, transform 0.2s ease; }
     .nl-sidebar .nl-menu a.active { background: var(--nl-primary-light); }
-    .nl-sidebar .nl-menu a.active i { color: var(--nl-primary-dark); transform: scale(1.1); }
+    .nl-sidebar .nl-menu a.active i { color: var(--nl-txt-800); }
 }
 
 /* ==========================================================================

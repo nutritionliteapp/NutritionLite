@@ -14,23 +14,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // Efeito de digitação no título (protege caso o elemento não exista)
-  const title = document.querySelector('.text-content h1');
-  if (title) {
-    const originalText = title.textContent;
-    title.textContent = '';
-
-    let i = 0;
-    const typingEffect = setInterval(() => {
-      if (i < originalText.length) {
-        title.textContent += originalText.charAt(i);
-        i++;
-      } else {
-        clearInterval(typingEffect);
-      }
-    }, 50);
-  }
-
   //3 tracinhos no menu responsivo
   const btn = document.getElementById('menu-toggle');
   const nav = document.querySelector('nav ul');

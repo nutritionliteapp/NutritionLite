@@ -4,7 +4,7 @@
  *  - Logado:   sidebar do usuário (mesmo visual do dashboard). A navbar pública da página,
  *              marcada com data-nav-publica, some.
  *  - Visitante: só nas páginas que optam com <script src="/scripts/sidebar.js" data-publica>,
- *              é injetada a navbar pública (Início / Serviços / Sobre / Contato / Entrar / Cadastre).
+ *              é injetada a navbar pública (Início / Ferramentas / Sobre / Contato / Entrar / Cadastre-se).
  *
  * Uso: incluir /css/sidebar.css e este script no <head>.
  * Também expõe window.NLSession ({ logado(), token() }) para o restante da página.
@@ -101,7 +101,9 @@
         '<button type="button" class="nl-logout" title="Sair" aria-label="Sair">' +
           "<i class='bx bx-log-out'></i>" +
         '</button>' +
-      '</div></div>';
+      '</div>' +
+      '<a class="nl-reportar" href="/reportar?de=' + encodeURIComponent(caminho) + '"><i class="bx bx-help-circle"></i> Reportar problema</a>' +
+      '</div>';
 
     document.body.insertBefore(aside, document.body.firstChild);
 
@@ -146,11 +148,11 @@
       '</a>' +
       '<div class="nl-topbar-nav" role="navigation" aria-label="Menu principal"><ul>' +
         '<li class="nl-topbar-link"><a href="/">Início</a></li>' +
-        '<li class="nl-topbar-link"><a href="/#servicos">Serviços</a></li>' +
+        '<li class="nl-topbar-link"><a href="/#servicos">Ferramentas</a></li>' +
         '<li class="nl-topbar-link"><a href="/#sobre">Sobre</a></li>' +
         '<li class="nl-topbar-link"><a href="/#contato">Contato</a></li>' +
         '<li><a class="nl-btn nl-btn-outline" href="' + urlLogin + '">Entrar</a></li>' +
-        '<li><a class="nl-btn nl-btn-fill" href="' + urlLogin + '">Cadastre</a></li>' +
+        '<li><a class="nl-btn nl-btn-fill" href="' + urlLogin + '">Cadastre-se</a></li>' +
       '</ul></div>';
     document.body.insertBefore(barra, document.body.firstChild);
   }

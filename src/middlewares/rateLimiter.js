@@ -42,6 +42,29 @@ const limiteLogin = rateLimit({
   message: respostaLimite('Muitas tentativas de login. Tente novamente mais tarde.'),
 });
 
+/** Links de uso único (redefinir senha, confirmar e-mail): só links inválidos contam; contador próprio, separado do login. */
+const limiteToken = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  skipSuccessfulRequests: true,
+  message: respostaLimite('Muitas tentativas com links inválidos. Tente novamente mais tarde.'),
+});
+
+/**
+ * Tentativas de login por CONTA (e-mail), além do limite por IP: quem espalha o ataque por vários IPs
+ * contra uma conta só ainda esbarra aqui. Só falhas contam; chave sem o IP (o e-mail é a identidade).
+ */
+const limiteLoginPorConta = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) => {
+    const email = req.body && typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    return `conta:${email.slice(0, 254) || 'sem-email'}`;
+  },
+  message: respostaLimite('Muitas tentativas para esta conta. Tente novamente em alguns minutos.'),
+});
+
 /** Rotas que disparam e-mail para um endereço arbitrário (cadastro, recuperação de senha). */
 const limiteEmail = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -49,6 +72,13 @@ const limiteEmail = rateLimit({
   message: respostaLimite(
     'Muitas solicitações de e-mail. Aguarde alguns minutos e tente novamente.'
   ),
+});
+
+/** Relatos de problema: cada um vira um e-mail para o suporte, então o limite é curto. */
+const limiteRelato = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: respostaLimite('Você já enviou vários relatos. Aguarde um pouco antes de enviar outro.'),
 });
 
 /** Chat com IA — mais restrito que o limite geral. */
@@ -72,7 +102,10 @@ const limiteRotulos = rateLimit({
 module.exports = {
   limiteGeral,
   limiteLogin,
+  limiteLoginPorConta,
+  limiteToken,
   limiteEmail,
+  limiteRelato,
   limiteChat,
   limiteRotulos,
 };

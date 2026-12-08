@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>NutritionLite - Login/Cadastro</title>
+    <title>Entrar ou criar conta | NutritionLite</title>
     <script src="/scripts/theme.js"></script>
     <link rel="stylesheet" href="/css/tokens.css">
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
@@ -30,6 +30,9 @@
     <meta name="twitter:description" content="Registre refeições com foto, escaneie rótulos, monte seu cardápio dentro do orçamento e converse com a Salus.">
     <meta name="twitter:image" content="__BASE_URL__/imgs/og-image.png">
     <link rel="stylesheet" href="/css/tema.css">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 </head>
 <body>
     <div class="container">
@@ -47,7 +50,7 @@
                     <p id="msgLogin"> </p>
                 </div>
                 <div class="forgot-link">
-                    <a href="/recuperacaodesenha">Esqueceu a senha?</a>
+                    <a href="/recuperacaodesenha">Esqueceu a senha?</a> · <a href="/reportar?de=/login">Problemas para entrar?</a>
                 </div>
                 <button type="submit" class="btn">Login</button>  
                 <p>ou entre com</p>
@@ -162,7 +165,7 @@
             <form id="formCadastro">
                 <h1>Cadastro</h1>
                 <div class="input-box">
-                    <input type="text" name="nome" placeholder="Nome do Usuario" required>
+                    <input type="text" name="nome" placeholder="Seu nome" required>
                     <i class="bx bxs-user"></i>
                 </div>
                 <div class="input-box">
@@ -174,7 +177,7 @@
                     <i class="bx bxs-lock-alt"></i>
                     <p id="msgCadastro"></p>
                 </div>
-                <p class="aceite">Ao criar sua conta você concorda com a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+                <p class="aceite">Ao criar sua conta você concorda com os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> e com a <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</p>
                 <button type="submit" class="btn">Cadastrar</button>  
                 <p>ou cadastre com</p>
                 <div class="social-icons">

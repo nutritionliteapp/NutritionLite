@@ -6,20 +6,20 @@ const userController = require('../controllers/userController');
 const  authMiddleware  = require('../middlewares/authMiddlewares');
 const { validarCadastroUsuario, validarLogin, validarReenvioConfirmacao, validarNovaSenha } = require('../middlewares/validacoesUsuarios');
 const validarErros = require('../middlewares/validarErros');
-const { limiteLogin, limiteEmail } = require('../middlewares/rateLimiter');
+const { limiteLogin, limiteLoginPorConta, limiteToken, limiteEmail } = require('../middlewares/rateLimiter');
 const { buscarPerfil, buscarDadosDashboard } = require('../controllers/userController');
 
 // cadastro (agora envia email de confirmação)
 router.post('/cadastro', limiteEmail, validarCadastroUsuario, validarErros, userController.cadastrarUsuario);
 
 // confirmar email
-router.get('/confirmar-email/:token', userController.confirmarEmail);
+router.get('/confirmar-email/:token', limiteToken, userController.confirmarEmail);
 
 // reenviar o link de confirmação (resposta sempre neutra; no máximo 1 e-mail por minuto por conta)
 router.post('/reenviar-confirmacao', limiteEmail, validarReenvioConfirmacao, validarErros, userController.reenviarConfirmacao);
 
 // login (bloqueia se email não confirmado)
-router.post('/login', limiteLogin, validarLogin, validarErros, userController.loginUsuario);
+router.post('/login', limiteLogin, limiteLoginPorConta, validarLogin, validarErros, userController.loginUsuario);
 
 // perfil
 router.get('/perfil', authMiddleware, buscarPerfil);
@@ -47,7 +47,7 @@ router.delete('/foto', authMiddleware, foto.removerFoto);
 
 // recuperacao de senha
 router.post('/recuperacaodesenha', limiteEmail, userController.forgotPassword);
-router.post('/novasenha', validarNovaSenha, validarErros, userController.resetPassword);
+router.post('/novasenha', limiteToken, validarNovaSenha, validarErros, userController.resetPassword);
 
 
 

@@ -12,7 +12,7 @@
     --gray-200: #e2e8f0;
     --gray-300: #cbd5e1;
     --gray-400: #94a3b8;
-    --gray-500: #64748b;
+    --gray-500: #475569;
     --gray-700: #334155;
     --gray-800: #1e293b;
     --gray-900: #0f172a;
@@ -24,8 +24,7 @@
     --text-muted: var(--gray-500);
     
     /* Mesh Gradient Background (Fundo Moderno) */
-    --bg-mesh: radial-gradient(at 0% 0%, hsla(153,39%,93%,1) 0, transparent 50%), 
-               radial-gradient(at 100% 100%, hsla(215,28%,96%,1) 0, transparent 50%);
+    --bg-mesh: none;
 
     /* Sombras Elevadas (Glass/Depth) */
     --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -92,7 +91,6 @@ body {
 /* Header com Animação */
 header {
     text-align: center;
-    animation: slideDown 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 h1 {
@@ -101,17 +99,7 @@ h1 {
     margin-bottom: 0.5rem;
     letter-spacing: -0.04em;
     
-    /* Texto com gradiente animado (Shine Effect) */
-    background: linear-gradient(to right, var(--nl-ink-900) 20%, #10b981 50%, var(--nl-ink-900) 80%);
-    background-size: 200% auto;
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: shine 6s linear infinite;
-}
-
-@keyframes shine {
-    to { background-position: 200% center; }
+    color: var(--nl-ink-900);
 }
 
 @keyframes slideDown {
@@ -140,7 +128,6 @@ p.subtitle {
     top: 24px;
     z-index: 100;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
-    animation: fadeIn 0.8s ease-out 0.2s backwards;
 }
 
 .search-container:focus-within {
@@ -210,7 +197,6 @@ p.subtitle {
     display: flex;
     flex-direction: column;
     position: relative;
-    animation: fadeIn 0.8s ease-out 0.4s backwards;
 }
 
 .table-container {
@@ -331,19 +317,12 @@ tbody tr:last-child td {
     margin-bottom: 1.5rem;
     color: var(--gray-300);
     stroke-width: 1;
-    animation: float 4s ease-in-out infinite;
 }
 
 .state-message p {
     font-size: 1.125rem;
     font-weight: 500;
     color: var(--gray-500);
-}
-
-@keyframes float {
-    0% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-    100% { transform: translateY(0px); }
 }
 
 /* Spinner Moderno Cônico */
@@ -468,5 +447,5 @@ tbody tr:last-child td {
 .regiao-taco { display: flex; align-items: center; gap: 10px; margin-top: 12px; color: var(--nl-ink-600); font-size: 0.9rem; font-weight: 600; }
 .regiao-taco[hidden] { display: none; }
 .regiao-taco select { flex: 1; min-width: 0; max-width: 360px; padding: 10px 12px; border: 1px solid var(--nl-line); border-radius: 12px; background: var(--nl-surface); color: var(--nl-ink-800); font: inherit; }
-.fonte-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--nl-emerald-100); color: var(--nl-txt-800); font-size: 0.7rem; font-weight: 700; vertical-align: middle; }
+.fonte-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: var(--nl-radius-sm); background: var(--nl-emerald-100); color: var(--nl-txt-800); font-size: 0.7rem; font-weight: 700; vertical-align: middle; }
 .fonte-info { margin: 14px 4px 0; color: var(--nl-ink-600); font-size: 0.8rem; line-height: 1.5; }

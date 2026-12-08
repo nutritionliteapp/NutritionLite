@@ -92,7 +92,7 @@ function renderEmail({ titulo, preheader = '', paragrafos = [], botao, avisoLink
     ...(botao ? ['', `${botao.texto}: ${botao.url}`] : []),
     ...(rodape ? ['', rodape] : []),
     '',
-    '— NutritionLite',
+    'NutritionLite',
   ].join('\n');
 
   return { html, text };

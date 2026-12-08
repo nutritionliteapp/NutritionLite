@@ -312,7 +312,6 @@ body { background: linear-gradient(135deg, var(--nl-emerald-50) 0%, var(--nl-eme
 .container {
     border-radius: 20px;
     box-shadow: var(--nl-shadow-lg);
-    animation: nlEntrada 0.5s ease both;
 }
 
 @keyframes nlEntrada {

@@ -3,6 +3,7 @@ const nodemailer = require('nodemailer');
 const axios = require('axios');
 const logger = require('./logger');
 const { renderEmail, escapeHtml } = require('./emailTemplate');
+const { urlBase } = require('../config/urls');
 require('dotenv').config();
 
 function criarTransporter() {
@@ -72,7 +73,7 @@ function remetente() {
   );
 }
 
-async function enviarPorApi(provedor, { to, subject, html, text }) {
+async function enviarPorApi(provedor, { to, subject, html, text, replyTo }) {
   const de = remetente();
   const opcoes = { timeout: 15000 };
 
@@ -85,6 +86,7 @@ async function enviarPorApi(provedor, { to, subject, html, text }) {
         subject,
         htmlContent: html,
         ...(text ? { textContent: text } : {}),
+        ...(replyTo ? { replyTo: { email: replyTo } } : {}),
       },
       { ...opcoes, headers: { 'api-key': process.env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' } }
     );
@@ -93,7 +95,7 @@ async function enviarPorApi(provedor, { to, subject, html, text }) {
 
   const r = await axios.post(
     'https://api.resend.com/emails',
-    { from: `${de.nome} <${de.email}>`, to: [to], subject, html, ...(text ? { text } : {}) },
+    { from: `${de.nome} <${de.email}>`, to: [to], subject, html, ...(text ? { text } : {}), ...(replyTo ? { reply_to: replyTo } : {}) },
     { ...opcoes, headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' } }
   );
   return { messageId: (r.data && r.data.id) || 'resend' };
@@ -104,16 +106,18 @@ function descreverErro(err) {
   const resp = err && err.response;
   if (resp) return `HTTP ${resp.status} ${JSON.stringify(resp.data).slice(0, 300)}`;
   const dica = /ETIMEDOUT|ECONNREFUSED|ESOCKET|ECONNECTION/.test(String(err && (err.code || err.message)))
-    ? ' — não conectou: se está no Render, as portas de SMTP são bloqueadas; use BREVO_API_KEY (API HTTPS)'
+    ? ': não conectou. Se está no Render, as portas de SMTP são bloqueadas; use BREVO_API_KEY (API HTTPS)'
     : '';
   return `${err && err.message ? err.message : err}${dica}`;
 }
 
-async function enviarEmail(to, subject, html, text) {
+/** `opcoes.replyTo`: para onde vai a resposta quando alguém clica em "responder" (ex.: o e-mail de quem reportou um problema). */
+async function enviarEmail(to, subject, html, text, opcoes = {}) {
+  const replyTo = opcoes && opcoes.replyTo ? String(opcoes.replyTo) : '';
   const provedor = provedorApi();
   if (provedor) {
     try {
-      const info = await enviarPorApi(provedor, { to, subject, html, text });
+      const info = await enviarPorApi(provedor, { to, subject, html, text, replyTo });
       logger.info(`Email enviado (${provedor}): ${info.messageId}`);
       return info;
     } catch (err) {
@@ -145,6 +149,7 @@ async function enviarEmail(to, subject, html, text) {
       html,
       // versão em texto puro: melhora a entrega e serve a quem lê sem HTML
       ...(text ? { text } : {}),
+      ...(replyTo ? { replyTo } : {}),
     });
     logger.info(`Email enviado: ${info.messageId || 'ok'}`);
     return info;
@@ -155,14 +160,13 @@ async function enviarEmail(to, subject, html, text) {
 }
 
 async function enviarEmailConfirmacao(email, nome, token) {
-  const baseUrl = process.env.BASE_URL || process.env.APP_URL || 'http://localhost:3000';
-  const link = `${baseUrl.replace(/\/$/, '')}/api/usuarios/confirmar-email/${token}`;
+  const link = `${urlBase()}/api/usuarios/confirmar-email/${token}`;
 
   const { html, text } = renderEmail({
     titulo: `Olá${nome ? ' ' + nome : ''}!`,
     preheader: 'Confirme seu e-mail para ativar sua conta no NutritionLite.',
     paragrafos: [
-      'Obrigado por se cadastrar no NutritionLite! 🎉',
+      'Obrigado por se cadastrar no NutritionLite.',
       'Para ativar sua conta, confirme o seu e-mail no botão abaixo. Este link expira em 1 hora.',
     ],
     botao: { texto: 'Confirmar meu e-mail', url: link },

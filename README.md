@@ -50,6 +50,8 @@ O Salus ensina o site em dois formatos, ambos em `public/scripts/salus-guia.js` 
 - **Dica por área:** depois do tutorial, na 1ª vez em cada área (Diário, Rótulos, Cardápio…) um cartão curto destaca o campo certo da tela. O texto de cada área fica no objeto `DICAS` do script.
 - **Rever a qualquer hora:** cartão "Tutorial do Salus" no Perfil (assistir de novo / rever as dicas) e botão de ajuda no canto da tela.
 
+A **Salus IA** (chat) é a mesma assistente do WorkoutLite: persona e regras de segurança em `src/services/salusPersona.js` (idêntico ao do outro repositório) e, no chat, ela também recebe um resumo dos treinos recentes da pessoa (schema `treino.*`, só leitura).
+
 O mascote é a imagem oficial em `public/imgs/salus/` (fundo removido, rosto sem olhos/boca) com as expressões desenhadas em SVG por cima, então muda de expressão e se mexe sem alterar o personagem. Para testar de novo como 1ª visita: `NLSalus.reiniciar()` no console.
 
 ## Publicar (checklist)
@@ -72,3 +74,7 @@ O mascote é a imagem oficial em `public/imgs/salus/` (fundo removido, rosto sem
 ## Aviso
 
 Conteúdo educativo. Metas, cardápios e notas de rótulos são estimativas e não substituem nutricionista ou médico. Política de privacidade em `/privacidade`.
+
+## Reportar problema
+
+A página `/reportar` (menu lateral, Perfil, rodapé da página inicial e login) envia um e-mail estruturado ao suporte por `POST /api/relatos`: tipo, mensagem, página de origem, navegador e a conta (se logada). Nada fica gravado no banco. Proteções: limite de 5 envios por hora por IP, campo-isca contra robôs, texto escapado e assunto de uma linha só. O destino é `SUPORTE_EMAIL` (padrão: nutritionliteapp@gmail.com).

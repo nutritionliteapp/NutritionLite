@@ -1,5 +1,5 @@
 :root {
-    --primary-gradient: linear-gradient(135deg, var(--nl-emerald-600) 0%, var(--nl-emerald-700) 100%);
+    --primary-gradient: linear-gradient(135deg, var(--nl-emerald-700) 0%, var(--nl-emerald-800) 100%);
     --primary-solid: var(--nl-emerald-600);
     --bg-body: #f0f2f5;
     --bg-white: #ffffff;

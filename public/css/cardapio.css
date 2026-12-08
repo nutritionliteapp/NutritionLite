@@ -20,7 +20,7 @@ a.btn, .btn { text-decoration: none; }
 .prefixo { padding: 14px 14px; border: 2px solid var(--nl-line); border-right: 0; border-radius: 14px 0 0 14px; background: var(--nl-bg); font-weight: 800; color: var(--nl-ink-700); }
 .orcamento-linha input { border-radius: 0 14px 14px 0; font-size: 1.3rem; font-weight: 800; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.chips button { padding: 8px 14px; border: 1px solid var(--nl-emerald-200); border-radius: 999px; background: var(--nl-emerald-50); color: var(--nl-txt-800); font: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+.chips button { padding: 8px 14px; border: 1px solid var(--nl-emerald-200); border-radius: var(--nl-radius-md); background: var(--nl-emerald-50); color: var(--nl-txt-800); font: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
 .chips button:hover { background: var(--nl-emerald-100); }
 
 .opcoes { display: flex; flex-wrap: wrap; gap: 8px; }

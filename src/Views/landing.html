@@ -1,40 +1,44 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="NutritionLite - Seu bem-estar começa com bons hábitos. Planos nutricionais personalizados e dicas para uma vida mais saudável.">
-  <title>NutritionLite - Nutrição e Bem-Estar</title>
-    <script src="/scripts/theme.js"></script>
-    <link rel="stylesheet" href="/css/tokens.css">
+  <meta name="description" content="Diário alimentar com foto, leitor de rótulos, cardápio dentro do orçamento e a Salus, assistente de IA. Para quem treina e quer comer melhor gastando pouco.">
+  <title>NutritionLite: diário alimentar, rótulos e cardápio no seu orçamento</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="canonical" href="__BASE_URL__/">
+  <script src="/scripts/theme.js"></script>
+  <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/landing.css"/>
   <link rel="stylesheet" href="/css/salus-guia.css"/>
   <link rel="stylesheet" href="/css/sidebar.css"/>
   <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
   <script src="/scripts/sidebar.js"></script>
   <script src="/scripts/landing.js"></script>
-    <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#047857">
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="NutritionLite">
-    <meta property="og:locale" content="pt_BR">
-    <meta property="og:title" content="NutritionLite — nutrição simples, do seu jeito">
-    <meta property="og:description" content="Registre refeições com foto, escaneie rótulos, monte seu cardápio dentro do orçamento e converse com a Salus.">
-    <meta property="og:url" content="__BASE_URL__/">
-    <meta property="og:image" content="__BASE_URL__/imgs/og-image.png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="NutritionLite — nutrição simples, do seu jeito">
-    <meta name="twitter:description" content="Registre refeições com foto, escaneie rótulos, monte seu cardápio dentro do orçamento e converse com a Salus.">
-    <meta name="twitter:image" content="__BASE_URL__/imgs/og-image.png">
-    <link rel="stylesheet" href="/css/tema.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#047857">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NutritionLite">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="NutritionLite: diário alimentar, rótulos e cardápio no seu orçamento">
+  <meta property="og:description" content="Registre refeições com foto, escaneie rótulos, monte seu cardápio dentro do orçamento e converse com a Salus.">
+  <meta property="og:url" content="__BASE_URL__/">
+  <meta property="og:image" content="__BASE_URL__/imgs/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NutritionLite: diário alimentar, rótulos e cardápio no seu orçamento">
+  <meta name="twitter:description" content="Registre refeições com foto, escaneie rótulos, monte seu cardápio dentro do orçamento e converse com a Salus.">
+  <meta name="twitter:image" content="__BASE_URL__/imgs/og-image.png">
+  <link rel="stylesheet" href="/css/tema.css">
 </head>
 <body>
   <div class="hero-bg">
     <header data-nav-publica>
-      <a href="#" class="logo">
+      <a href="/" class="logo">
         <img src="/imgs/logos/logo.png" alt="Logotipo NutritionLite">
         <span>NutritionLite</span>
       </a>
@@ -48,57 +52,78 @@
       </button>
       <nav>
         <ul>
-          <li><a href="#">Início</a></li>
-          <li><a href="#servicos">Serviços</a></li>
+          <li><a href="/">Início</a></li>
+          <li><a href="#servicos">Ferramentas</a></li>
           <li><a href="#sobre">Sobre</a></li>
           <li><a href="#contato">Contato</a></li>
           <li><a href="/login" class="btn login-btn">Entrar</a></li>
-          <li><a href="/login" class="btn signup-btn">Cadastre</a></li> 
+          <li><a href="/login#cadastro" class="btn signup-btn">Cadastre-se</a></li>
         </ul>
-          </svg>
-        </a>
       </nav>
     </header>
     <main class="section">
       <div class="text-content">
-        <h1>Seu bem-estar começa com bons hábitos</h1>
+        <h1>Diário alimentar, leitor de rótulos e cardápio que cabe no seu orçamento</h1>
         <p>
-          
-          O NutritionLite oferece dicas, planos personalizados e conteúdos exclusivos para transformar sua alimentação e promover mais
-          <br> saúde e disposição no seu dia a dia. Descubra como pequenas mudanças podem gerar grandes resultados!
+          O NutritionLite é para quem treina e quer comer melhor gastando pouco. Registre o prato por busca ou por foto,
+          veja calorias e macros do dia e tire dúvidas com a Salus, a assistente de IA.
         </p>
-        <a href="#servicos" class="btn">Saiba mais</a>
+        <a href="/login#cadastro" class="btn">Criar conta</a>
         <button type="button" class="btn btn-tutorial" data-salus-tour>Ver como funciona</button>
       </div>
-      <div class="area-forms" id="formsContainer">
-      
     </main>
   </div>
-  
-  
-  <!-- Seção Nossos Serviços -->
+
+  <!-- Seção Ferramentas -->
   <section class="servicos" id="servicos">
-    <h2>Nossos Serviços</h2>
+    <h2>O que você encontra aqui</h2>
     <div class="cards-servicos">
       <article class="card">
         <div class="card-content">
-          <h3>Planos Nutricionais Personalizados</h3>
-          <p>Elabore uma rotina alimentar sob medida com acompanhamento de especialistas e foco nos seus objetivos.</p>
-          <a href="/chat">Descubra como</a>
+          <i class="bx bx-food-menu card-icone" aria-hidden="true"></i>
+          <h3>Diário alimentar</h3>
+          <p>Registre refeições por busca ou por foto do prato. Acompanhe calorias e macros do dia, com metas calculadas a partir do seu perfil.</p>
+          <a href="/diario">Abrir o diário</a>
         </div>
       </article>
       <article class="card">
         <div class="card-content">
-          <h3>Tabela TACO de Alimentos</h3>
-          <p>Consulte rapidamente a composição nutricional dos alimentos brasileiros com a Tabela TACO. Ideal para montar cardápios equilibrados e conhecer detalhes sobre calorias, proteínas, carboidratos e mais.</p>
-          <a href="/taco">Acesse a tabela</a>
+          <i class="bx bx-barcode-reader card-icone" aria-hidden="true"></i>
+          <h3>Leitor de rótulos</h3>
+          <p>Fotografe o rótulo ou digite o código de barras e veja uma análise educativa do produto. Compare com outro para escolher melhor.</p>
+          <a href="/rotulos">Analisar um rótulo</a>
         </div>
       </article>
       <article class="card">
         <div class="card-content">
-          <h3>Conteúdos Exclusivos</h3>
-          <p>Receba artigos, receitas saudáveis e dicas atualizadas para manter o equilíbrio nutricional todos os dias.</p>
-          <a href="/noticias">Acesse o conteúdo</a>
+          <i class="bx bx-wallet card-icone" aria-hidden="true"></i>
+          <h3>Cardápio no orçamento</h3>
+          <p>Informe quanto quer gastar na semana e receba um cardápio com custo estimado e lista de compras. Os preços são estimativas.</p>
+          <a href="/cardapio">Montar cardápio</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-content">
+          <i class="bx bx-table card-icone" aria-hidden="true"></i>
+          <h3>Tabela TACO</h3>
+          <p>Consulte calorias, proteínas, carboidratos, gorduras e fibras dos alimentos brasileiros, com os dados da Tabela TACO (UNICAMP).</p>
+          <a href="/taco">Consultar a tabela</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-content">
+          <i class="bx bx-bot card-icone" aria-hidden="true"></i>
+          <h3>Salus, assistente de IA</h3>
+          <p>Tire dúvidas de alimentação e treino. A Salus considera seu diário e suas metas. É conteúdo educativo e não substitui um profissional.</p>
+          <a href="/chat">Conversar com a Salus</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-content">
+          <i class="bx bx-news card-icone" aria-hidden="true"></i>
+          <h3>Notícias de nutrição</h3>
+          <p>Matérias sobre alimentação e saúde reunidas de feeds públicos, com link para a fonte original.</p>
+          <a href="/noticias">Ver notícias</a>
         </div>
       </article>
     </div>
@@ -108,30 +133,27 @@
   <section class="sobre" id="sobre">
     <h2>Sobre</h2>
     <p>
-      O <strong>NutritionLite</strong> nasceu com o propósito de democratizar o acesso à informação de qualidade sobre nutrição e bem-estar. Nossa equipe é formada por nutricionistas experientes, apaixonados por transformar vidas por meio da alimentação saudável. Acreditamos que pequenas mudanças de hábito podem gerar grandes impactos na saúde física e mental.
+      O <strong>NutritionLite</strong> é uma ferramenta educativa de alimentação para quem treina e quer comer melhor sem gastar muito.
+      Os alimentos vêm da Tabela TACO (UNICAMP) e as metas são calculadas a partir do seu perfil.
       <br><br>
-      Aqui, você encontra orientação personalizada, conteúdos confiáveis e suporte para alcançar seus objetivos nutricionais, seja para emagrecimento, ganho de massa, saúde preventiva ou qualidade de vida.
+      As respostas da Salus são geradas por inteligência artificial e são estimativas. Elas não substituem consulta com nutricionista ou médico.
     </p>
   </section>
 
   <!-- Seção Contato -->
   <footer class="contato" id="contato">
     <div class="dados">
-      <a href="mailto:nutritionliteapp@gmail.com" class="contact-icon" title="E-mail">
-        <i class='bx bxs-envelope' style="font-size: 2em; color: #55E098;"></i>
+      <a href="mailto:__SUPORTE_EMAIL__" class="contact-icon" title="E-mail" aria-label="Enviar e-mail">
+        <i class='bx bxs-envelope'></i>
       </a>
-      <span></span>
-      <a href="https://wa.me/5511999999999" target="_blank" rel="noopener noreferrer" class="contact-icon" title="WhatsApp">
-        <i class='bx bxl-whatsapp' style="font-size: 2em; color: #25D366;"></i>
-      </a>
-      <span></span>
-      <a href="https://instagram.com/nutritionlite" target="_blank" rel="noopener noreferrer" class="contact-icon" title="Instagram">
-        <i class='bx bxl-instagram' style="font-size: 2em; color: #E4405F;"></i>
+      <a href="https://instagram.com/nutritionliteapp" target="_blank" rel="noopener noreferrer" class="contact-icon" title="Instagram @nutritionliteapp" aria-label="Instagram @nutritionliteapp">
+        <i class='bx bxl-instagram'></i>
       </a>
     </div>
-    <p class="rodape-legal"><a href="/privacidade">Privacidade e termos</a> · Conteúdo educativo, não substitui nutricionista.</p>
+    <p class="rodape-legal"><a href="/privacidade">Privacidade</a> · <a href="/termos">Termos de uso</a> · <a href="/reportar">Reportar problema</a> · Conteúdo educativo, não substitui nutricionista.</p>
+    <p class="rodape-legal">&copy; __ANO__ NutritionLite</p>
   </footer>
-    <script src="/scripts/pwa.js"></script>
-    <script src="/scripts/salus-guia.js" defer></script>
+  <script src="/scripts/pwa.js"></script>
+  <script src="/scripts/salus-guia.js" defer></script>
 </body>
 </html>

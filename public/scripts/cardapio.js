@@ -110,9 +110,9 @@
 
   function textoLista() {
     var c = estado.cardapio;
-    var linhas = ['Lista de compras — NutritionLite', ''];
+    var linhas = ['Lista de compras: NutritionLite', ''];
     c.lista_compras.forEach(function (i) {
-      linhas.push('• ' + i.alimento + ' — ' + gramas(i.quantidade_g) + (i.custo_estimado !== null ? ' (~' + moeda(i.custo_estimado) + ')' : ''));
+      linhas.push('• ' + i.alimento + ': ' + gramas(i.quantidade_g) + (i.custo_estimado !== null ? ' (~' + moeda(i.custo_estimado) + ')' : ''));
     });
     linhas.push('', 'Total estimado: ' + moeda(c.total_semana.custo));
     return linhas.join('\n');
@@ -163,7 +163,7 @@
       card.classList.add('ok');
     } else if (c.dentro_do_orcamento === false) {
       status.textContent = 'Acima';
-      $('rStatusSub').textContent = 'Passou ' + moeda(c.total_semana.custo - c.orcamento) + ' — gere de novo ou aumente o valor';
+      $('rStatusSub').textContent = 'Passou ' + moeda(c.total_semana.custo - c.orcamento) + '. Gere de novo ou aumente o valor.';
       card.classList.add('acima');
     } else {
       status.textContent = '—';

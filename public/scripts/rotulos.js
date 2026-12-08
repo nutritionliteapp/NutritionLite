@@ -629,7 +629,7 @@
     g.fillStyle = '#065f46'; g.font = '700 34px ' + fonte;
     g.fillText('Analise o seu rótulo no NutritionLite', W / 2, H - 120);
     g.fillStyle = '#475569'; g.font = '500 26px ' + fonte;
-    g.fillText('Análise educativa — não substitui nutricionista', W / 2, H - 70);
+    g.fillText('Análise educativa, não substitui nutricionista', W / 2, H - 70);
 
     return new Promise(function (resolve) { c.toBlob(resolve, 'image/png'); });
   }

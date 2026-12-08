@@ -38,7 +38,7 @@
     --nl-ink-800: #1e293b;
     --nl-ink-700: #334155;
     --nl-ink-600: #475569;          /* texto secundário: 7,6:1 */
-    --nl-ink-500: #64748b;          /* texto de apoio: 4,8:1 (mínimo para texto) */
+    --nl-ink-500: #475569;          /* texto de apoio: 7,6:1 no branco e acima de 6:1 nos fundos esverdeados */
     --nl-ink-400: #94a3b8;          /* só decorativo (ícones ao lado de rótulo) */
     --nl-line: #e2e8f0;
     --nl-bg: #f8fafc;

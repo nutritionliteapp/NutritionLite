@@ -11,7 +11,7 @@
  * o limite segue funcionando só em memória. Nos testes (NODE_ENV=test) o banco não é usado.
  */
 const crypto = require('crypto');
-const jwt = require('jsonwebtoken');
+const { verificarSessao } = require('../utils/sessao');
 const logger = require('../utils/logger');
 
 const LIMITE_PADRAO = 5;
@@ -115,7 +115,7 @@ function usuarioDoToken(req) {
   const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) return null;
   try {
-    return jwt.verify(header.slice(7), process.env.JWT_SECRET);
+    return verificarSessao(header.slice(7));
   } catch (_) {
     return null;
   }

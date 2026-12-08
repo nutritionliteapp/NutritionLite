@@ -311,7 +311,7 @@ const buscarPorCodigo = async (req, res) => {
     const base = {
       nota_saudabilidade: nota,
       nivel: nivelDaNota(nota),
-      resumo_produto: `${produto.product_name || 'Produto'}${produto.brands ? ' — ' + String(produto.brands).split(',')[0] : ''}. Dados da base aberta Open Food Facts (por 100 g/ml); a nota segue regras simples e explicáveis.`,
+      resumo_produto: `${produto.product_name || 'Produto'}${produto.brands ? ' (' + String(produto.brands).split(',')[0] + ')' : ''}. Dados da base aberta Open Food Facts (por 100 g/ml); a nota segue regras simples e explicáveis.`,
       tabela_nutricional_resumo: por100
         ? `Por 100 ${nutrientes.liquido ? 'ml' : 'g'}: ${por100.kcal ?? '—'} kcal, açúcares ${por100.acucar_g ?? '—'} g, gordura saturada ${por100.gordura_saturada_g ?? '—'} g, sódio ${por100.sodio_mg ?? '—'} mg.`
         : '',

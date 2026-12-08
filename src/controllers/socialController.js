@@ -16,7 +16,7 @@
 const crypto = require('crypto');
 const axios = require('axios');
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
+const { assinarSessao } = require('../utils/sessao');
 const { sql, poolPromise } = require('../config/db');
 const logger = require('../utils/logger');
 const { normalizeEmail } = require('../utils/security');
@@ -199,7 +199,7 @@ const retorno = async (req, res) => {
     if (!perfil.verificado) return erroNaTela(res, 'social_email_nao_verificado');
 
     const conta = await contaDoEmail(email, perfil.nome);
-    const token = jwt.sign({ id: conta.id, email: conta.email }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const token = assinarSessao(conta);
     return res.redirect(`/login#token=${encodeURIComponent(token)}`);
   } catch (error) {
     logger.error(`Login social (${provedor}): ${error.message}`);

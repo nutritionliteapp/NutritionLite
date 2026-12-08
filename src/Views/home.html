@@ -3,13 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Início - NutritionLite</title>
+    <title>Início | NutritionLite</title>
+    <meta name="description" content="Resumo do seu dia: metas, diário, treino e sugestões de alimentos.">
     <script src="/scripts/theme.js"></script>
     <link rel="stylesheet" href="/css/tokens.css">
     <link rel="stylesheet" href="/css/dashboard.css" id="dashboard-css">
     <link rel="stylesheet" href="/css/home-diario.css">    
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <script src="/scripts/voltar.js"></script>
+    <script src="/scripts/domSafe.js"></script>
     <script src="/scripts/auth.js"></script>
     <script src="/scripts/home-dados.js"></script>
     <link rel="manifest" href="/manifest.webmanifest">
@@ -17,6 +19,9 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <link rel="stylesheet" href="/css/nav-mobile.css">
     <link rel="stylesheet" href="/css/tema.css">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 </head>
 <body>
 
@@ -55,6 +60,7 @@
                     <i class='bx bx-log-out'></i>
                 </button>
             </div>
+            <a class="menu-reportar" href="/reportar?de=/home"><i class='bx bx-help-circle'></i> Reportar problema</a>
         </div>
     </aside>
 
@@ -62,7 +68,7 @@
         
         <header class="header-container">
             <div class="header-greetings">
-                <h1 id="greeting">Olá, <span>Usuário</span>! 👋</h1>
+                <h1 id="greeting">Olá, <span>Usuário</span>!</h1>
                 <p>Vamos alcançar suas metas hoje?</p>
             </div>
             
@@ -225,16 +231,16 @@
                 cssLink.onload = () => {
                     const bodyBg = getComputedStyle(document.body).backgroundColor;
                     if (bodyBg === 'rgb(243, 244, 246)' || bodyBg === '#f3f4f6') {
-                        console.log('✅ dashboard.css foi carregado e aplicado com sucesso.');
+                        console.log('dashboard.css foi carregado e aplicado com sucesso.');
                     } else {
-                        console.warn('⚠️ dashboard.css pode não ter sido aplicado corretamente. Cor de fundo do body inesperada:', bodyBg);
+                        console.warn('dashboard.css pode não ter sido aplicado corretamente. Cor de fundo do body inesperada:', bodyBg);
                     }
                 };
                 cssLink.onerror = () => {
-                    console.error('❌ Erro ao carregar dashboard.css');
+                    console.error('Erro ao carregar dashboard.css');
                 };
             } else {
-                console.error('❌ Link para dashboard.css não encontrado no DOM.');
+                console.error('Link para dashboard.css não encontrado no DOM.');
             }
         });
     </script>
@@ -354,8 +360,8 @@
 <div class='food-item'>
   <div class='food-icon-box'><i class='bx bxs-pear'></i></div>
   <div class='food-info'>
-    <h4>${item.nome_alimento || item.DESCRICAO || 'Alimento'}</h4>
-    <p>${item.energia_kcal || item.kcal || '-'} kcal${item.fibra_alimentar ? ` • Fibra: ${item.fibra_alimentar}g` : ''}${item.proteina ? ` • Prot: ${item.proteina}g` : ''}</p>
+    <h4>${NLSafe.escapeHtml(item.nome_alimento || item.DESCRICAO || 'Alimento')}</h4>
+    <p>${NLSafe.escapeHtml(item.energia_kcal || item.kcal || '-')} kcal${item.fibra_alimentar ? ` • Fibra: ${NLSafe.escapeHtml(item.fibra_alimentar)}g` : ''}${item.proteina ? ` • Prot: ${NLSafe.escapeHtml(item.proteina)}g` : ''}</p>
   </div>
   <i class='bx bx-chevron-right food-arrow'></i>
 </div>`).join('');
@@ -363,26 +369,26 @@
                                 foodList.innerHTML = "<div style='color:#64748b; padding:16px 4px'>Ainda não há sugestões para seu objetivo no banco de dados TACO.</div>";
                             }
                         } else {
-                            console.error('❌ Elemento .food-list não encontrado ao tentar exibir sugestões.');
+                            console.error('Elemento .food-list não encontrado ao tentar exibir sugestões.');
                         }
                     } else {
                         const erroApi = await recRes.json().catch(() => ({}));
                         const foodList = document.querySelector('.food-list');
                         if (foodList) {
-                            foodList.innerHTML = `<div style='color:#b91c1c; padding:16px 4px'>${erroApi.mensagem || 'Erro ao buscar sugestões do banco de dados.'}</div>`;
+                            foodList.innerHTML = `<div style='color:#b91c1c; padding:16px 4px'>${NLSafe.escapeHtml(erroApi.mensagem || 'Erro ao buscar sugestões do banco de dados.')}</div>`;
                         }
-                        else console.error('❌ Elemento .food-list não encontrado ao exibir erro da API de sugestões.');
+                        else console.error('Elemento .food-list não encontrado ao exibir erro da API de sugestões.');
                     }    
                 } catch (e) {
                     const foodList = document.querySelector('.food-list');
                     if (foodList) foodList.innerHTML = "<div style='color:#b91c1c; padding:16px 4px'>Erro interno ao buscar sugestões.</div>";
-                    else console.error('❌ Elemento .food-list não encontrado ao exibir erro interno de sugestões.');
+                    else console.error('Elemento .food-list não encontrado ao exibir erro interno de sugestões.');
                     console.error('Falha ao buscar sugestão de alimentos', e);
                 }
             } else {
                 const foodList = document.querySelector('.food-list');
                 if (foodList) foodList.innerHTML = "<div style='color:#64748b; padding:16px 4px'>Complete seu perfil para receber sugestões de alimentos!</div>";
-                else console.error('❌ Elemento .food-list não encontrado ao exibir mensagem de perfil incompleto.');
+                else console.error('Elemento .food-list não encontrado ao exibir mensagem de perfil incompleto.');
             }
             // ---- FIM SUGESTÕES ----
 

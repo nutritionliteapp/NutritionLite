@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Página de Nutrição - Notícias</title>
+    <title>Notícias de nutrição | NutritionLite</title>
+    <meta name="description" content="Matérias sobre alimentação e saúde reunidas de feeds públicos, com link para a fonte.">
     <script src="/scripts/theme.js"></script>
     <link rel="stylesheet" href="/css/tokens.css">
     <link rel="stylesheet" href="/css/noticias.css">
@@ -13,6 +14,9 @@
     <meta name="theme-color" content="#047857">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <link rel="stylesheet" href="/css/tema.css">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 </head>
 <body>
 
@@ -56,7 +60,7 @@
     </main>
 
     <footer class="footer">
-        <p>NutritionLite — Notícias atualizadas a partir de feeds públicos.</p>
+        <p>NutritionLite: notícias atualizadas a partir de feeds públicos.</p>
     </footer>
 
     <script>
@@ -113,7 +117,7 @@
         });
         const elData = document.getElementById('noticias-data');
         if (elData) {
-            elData.textContent = 'Destaques — ' + dataStr.charAt(0).toUpperCase() + dataStr.slice(1);
+            elData.textContent = 'Destaques: ' + dataStr.charAt(0).toUpperCase() + dataStr.slice(1);
         }
 
         (async function carregar() {

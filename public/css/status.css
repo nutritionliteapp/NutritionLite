@@ -23,7 +23,6 @@ body {
     background: var(--nl-surface);
     border-radius: 20px;
     box-shadow: var(--nl-shadow-lg);
-    animation: nlEntrada 0.5s ease both;
 }
 
 @keyframes nlEntrada {

@@ -13,7 +13,7 @@
     width: fit-content;
     max-width: 100%;
     padding: 8px 16px;
-    border-radius: 999px;
+    border-radius: var(--nl-radius-md);
     background: var(--nl-emerald-50);
     border: 1px solid var(--nl-emerald-200);
     color: var(--nl-txt-800);

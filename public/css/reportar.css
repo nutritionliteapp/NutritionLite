@@ -1,0 +1,41 @@
+/* Reportar um problema (/reportar). Reaproveita o layout de documento da privacidade. */
+.relato section { margin-bottom: 16px; }
+.relato-tipos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 4px 0 18px; }
+.relato-tipo { display: block; cursor: pointer; }
+.relato-tipo input { position: absolute; opacity: 0; pointer-events: none; }
+.relato-tipo span {
+    display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 10px 14px;
+    border: 1px solid var(--nl-line); border-radius: var(--nl-radius-md); background: var(--nl-bg);
+    color: var(--nl-ink-800); font-weight: 600;
+}
+.relato-tipo i { font-size: 1.25rem; color: var(--nl-txt-700); }
+.relato-tipo:hover span { border-color: var(--nl-emerald-200); background: var(--nl-emerald-50); }
+.relato-tipo input:checked + span { border-color: var(--nl-emerald-600); background: var(--nl-emerald-50); color: var(--nl-txt-900); }
+.relato-tipo input:focus-visible + span { outline: 3px solid var(--nl-emerald-500); outline-offset: 2px; }
+
+.relato-campo { display: block; margin: 6px 0 6px; font-weight: 700; color: var(--nl-ink-900); }
+.relato-campo small { font-weight: 500; color: var(--nl-ink-600); }
+.relato textarea, .relato input[type="email"] {
+    width: 100%; padding: 12px 14px; border: 1px solid var(--nl-line); border-radius: var(--nl-radius-md);
+    background: var(--nl-bg); color: var(--nl-ink-900); font: inherit; line-height: 1.5;
+}
+.relato textarea { resize: vertical; min-height: 140px; }
+.relato textarea:focus, .relato input[type="email"]:focus { outline: 3px solid var(--nl-emerald-500); outline-offset: 1px; border-color: var(--nl-emerald-600); }
+.relato-contador { margin: 4px 0 14px; text-align: right; font-size: 0.8rem; color: var(--nl-ink-600); }
+.relato-nota { margin: 12px 0; font-size: 0.88rem; color: var(--nl-ink-600); }
+.relato-nota i { vertical-align: -2px; }
+
+/* Campo-isca: fora da tela para pessoas e leitores de tela, visível só para robôs que leem o HTML */
+.relato-isca { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+.relato-msg { min-height: 1.4em; margin: 6px 0 10px; font-weight: 600; }
+.relato-msg.erro { color: var(--nl-danger); }
+.relato-enviar {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    padding: 14px 20px; border: 0; border-radius: var(--nl-radius-md); cursor: pointer;
+    background: var(--nl-action); color: #fff; font: inherit; font-weight: 800; font-size: 1rem;
+}
+.relato-enviar:hover:not(:disabled) { background: var(--nl-action-hover); }
+.relato-enviar:disabled { opacity: 0.6; cursor: wait; }
+.relato-ok h2 i { color: var(--nl-txt-700); vertical-align: -3px; }
+@media (min-width: 640px) { .relato-enviar { width: auto; } }
