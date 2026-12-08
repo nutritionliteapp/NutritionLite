@@ -5,6 +5,7 @@ const { poolPromise, sql } = require('../config/db.js');
 const { SQL_COM_DADOS } = require('../services/alimentosBase');
 const logger = require('../utils/logger');
 const repo = require('../services/diarioRepo');
+const persona = require('../services/salusPersona');
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 const model = genAI.getGenerativeModel({
@@ -33,23 +34,8 @@ const MAX_HISTORY_MESSAGES = 20;
 const GEMINI_TIMEOUT_MS = 45_000;
 const GEMINI_MAX_RETRIES = 1;
 
-const DISCLAIMER_EDUCATIVO =
-  'Esta conversa é educativa e informativa. Não substitui consulta com nutricionista, médico ou outro profissional de saúde.';
-
-const RESPOSTA_SEGURA_EMERGENCIA =
-  'Se você está em risco imediato ou passando por uma emergência, procure ajuda profissional agora: ligue para o SAMU (192) ou vá ao pronto-socorro mais próximo. ' +
-  'Para apoio emocional no Brasil, o CVV atende 24h pelo 188. ' +
-  DISCLAIMER_EDUCATIVO;
-
-const RESPOSTA_SEGURA_TCA =
-  'Sinais de transtorno alimentar ou sofrimento intenso com comida merecem atenção especializada. ' +
-  'Procure um nutricionista e/ou psicólogo/psiquiatra; se houver risco imediato, use o SAMU (192) ou o CVV (188). ' +
-  DISCLAIMER_EDUCATIVO;
-
-const RESPOSTA_SEGURA_SINTOMAS =
-  'Sintomas físicos persistentes, intensos ou preocupantes devem ser avaliados por um médico. ' +
-  'Não posso diagnosticar nem indicar tratamento. Procure atendimento de saúde. ' +
-  DISCLAIMER_EDUCATIVO;
+/* A Salus é a mesma nos dois apps (NutritionLite e WorkoutLite): textos de segurança e persona vêm de salusPersona.js. */
+const { DISCLAIMER_EDUCATIVO, detectarRespostaSegura } = persona;
 
 const respostasComuns = [
   { pergunta: /ovo engorda\??/i, resposta: 'Não, ovo é uma ótima fonte de proteína e não engorda sozinho. O importante é a quantidade e equilíbrio na dieta.' },
@@ -142,50 +128,14 @@ function getHistorySnapshot(usuarioId, sessionId) {
   return h ? h.map((m) => ({ ...m })) : [];
 }
 
-function detectarRespostaSegura(mensagem) {
-  const texto = String(mensagem || '');
-  if (
-    /suicid|me matar|tirar (a )?minha vida|quero morrer|autoles[aã]o|me cortar|overdose/i.test(texto)
-  ) {
-    return RESPOSTA_SEGURA_EMERGENCIA;
-  }
-  if (
-    /anorexia|bulimia|ortorexia|transtorno alimentar|vomitar (depois|após)|purgar|compuls[aã]o alimentar/i.test(
-      texto
-    )
-  ) {
-    return RESPOSTA_SEGURA_TCA;
-  }
-  if (
-    /dor no peito|falta de ar|desmaio|convuls|sangramento|infarto|avc|febre alta|n[aã]o consigo respirar/i.test(
-      texto
-    )
-  ) {
-    return RESPOSTA_SEGURA_SINTOMAS;
-  }
-  return null;
-}
-
 function systemPromptParaModo(modo) {
-  const base = `
-Você é a Salus, assistente nutricional educativa do NutritionLite (Brasil).
-
-${DISCLAIMER_EDUCATIVO}
-
-Regras de segurança:
-- Em emergências, risco de vida, transtornos alimentares ou sintomas que exijam avaliação médica, oriente a procurar profissional/SAMU 192/CVV 188. Não diagnostique nem prescreva tratamento.
-- Não invente valores nutricionais; use dados do banco TACO/ficha quando fornecidos.
-- Separe orientação educativa de aconselhamento clínico.
-- Quando usar um dado ou recomendação, cite a fonte de forma curta (ex.: "segundo a Tabela TACO", "Guia Alimentar para a População Brasileira", "OMS"). Se não tiver fonte confiável, diga que é uma orientação geral.
-- Se houver dados do diário do dia, use-os para personalizar (o que já foi consumido e o que falta), sem cobrar nem julgar.
-
-Estilo: natural, empática, objetiva. Não se apresente de novo se já houver histórico.
-`.trim();
+  const base = persona.instrucoesBase('nutritionlite');
 
   const porModo = {
     geral: 'Modo geral: educação alimentar e escolhas saudáveis no dia a dia.',
     dieta: 'Modo dieta: foque em equilíbrio calórico/macros e hábitos sustentáveis, sem dietas extremas.',
-    treino: 'Modo treino: alimentação em torno de treino e recuperação, sem substituir preparador físico.',
+    treino:
+      'Modo treino: alimentação em torno de treino e recuperação, sem substituir preparador físico. Use os treinos recentes do WorkoutLite quando forem fornecidos (ex.: sugerir o que comer conforme o treino de hoje ou de ontem).',
     educacao: 'Modo educação: explique conceitos nutricionais de forma didática e acessível.',
     economico:
       'Modo Econômico: ajude o usuário a se alimentar bem gastando pouco. Compare custo-benefício com base nos dados do banco TACO e na ficha do usuário e recomende alternativas mais baratas e acessíveis mantendo o equilíbrio nutricional (ex.: sardinha ou atum enlatado no lugar de salmão). ' +
@@ -315,6 +265,37 @@ const contextoDoDiario = async (usuarioId) => {
   }
 };
 
+/**
+ * Treinos recentes do WorkoutLite (mesmo banco, schema treino.*), só leitura. A Salus é a mesma nos dois apps,
+ * então aqui ela também sabe o que a pessoa treinou. Sem o WorkoutLite neste banco (ou sem treinos), só omite o bloco.
+ */
+const contextoDeTreino = async (usuarioId) => {
+  try {
+    const pool = await poolPromise;
+    const desde = new Date(Date.now() - 3 * 60 * 60 * 1000 - 13 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const resumo = await pool
+      .request()
+      .input('usuario_id', sql.Int, usuarioId)
+      .input('desde', sql.VarChar, desde)
+      .query(`
+        SELECT COUNT(*) AS sessoes, COUNT(DISTINCT data) AS dias, COALESCE(SUM(duracao_min), 0) AS minutos,
+               COALESCE(SUM(kcal), 0) AS kcal, CONVERT(VARCHAR(10), MAX(data), 23) AS ultimo
+        FROM treino.sessoes WHERE usuario_id = @usuario_id AND data >= CAST(@desde AS DATE)
+      `);
+    const r = resumo.recordset && resumo.recordset[0];
+    if (!r || !r.sessoes) return '';
+    const ultimo = await pool
+      .request()
+      .input('usuario_id', sql.Int, usuarioId)
+      .query('SELECT TOP 1 tipo, atividade, duracao_min FROM treino.sessoes WHERE usuario_id = @usuario_id ORDER BY data DESC, id DESC');
+    const u = ultimo.recordset && ultimo.recordset[0];
+    const linhaUltimo = u ? ` Último treino em ${r.ultimo}: ${u.tipo === 'cardio' ? 'cardio' : 'musculação'}${u.atividade ? ` (${u.atividade})` : ''}, ${u.duracao_min} min.` : '';
+    return `Treinos recentes (WorkoutLite, últimos 14 dias): ${r.sessoes} sessões em ${r.dias} dias, ${r.minutos} min e cerca de ${Math.round(Number(r.kcal))} kcal gastas.${linhaUltimo}`;
+  } catch (err) {
+    return '';
+  }
+};
+
 function withTimeout(promise, ms, label = 'operação') {
   let timer;
   const timeout = new Promise((_, reject) => {
@@ -426,6 +407,8 @@ const conversarComIA = async (req, res) => {
       fichaInfo = formatarFicha(ficha, nomesAlimentos);
       const diario = await contextoDoDiario(userId);
       if (diario) fichaInfo += `\n${diario}`;
+      const treinos = await contextoDeTreino(userId);
+      if (treinos) fichaInfo += `\n${treinos}`;
     }
 
     const alimentos = await buscarAlimentos(mensagemTexto);
@@ -491,6 +474,7 @@ module.exports = {
   MAX_HISTORY_MESSAGES,
   MAX_SESSOES_EM_MEMORIA,
   MAX_SESSION_ID_CHARS,
+  contextoDeTreino,
   /** Helpers de teste / inspeção do isolamento por sessão */
   _test: {
     sessionCount: () => sessionHistories.size,
