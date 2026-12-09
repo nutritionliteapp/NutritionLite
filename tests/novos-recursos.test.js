@@ -349,7 +349,7 @@ describe('Diário alimentar (API)', () => {
         { nome: 'molho misterioso', quantidade_g: 40, estimativa_100g: { kcal: 80, proteina: 1, carboidratos: 10, gordura: 4, fibra: 1 } },
       ],
     }) + '\n```');
-    const pequenaImagem = Buffer.from('fake').toString('base64');
+    const pequenaImagem = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]).toString('base64');
     const res = await auth(request(app).post('/api/diario/analisar-foto')).send({ imagem: { base64: pequenaImagem, mimeType: 'image/jpeg' } });
     expect(res.status).toBe(200);
     const [arroz, molho] = res.body.itens;
@@ -425,7 +425,7 @@ describe('Rótulos: código de barras e análise enriquecida', () => {
       nova_grupo: 4, nova_justificativa: 'aromatizantes', alternativa_saudavel: 'água com limão',
       ingredientes_explicados: [], pontos_atencao: ['muito açúcar'],
     }));
-    const img = Buffer.from('fake').toString('base64');
+    const img = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]).toString('base64');
     const res = await auth(request(app).post('/api/rotulos/analisar')).send({ imagens: [{ base64: img, mimeType: 'image/jpeg' }], preco: 9 });
     expect(res.status).toBe(200);
     const a = res.body.analise;

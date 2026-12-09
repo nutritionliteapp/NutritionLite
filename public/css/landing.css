@@ -292,7 +292,7 @@
     
     .hero-bg {
       position: relative;
-      background-image: url('https://images.pexels.com/photos/1640773/pexels-photo-1640773.jpeg?cs=srgb&dl=pexels-ella-olsson-572949-1640773.jpg&fm=jpg');
+      background-image: url('/imgs/landing-fundo.jpg');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;

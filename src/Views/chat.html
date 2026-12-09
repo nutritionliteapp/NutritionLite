@@ -8,8 +8,8 @@
     <script src="/scripts/theme.js"></script>
     <link rel="stylesheet" href="/css/tokens.css">
     <link rel="stylesheet" href="/css/chat.css">
-    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+    <script src="/vendor/marked.min.js"></script>
     <link rel="stylesheet" href="/css/sidebar.css">
     <link rel="stylesheet" href="/css/limite.css">
     <script src="/scripts/sidebar.js" data-publica></script>
@@ -23,7 +23,7 @@
         /* O corpo do chat ocupa 100vh; com a navbar fixa de 64px no topo, desconta a altura dela. */
         html.nl-anonimo body { height: calc(100vh - 64px); }
     </style>
-    <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+    <script src="/vendor/purify.min.js"></script>
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#047857">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -312,7 +312,7 @@
     
             div.innerHTML = `
                 <div class="avatar">
-                    <img src="/imgs/logos/logo com borda.png" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+                    <img src="/imgs/logos/logo com borda.png" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
                 </div>
                 <div class="message-content">${conteudoFinal}</div>
             `;

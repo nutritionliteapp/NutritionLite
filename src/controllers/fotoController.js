@@ -5,17 +5,10 @@
 const { sql, poolPromise } = require('../config/db');
 const logger = require('../utils/logger');
 const { limparBase64 } = require('../services/ia');
+const { tipoPelaAssinatura } = require('../utils/imagem');
 
 const MAX_BYTES = 400 * 1024;
 const TIPOS = Object.freeze({ 'image/jpeg': 'image/jpeg', 'image/jpg': 'image/jpeg', 'image/png': 'image/png', 'image/webp': 'image/webp' });
-
-/** Confere os primeiros bytes: JPEG (FF D8 FF), PNG (89 50 4E 47) ou WebP (RIFF....WEBP). */
-function tipoPelaAssinatura(buf) {
-  if (buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
-  if (buf.length > 8 && buf.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))) return 'image/png';
-  if (buf.length > 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') return 'image/webp';
-  return null;
-}
 
 function tabelaAusente(err) {
   return Boolean(err && (err.number === 207 || err.number === 208));

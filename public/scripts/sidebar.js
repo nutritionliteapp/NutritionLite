@@ -28,7 +28,7 @@
   ];
 
   var AVATAR_PADRAO = '/icons/avatar.svg'; // perfil-ui.js troca pela foto ou pelas iniciais
-  var BOXICONS = 'https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css';
+  var BOXICONS = '/vendor/boxicons/css/boxicons.min.css';
 
   function lerToken() {
     try {

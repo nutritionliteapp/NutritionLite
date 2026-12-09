@@ -26,3 +26,14 @@ body { margin: 0; background: var(--nl-bg); color: var(--nl-ink-800); font-famil
 
 /* [COLCHETES] que o responsável precisa preencher antes de publicar: ficam em destaque para não passarem batido */
 .preencher { background: #fef3c7; color: #78350f; padding: 0 4px; border-radius: 4px; font-weight: 600; }
+
+/* Tabela da página de cookies */
+.tabela-doc { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.tabela-doc th, .tabela-doc td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--nl-line); }
+.tabela-doc th { color: var(--nl-txt-900); font-weight: 700; }
+@media (max-width: 700px) {
+    .tabela-doc thead { position: absolute; left: -9999px; }
+    .tabela-doc tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--nl-line); }
+    .tabela-doc td { display: block; border: 0; padding: 3px 0; }
+    .tabela-doc td:first-child { font-weight: 700; color: var(--nl-txt-900); }
+}

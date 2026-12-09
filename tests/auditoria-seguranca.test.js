@@ -232,3 +232,28 @@ describe('Salus e telas', () => {
     expect(html).toContain('NLSafe.escapeHtml(item.nome_alimento');
   });
 });
+
+describe('Upload de imagem: tipo real pelo conteúdo (rotulos, diário por foto)', () => {
+  const { prepararImagens } = require('../src/services/ia');
+  const b64 = (buf) => buf.toString('base64');
+  const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(32)]);
+
+  test('aceita JPEG de verdade e usa o tipo detectado', () => {
+    const r = prepararImagens([{ base64: b64(JPEG), mimeType: 'image/png' }]);
+    expect(r.ok).toBe(true);
+    expect(r.partes[0].inlineData.mimeType).toBe('image/jpeg');
+  });
+
+  test('recusa SVG com nome/mimeType de JPEG', () => {
+    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"></svg>');
+    const r = prepararImagens([{ base64: b64(svg), mimeType: 'image/jpeg' }]);
+    expect(r.ok).toBe(false);
+    expect(r.mensagem).toMatch(/não parece ser uma imagem/);
+  });
+
+  test('recusa executável e GIF disfarçados', () => {
+    for (const falso of [Buffer.from('MZ\x90\x00\x03\x00\x00\x00'.padEnd(40, '\0')), Buffer.from('GIF89a'.padEnd(40, '\0'))]) {
+      expect(prepararImagens([{ base64: b64(falso), mimeType: 'image/jpeg' }]).ok).toBe(false);
+    }
+  });
+});

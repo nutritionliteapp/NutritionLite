@@ -2,6 +2,7 @@
  * Utilidades compartilhadas pelos recursos que usam Gemini (rótulos, diário por foto, cardápio).
  */
 const { GoogleGenerativeAI } = require('@google/generative-ai');
+const { tipoPelaAssinatura } = require('../utils/imagem');
 
 const MODELO = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const MIME_PERMITIDOS = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
@@ -64,7 +65,12 @@ function prepararImagens(imagens, { max = 4, semImagemMsg } = {}) {
         mensagem: `Imagem ${i + 1}: arquivo muito grande. Comprima ou envie fotos menores (máx. ~4 MB por imagem).`,
       };
     }
-    partes.push({ inlineData: { mimeType: final, data } });
+    // Confere o conteúdo real: o tipo informado pelo cliente não é confiável.
+    const real = tipoPelaAssinatura(Buffer.from(data.slice(0, 32), 'base64'));
+    if (!real) {
+      return { ok: false, mensagem: `Imagem ${i + 1}: o arquivo não parece ser uma imagem JPEG, PNG ou WebP.` };
+    }
+    partes.push({ inlineData: { mimeType: real, data } });
   }
   return { ok: true, partes };
 }

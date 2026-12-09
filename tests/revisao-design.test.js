@@ -48,7 +48,7 @@ describe('Sem emoji como ícone', () => {
 });
 
 describe('Sem travessões nos textos', () => {
-  test.each(['landing.html', 'privacidade.html', 'termos.html'])('%s não tem travessão (— ou –) nem no texto nem nos metadados', (arq) => {
+  test.each(['landing.html', 'privacidade.html', 'termos.html', 'cookies.html', 'reembolso.html'])('%s não tem travessão (— ou –) nem no texto nem nos metadados', (arq) => {
     expect(ler('src/Views', arq)).not.toMatch(/[—–]/);
   });
 
@@ -202,7 +202,7 @@ describe('Todas as páginas', () => {
 });
 
 describe('Páginas legais (LGPD e termos)', () => {
-  test.each(['/privacidade', '/termos'])('%s responde 200, com campos [COLCHETES] destacados e ano automático', async (rota) => {
+  test.each(['/privacidade', '/termos', '/cookies', '/reembolso'])('%s responde 200, com campos [COLCHETES] destacados e ano automático', async (rota) => {
     const r = await request(app).get(rota);
     expect(r.status).toBe(200);
     expect(r.text).toContain('class="preencher"');
@@ -279,5 +279,52 @@ describe('Legibilidade (contraste WCAG AA, mínimo 4,5:1 para texto)', () => {
 
   test('botão de perigo não usa opacidade (ela derrubava o contraste)', () => {
     expect(ler('public/css/perfil.css')).not.toMatch(/\.btn-danger\s*\{[^}]*opacity/);
+  });
+});
+
+describe('Sem recursos de terceiros carregados pelo navegador (LGPD e segurança)', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const raiz = path.join(__dirname, '..');
+  const lerTodos = (dir, ext) =>
+    fs.readdirSync(path.join(raiz, dir)).filter((f) => ext.test(f)).map((f) => [`${dir}/${f}`, fs.readFileSync(path.join(raiz, dir, f), 'utf8')]);
+
+  test.each([...lerTodos('src/Views', /\.html$/), ...lerTodos('public/css', /\.css$/), ...lerTodos('public/scripts', /\.js$/)])(
+    '%s não aponta para CDN, fontes ou imagens de terceiros',
+    (arq, conteudo) => {
+      expect({ arq, achou: conteudo.match(/(?:src|href)=["']https?:\/\/(?:unpkg|cdn\.jsdelivr|cdnjs|fonts\.g|cdn-icons|images\.pexels)[^"']*|url\(['"]?https?:\/\/(?:images\.pexels|fonts\.g)[^)]*/g) }).toEqual({ arq, achou: null });
+    }
+  );
+
+  test('os arquivos servidos localmente existem', () => {
+    for (const f of ['vendor/boxicons/css/boxicons.min.css', 'vendor/boxicons/fonts/boxicons.woff2', 'vendor/marked.min.js', 'vendor/purify.min.js', 'imgs/landing-fundo.jpg']) {
+      expect({ f, existe: fs.existsSync(path.join(raiz, 'public', f)) }).toEqual({ f, existe: true });
+    }
+  });
+});
+
+describe('Páginas de cookies e reembolso', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const ler = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+
+  test('/cookies lista só o que o código realmente usa e diz que não há rastreamento', () => {
+    const html = ler('src/Views/cookies.html');
+    expect(html).toMatch(/não usa<\/strong> cookies de publicidade/);
+    for (const item of ['token de login', 'cookie de segurança do login social', 'service worker']) expect(html).toContain(item);
+    expect(html).not.toMatch(/google-analytics|googletagmanager|fbq\(/i);
+  });
+
+  test('/reembolso cita o arrependimento de 7 dias (CDC art. 49) e deixa a decisão de preços em [PREENCHER]', () => {
+    const html = ler('src/Views/reembolso.html');
+    expect(html).toMatch(/7 dias corridos/);
+    expect(html).toMatch(/art\. 49/);
+    expect(html).toMatch(/class="preencher"/);
+  });
+
+  test('rodapé da landing liga para cookies e reembolso', () => {
+    const html = ler('src/Views/landing.html');
+    expect(html).toContain('href="/cookies"');
+    expect(html).toContain('href="/reembolso"');
   });
 });

@@ -51,32 +51,13 @@ app.use(
       useDefaults: true,
       directives: {
         "default-src": ["'self'"],
-        "script-src": [
-          "'self'",
-          "'unsafe-inline'",
-          'https://cdn.jsdelivr.net',
-          'https://cdnjs.cloudflare.com',
-        ],
+        "script-src": ["'self'", "'unsafe-inline'"],
         /* As views usam onclick/onerror inline; o padrão do helmet ('none') os bloqueia. */
         "script-src-attr": ["'unsafe-inline'"],
-        /* unpkg.com: Boxicons (CSS + fontes) usados em todas as páginas. */
-        "style-src": [
-          "'self'",
-          "'unsafe-inline'",
-          'https://fonts.googleapis.com',
-          'https://cdn.jsdelivr.net',
-          'https://cdnjs.cloudflare.com',
-          'https://unpkg.com',
-        ],
+        /* Ícones (Boxicons), marked e DOMPurify são servidos de /vendor: nenhum CDN de terceiros. */
+        "style-src": ["'self'", "'unsafe-inline'"],
         "img-src": ["'self'", 'data:', 'blob:', 'https:'],
-        "font-src": [
-          "'self'",
-          'https://fonts.gstatic.com',
-          'https://unpkg.com',
-          'https://cdnjs.cloudflare.com',
-          'https://cdn.jsdelivr.net',
-          'data:',
-        ],
+        "font-src": ["'self'", 'data:'],
         "connect-src": ["'self'", ...corsOrigins],
         "object-src": ["'none'"],
         "base-uri": ["'self'"],
@@ -244,6 +225,8 @@ app.get('/cardapio', (req, res) => {
 
 app.get('/privacidade', paginaPublica('privacidade.html'));
 app.get('/termos', paginaPublica('termos.html'));
+app.get('/cookies', paginaPublica('cookies.html'));
+app.get('/reembolso', paginaPublica('reembolso.html'));
 app.get('/reportar', paginaPublica('reportar.html'));
 
 /* "Entrar com NutritionLite": tela de autorização dos apps parceiros (WorkoutLite) */
@@ -255,7 +238,7 @@ app.get('/conectar', (req, res) => {
 /* /login.html, /home.html… → rota sem extensão (era 404 com a tela padrão do Express) */
 const PAGINAS = [
   'home', 'login', 'chat', 'noticias', 'novasenha', 'perfil', 'recuperacaodesenha',
-  'taco', 'dashboard', 'ficha', 'minhas-fichas', 'rotulos', 'diario', 'cardapio', 'privacidade', 'termos', 'reportar',
+  'taco', 'dashboard', 'ficha', 'minhas-fichas', 'rotulos', 'diario', 'cardapio', 'privacidade', 'termos', 'cookies', 'reembolso', 'reportar',
 ];
 app.get(/^\/([a-z-]+)\.html$/, (req, res, next) => {
   const pagina = req.params[0];

@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 userMessageDiv.className = 'message user-message';
                 userMessageDiv.innerHTML = `
                     <div class="avatar user-avatar">
-                        <img src="https://cdn-icons-png.flaticon.com/512/616/616589.png" alt="Usuário" style="width: 36px; height: 36px; object-fit: cover; border-radius: 50%;">
+                        <img src="/icons/avatar.svg" alt="Usuário" style="width: 36px; height: 36px; object-fit: cover; border-radius: 50%;">
                     </div>
                     <div class="message-content"><p></p></div>
                 `;

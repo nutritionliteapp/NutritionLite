@@ -115,14 +115,11 @@ describe('CSP — recursos que as views realmente usam', () => {
     expect((await diretivas())['script-src-attr']).toContain("'unsafe-inline'");
   });
 
-  test('libera unpkg.com (Boxicons) em style-src e font-src', async () => {
+  test('nenhum CDN de terceiros em script/style/font-src (ícones e libs são servidos de /vendor)', async () => {
     const d = await diretivas();
-    expect(d['style-src']).toContain('https://unpkg.com');
-    expect(d['font-src']).toContain('https://unpkg.com');
-  });
-
-  test('libera fontes do cdnjs (Font Awesome do login)', async () => {
-    expect((await diretivas())['font-src']).toContain('https://cdnjs.cloudflare.com');
+    for (const dir of ['script-src', 'style-src', 'font-src']) {
+      expect({ dir, externos: d[dir].filter((v) => /^https?:/.test(v)) }).toEqual({ dir, externos: [] });
+    }
   });
 
   test('fora de produção não força upgrade-insecure-requests', async () => {
