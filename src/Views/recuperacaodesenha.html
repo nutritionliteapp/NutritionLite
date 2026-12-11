@@ -4,49 +4,66 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Recuperar senha | NutritionLite</title>
+    <link rel="preload" href="/fonts/BricolageGrotesque-Bold.ttf" as="font" type="font/ttf" crossorigin>
     <script src="/scripts/theme.js"></script>
-    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/tokens.css?v=20261210">
     <link href="/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/css/login.css">
+    <link rel="stylesheet" href="/css/login.css?v=20261210">
     <meta name="description" content="Recupere sua senha do NutritionLite e continue acessando planos nutricionais personalizados e dicas de saúde.">
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#047857">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-    <link rel="stylesheet" href="/css/tema.css">
+    <link rel="stylesheet" href="/css/movimento.css?v=20261211">
+    <link rel="stylesheet" href="/css/tema.css?v=20261210">
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 </head>
 <body>
-    <div class="container">
-        <!-- Recuperar Senha  -->
-        <div class="form-box">
-            <form id="formRecuperacaodeSenha">
-                <h1>Recuperar Senha</h1>
-                <div class="input-box">
-                    <input type="email" name="email" placeholder="Digite seu email" required>
-                    <i class="bx bxs-envelope"></i>
-                    <p id="msgRecuperacao"></p>
-                </div>
-                <button type="submit" class="btn">Enviar link de recuperação</button>
-                <div class="forgot-link" style="margin-top: 18px;">
-                    <a href="/login">Voltar para o login</a>
-                </div>
-            </form>
-        </div>
-        <!-- AViso pra lenda -->
-        <div class="toggle-box">
-            <div class="toggle-panel toggle-left">
-                <h1 style="color:#fff">Esqueceu a senha?</h1>
-                <p>Informe o email para recuperação.</p>
+    <main class="auth-pagina" id="principal">
+        <aside class="auth-painel">
+            <i class="auth-forma" aria-hidden="true"></i>
+            <a href="/" class="auth-voltar">
+                <img src="/imgs/logos/logo.png" alt="" width="40" height="40">
+                <span translate="no">NutritionLite</span>
+            </a>
+            <p class="auth-gigante" aria-hidden="true">Acontece com todo mundo.</p>
+            <img class="auth-salus" src="/imgs/salus/salus.webp" alt="" width="696" height="746">
+        </aside>
+        <div class="auth-formulario">
+
+        <div class="container">
+            <!-- Recuperar Senha  -->
+            <div class="form-box">
+                <form id="formRecuperacaodeSenha">
+                    <h1>Recuperar senha</h1>
+                    <p class="auth-sub">Informe o e-mail da conta. Você recebe um link para criar uma senha nova.</p>
+                    <div class="campo">
+                        <label for="rec-email">E-mail</label>
+                        <input id="rec-email" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>
+                    </div>
+                    <p id="msgRecuperacao" class="mensagem" role="status" aria-live="polite"></p>
+                    <button type="submit" class="btn">Enviar link de recuperação</button>
+                    <div class="forgot-link forgot-link--rodape">
+                        <a href="/login">Voltar para o login</a>
+                    </div>
+                </form>
             </div>
         </div>
-    </div>
+        </div>
+    </main>
 
     <script>
         document.getElementById('formRecuperacaodeSenha').addEventListener('submit', async function(event) {
             event.preventDefault();
             const email = this.email.value;
+            const msgRecuperacao = document.getElementById('msgRecuperacao');
+
+            // Enquanto a requisição roda o botão fica desativado (evita pedir o link duas vezes)
+            const botaoEnviar = this.querySelector('button[type="submit"]');
+            const rotuloEnviar = botaoEnviar.textContent;
+            botaoEnviar.disabled = true;
+            botaoEnviar.textContent = 'Enviando…';
 
             try {
                 const response = await fetch('/api/usuarios/recuperacaodesenha', {
@@ -57,27 +74,32 @@
                     body: JSON.stringify({ email })
                 });
 
-                const msgRecuperacao = document.getElementById('msgRecuperacao');
                 msgRecuperacao.textContent = ''; // limpa mensagem anterior
                 msgRecuperacao.className = 'mensagem'; // reseta classes
 
                 const resultado = await response.json();
 
                 if (response.ok) {
-                    msgRecuperacao.textContent = 'Link de recuperação enviado para seu email.';
+                    // a resposta é neutra de propósito: não revela se o e-mail tem conta
+                    msgRecuperacao.textContent = resultado.mensagem || 'Se o e-mail estiver cadastrado, você receberá o link de recuperação.';
                     msgRecuperacao.classList.add('sucesso');
                     this.reset();
                 } else {
                     msgRecuperacao.textContent = 'Erro ao enviar link de recuperação. ' + (resultado.mensagem || '');
                     msgRecuperacao.classList.add('erro');
-                    this.reset();
                 }
             } catch (error) {
                 console.error('Erro:', error);
+                msgRecuperacao.className = 'mensagem erro';
+                msgRecuperacao.textContent = 'Não foi possível enviar agora. Confira a conexão e tente de novo.';
+            } finally {
+                botaoEnviar.disabled = false;
+                botaoEnviar.textContent = rotuloEnviar;
             }
         });
     </script>
     
     <script src="/scripts/pwa.js"></script>
+  <script src="/scripts/movimento.js?v=20261211" defer></script>
 </body>
 </html>

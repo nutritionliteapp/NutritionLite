@@ -295,10 +295,13 @@ html.nl-anonimo body { margin-top: 64px; }
 .nl-topbar .nl-btn-fill:hover { background-color: var(--nl-mint-300); border-color: var(--nl-mint-300); transform: translateY(-2px); }
 
 /* Mobile: só logo + botões (os links de âncora ficam para a home) */
+@media (max-width: 950px) {
+    /* 4 links + 2 botões + logo não cabem abaixo de ~950px: os links de âncora ficam só na home */
+    .nl-topbar .nl-topbar-link { display: none; }
+}
 @media (max-width: 768px) {
     .nl-topbar { padding: 0 16px; }
     .nl-topbar .nl-topbar-logo span { font-size: 1.15rem; }
-    .nl-topbar .nl-topbar-link { display: none; }
     .nl-topbar .nl-topbar-nav ul { gap: 0.6rem; }
     .nl-topbar .nl-btn { padding: 8px 14px; font-size: 0.85rem; }
 }

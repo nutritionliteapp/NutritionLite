@@ -45,6 +45,12 @@
   function marcarDica(pagina) { var v = dicasVistas(); v[pagina] = 1; gravar(chave(BASE_DICAS), JSON.stringify(v)); }
   function marcarTour() { gravar(chave(BASE_TOUR), '1'); }
   function pagina() { return (location.pathname.replace(/\/+$/, '') || '/').replace(/\.html$/, ''); }
+  /** Tira um painel com a animação de saída (movimento.js); sem ela, remove na hora. */
+  function sairAnimado(el) {
+    if (window.NLMovimento && window.NLMovimento.remover) window.NLMovimento.remover(el);
+    else el.remove();
+  }
+
   function reduzMovimento() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
 
   /* ---------- conteúdo ---------- */
@@ -483,7 +489,7 @@
         if (digitando) digitando.parar();
         document.removeEventListener('keydown', teclas, true);
         document.documentElement.style.overflow = overflowAntes;
-        fundo.remove();
+        sairAnimado(fundo);
         tourAberto = null;
         if (antes && antes.focus && document.contains(antes)) { try { antes.focus({ preventScroll: true }); } catch (_) { /* sem foco */ } }
         if (opcoes.primeira) {
@@ -580,7 +586,7 @@
         if (digitando) digitando.parar();
         limparAlvo();
         document.removeEventListener('keydown', tecla, true);
-        raiz.remove();
+        sairAnimado(raiz);
         document.body.classList.remove('sg-aberto');
         dicaAberta = null;
         marcarDica(chavePagina);
@@ -723,7 +729,12 @@
     }
     // 1º acesso da conta: vai direto para o tutorial, uma única vez
     if (!ler(chave(BASE_TOUR))) {
-      setTimeout(function () { if (!tourAberto && !dicaAberta) abrirTour({ primeira: true }); }, 900);
+      setTimeout(function () {
+        if (tourAberto || dicaAberta || document.querySelector('dialog[open]')) return;
+        // dentro do app e sem dados no perfil: perguntas (comeco.js); senão, o tour de sempre
+        if (window.NLComeco) { marcarTour(); window.NLComeco.primeiroAcesso(function () { abrirTour({ primeira: true }); }); }
+        else abrirTour({ primeira: true });
+      }, 900);
       return;
     }
     if (ler(chave(BASE_OFF))) return;

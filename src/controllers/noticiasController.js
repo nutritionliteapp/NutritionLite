@@ -21,6 +21,15 @@ const FEED_ESPORTE_GE = 'https://ge.globo.com/rss/ge/';
 const CACHE_TTL_MS = 1000 * 60 * 30; // 30 min — evita sobrecarregar os sites
 let cache = { payload: null, expires: 0 };
 
+/** Corta no limite sem quebrar palavra no meio e marca o corte com reticências. */
+function resumir(texto, limite) {
+  const t = String(texto || '').trim();
+  if (t.length <= limite) return t;
+  const corte = t.slice(0, limite);
+  const ultimoEspaco = corte.lastIndexOf(' ');
+  return (ultimoEspaco > limite * 0.6 ? corte.slice(0, ultimoEspaco) : corte).replace(/[\s,;:.\-–]+$/, '') + '…';
+}
+
 function stripHtml(s) {
   if (!s) return '';
   return String(s)
@@ -75,7 +84,7 @@ function normalizarItem(item, categoria) {
     title: String(item.title).trim(),
     href: String(href).trim(),
     img: extrairImagem(item),
-    excerpt: stripHtml(item.contentSnippet || item.summary || item.content || '').slice(0, 220),
+    excerpt: resumir(stripHtml(item.contentSnippet || item.summary || item.content || ''), 220),
     category: categoria,
     tempo: 'Atual',
   };

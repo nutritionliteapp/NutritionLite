@@ -3,6 +3,7 @@ const express = require('express');
 const router = express.Router();
 const foto = require('../controllers/fotoController');
 const userController = require('../controllers/userController');
+const perfilCompleto = require('../controllers/perfilCompletoController');
 const  authMiddleware  = require('../middlewares/authMiddlewares');
 const { validarCadastroUsuario, validarLogin, validarReenvioConfirmacao, validarNovaSenha } = require('../middlewares/validacoesUsuarios');
 const validarErros = require('../middlewares/validarErros');
@@ -26,6 +27,10 @@ router.get('/perfil', authMiddleware, buscarPerfil);
 
 // dados do dashboard
 router.get('/dashboard', authMiddleware, buscarDadosDashboard);
+
+// perfil completo (IMC, metas, peso até a meta, constância, conquistas) e preferências alimentares
+router.get('/perfil/completo', authMiddleware, perfilCompleto.obterCompleto);
+router.put('/preferencias', authMiddleware, perfilCompleto.salvarPreferencias);
 
 // Atualização de dados pessoais e metas
 router.put('/perfil', authMiddleware, userController.atualizarPerfil);

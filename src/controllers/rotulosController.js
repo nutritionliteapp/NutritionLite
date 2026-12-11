@@ -189,7 +189,7 @@ const analisarRotulos = async (req, res) => {
   const inicio = Date.now();
   try {
     if (!ia.iaConfigurada()) {
-      return res.status(503).json({ mensagem: 'Serviço de IA não configurado (GEMINI_API_KEY).' });
+      return res.status(503).json({ mensagem: 'A análise por IA está indisponível no momento. Tente de novo mais tarde.' });
     }
 
     const preparo = ia.prepararImagens(req.body.imagens, {

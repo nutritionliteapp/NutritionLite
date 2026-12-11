@@ -25,10 +25,11 @@
     { chave: 'ceia', nome: 'Ceia', icone: 'bx-moon' },
   ];
   var MACROS = [
-    { chave: 'proteina', nome: 'Proteína', cor: 'var(--nl-emerald-600)' },
-    { chave: 'carboidratos', nome: 'Carboidratos', cor: '#d97706' },
-    { chave: 'gordura', nome: 'Gorduras', cor: '#7c3aed' },
-    { chave: 'fibra', nome: 'Fibras', cor: '#0891b2' },
+    // Um só matiz (verde) mais tinta: o nome e o valor já dizem qual é qual, a cor não carrega o significado.
+    { chave: 'proteina', nome: 'Proteína', cor: 'var(--nl-action)' },
+    { chave: 'carboidratos', nome: 'Carboidratos', cor: 'var(--nl-mint-500)' },
+    { chave: 'gordura', nome: 'Gorduras', cor: 'var(--nl-ink-600)' },
+    { chave: 'fibra', nome: 'Fibras', cor: 'var(--nl-emerald-200)' },
   ];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -154,12 +155,15 @@
       add.addEventListener('click', function () { abrirModal(ref.chave); });
       topo.appendChild(titulo);
       topo.appendChild(add);
+      card.dataset.refeicao = ref.chave;
       card.appendChild(topo);
 
       if (itens.length) {
         var ul = el('ul', 'itens');
         itens.forEach(function (it) {
           var li = el('li');
+          li.dataset.id = it.id;
+          li.dataset.gramas = it.quantidade_g;
           var info = el('div', 'item-info');
           info.appendChild(el('span', 'item-nome', it.nome_alimento));
           var detalhe = fmt(it.quantidade_g, 0) + ' g · ' + fmt(it.kcal) + ' kcal · P ' + fmt(it.proteina, 1) + ' g';
@@ -196,6 +200,7 @@
       desenharMacros(resumo);
     }
     desenharRefeicoes(resumo);
+    document.dispatchEvent(new CustomEvent('nl:diario'));
   }
 
   function carregarDia() {
@@ -580,6 +585,15 @@
       if (h && d.nome) h.textContent = d.nome;
     })
     .catch(function () { /* mantém "Usuário" */ });
+
+  // ponte para os atalhos (diario-extras.js)
+  window.NLDiario = {
+    estado: estado,
+    api: api,
+    atualizar: atualizarTudo,
+    somarDias: somarDias,
+    adicionarPendente: function (p) { estado.pendentes.push(p); desenharPendentes(); carregarMedidas(p); },
+  };
 
   iniciarRegiao();
   atualizarTudo();

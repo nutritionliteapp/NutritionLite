@@ -16,23 +16,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
   //3 tracinhos no menu responsivo
   const btn = document.getElementById('menu-toggle');
-  const nav = document.querySelector('nav ul');
+  const nav = document.getElementById('menu-principal') || document.querySelector('nav ul');
   if (btn && nav) {
-    // Fecha o menu ao tocar em um link ou fora dele
-    nav.addEventListener('click', function (e) { if (e.target.closest('a')) nav.classList.remove('active'); });
-    document.addEventListener('click', function (e) { if (!nav.contains(e.target) && !btn.contains(e.target)) nav.classList.remove('active'); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') nav.classList.remove('active'); });
-    btn.addEventListener('click', function () {
-      nav.classList.toggle('active');
-    });
+    // Abre/fecha o menu e avisa o leitor de tela do estado (aria-expanded)
+    const definir = function (aberto) {
+      nav.classList.toggle('active', aberto);
+      btn.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+      btn.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
+    };
 
-    // Fecha o menu após clicar em um link (sem impedir o redirecionamento)
-    nav.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        setTimeout(() => {
-          nav.classList.remove('active');
-        }, 200);
-      });
+    // Fecha o menu ao tocar em um link ou fora dele, e com Esc (devolvendo o foco ao botão)
+    nav.addEventListener('click', function (e) { if (e.target.closest('a')) definir(false); });
+    document.addEventListener('click', function (e) { if (!nav.contains(e.target) && !btn.contains(e.target)) definir(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('active')) { definir(false); btn.focus(); }
+    });
+    btn.addEventListener('click', function () {
+      definir(!nav.classList.contains('active'));
     });
   }
 

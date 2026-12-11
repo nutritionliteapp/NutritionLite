@@ -1,0 +1,103 @@
+/*
+ * Movimento do NutritionLite: o jeito "Apple" de responder ao toque.
+ *  - O botão afunda um pouco ao pressionar e volta com uma mola (feito em movimento.js).
+ *  - Janelas, folhas e avisos aparecem com escala e fade e SAEM do mesmo jeito (como fechar uma janela no Mac),
+ *    usando transição de display com @starting-style: sem JavaScript, e sem animação onde o navegador não suporta.
+ *  - Trocar de página faz um fade curto (View Transitions) e trocar de tema suaviza as cores.
+ * Tudo vale para prefers-reduced-motion: nesse caso nada se move, só aparece e some.
+ * Carregar DEPOIS do CSS da página e do app.css, ANTES do tema.css.
+ */
+
+:root {
+    --nl-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);      /* curva das folhas do iOS */
+    --nl-ease-saida: cubic-bezier(0.4, 0, 1, 1);          /* sair é mais rápido que entrar */
+    --nl-mola: linear(0, 0.055, 0.188, 0.357, 0.532, 0.692, 0.826, 0.93, 1.004, 1.051, 1.075, 1.083, 1.08, 1.07, 1.056, 1.041, 1.027, 1.016, 1.007, 1, 0.996, 0.994, 0.993, 0.993, 0.994, 0.995, 1);
+}
+
+/* ---------- Janelas e folhas (diário e foto do perfil) ---------- */
+.modal-fundo,
+.foto-fundo {
+    opacity: 1;
+    transition: opacity 0.28s ease, display 0.28s allow-discrete, overlay 0.28s allow-discrete;
+}
+.modal-fundo[hidden],
+.foto-fundo[hidden] { opacity: 0; }
+
+.modal,
+.foto-modal {
+    animation: none;
+    opacity: 1;
+    transition: transform 0.42s var(--nl-ease-sheet), opacity 0.22s ease, display 0.3s allow-discrete, overlay 0.3s allow-discrete;
+}
+/* fechada: encolhe um pouco e some (janela do Mac) */
+.modal[hidden],
+.foto-modal[hidden] { opacity: 0; transform: translate(-50%, -50%) scale(0.94); transition-timing-function: var(--nl-ease-saida), ease, ease, ease; }
+
+@starting-style {
+    .modal-fundo:not([hidden]),
+    .foto-fundo:not([hidden]) { opacity: 0; }
+    .modal:not([hidden]),
+    .foto-modal:not([hidden]) { opacity: 0; transform: translate(-50%, -50%) scale(0.94); }
+}
+
+/* No celular o modal do diário é uma folha: sobe da base e desce ao fechar */
+@media (max-width: 768px) {
+    .modal[hidden] { opacity: 1; transform: translateY(100%); }
+    @starting-style {
+        .modal:not([hidden]) { opacity: 1; transform: translateY(100%); }
+    }
+}
+
+/* ---------- Cartões que aparecem e somem (resultado, dica, semana…) ---------- */
+:is(#resultado, #salusDica, #semanaCard, #dicasCard, #pendentesWrap, #avisoErro, #resumo, #semMetas, .painel) {
+    transition: opacity 0.3s ease, translate 0.45s var(--nl-ease-sheet), display 0.3s allow-discrete;
+}
+:is(#resultado, #salusDica, #semanaCard, #dicasCard, #pendentesWrap, #avisoErro, #resumo, #semMetas, .painel)[hidden] {
+    opacity: 0;
+    translate: 0 10px;
+}
+@starting-style {
+    :is(#resultado, #salusDica, #semanaCard, #dicasCard, #pendentesWrap, #avisoErro, #resumo, #semMetas, .painel):not([hidden]) {
+        opacity: 0;
+        translate: 0 10px;
+    }
+}
+
+/* ---------- Entrar / Criar conta: o formulário novo chega suave ---------- */
+.form-box {
+    transition: opacity 0.3s ease, translate 0.45s var(--nl-ease-sheet), display 0.3s allow-discrete;
+}
+@starting-style {
+    .form-box { opacity: 0; translate: 0 10px; }
+}
+.aba { transition: color 0.2s ease, border-color 0.25s ease; }
+
+/* ---------- Tutorial e dicas da Salus: saem com o mesmo gesto ---------- */
+.sg-saindo { pointer-events: none; animation: sg-some 0.2s ease both; }
+.sg-fundo.sg-saindo .sg-cartao { animation: sg-encolhe 0.22s var(--nl-ease-saida) both; }
+@keyframes sg-some { to { opacity: 0; } }
+@keyframes sg-encolhe { to { opacity: 0; transform: scale(0.96); } }
+
+/* ---------- Trocar de página: fade curto, como as apps da Apple ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: nl-vt-sai 0.16s var(--nl-ease-saida) both; }
+::view-transition-new(root) { animation: nl-vt-entra 0.34s var(--nl-ease-sheet) both; }
+@keyframes nl-vt-sai { to { opacity: 0; } }
+@keyframes nl-vt-entra { from { opacity: 0; scale: 0.992; } }
+
+/* ---------- Trocar de tema: as cores passam de uma para outra ---------- */
+html.nl-trocando-tema,
+html.nl-trocando-tema *,
+html.nl-trocando-tema *::before,
+html.nl-trocando-tema *::after {
+    transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, fill 0.4s ease, stroke 0.4s ease !important;
+}
+
+/* ---------- Reduzir movimento: só aparece e some ---------- */
+@media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+    .modal[hidden], .foto-modal[hidden] { transform: translate(-50%, -50%); }
+    @starting-style {
+        .modal:not([hidden]), .foto-modal:not([hidden]) { transform: translate(-50%, -50%); }
+    }
+}

@@ -7,7 +7,7 @@
  *    assim o que você pesquisou continua disponível offline.
  *  - Todo o resto da API (login, diário, IA…) nunca é guardado: dados pessoais não ficam em cache.
  */
-const VERSAO = 'nl-v1';
+const VERSAO = 'nl-v6';
 const CACHE_ESTATICO = `${VERSAO}-estatico`;
 const CACHE_PAGINAS = `${VERSAO}-paginas`;
 const CACHE_TACO = `${VERSAO}-taco`;

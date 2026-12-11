@@ -60,7 +60,8 @@ describe('Sem travessões nos textos', () => {
 
 describe('Animação contida', () => {
   test('nenhum CSS (exceto o mascote Salus) tem animação infinita além de indicadores de carregamento', () => {
-    const permitidas = /animation:\s*(spin|rotate)\b/;
+    // spin e rotate: indicadores de carregamento; corre: faixa de alimentos da landing (para com prefers-reduced-motion)
+    const permitidas = /animation:\s*(spin|rotate|corre)\b/;
     const achados = [];
     for (const f of CSS.filter((x) => !x.endsWith('salus-guia.css'))) {
       for (const linha of ler(f).split(/\r?\n/)) {
@@ -154,10 +155,18 @@ describe('Landing: conteúdo verdadeiro', () => {
   let html;
   beforeAll(async () => { html = (await request(app).get('/')).text; });
 
-  test('o título principal diz o que o produto faz e para quem', () => {
-    expect(html).toMatch(/<h1>[^<]*(Diário alimentar|diário alimentar)[^<]*<\/h1>/);
-    expect(textoVisivel(html)).toMatch(/para quem treina/i);
+  test('o título é concreto e o texto de apoio diz o que o produto é e para quem', () => {
+    expect(textoVisivel(html.match(/<h1[^>]*>[\s\S]*?<\/h1>/)[0])).toMatch(/O que você comeu\.\s*O que falta pra meta\.\s*Quanto custa\s+a semana\./);
+    expect(textoVisivel(html)).toMatch(/diário alimentar para quem treina/i);
     expect(html).not.toMatch(/Transforme|revolução|Seu bem-estar começa/i);
+  });
+
+  test('a página tem atalho para o conteúdo, um único h1 e a imagem do app com texto alternativo', () => {
+    expect(html).toMatch(/<a class="pular" href="#principal">/);
+    expect(html).toContain('<main id="principal">');
+    expect((html.match(/<h1[ >]/g) || []).length).toBe(1);
+    expect(html).toMatch(/class="celular" role="img" aria-label="[^"]{20,}"/);
+    expect((html.match(/<img class="tela[^>]*src="\/imgs\/app\/passo-\d\.jpg"[^>]*width="\d+"[^>]*height="\d+"/g) || []).length).toBe(3);
   });
 
   test('não afirma o que não é verdade: equipe de nutricionistas, especialistas, número de WhatsApp de exemplo', () => {
@@ -255,7 +264,20 @@ describe('Legibilidade (contraste WCAG AA, mínimo 4,5:1 para texto)', () => {
     ['botão com texto branco (--nl-action)', '#ffffff', '#047857'],
     ['cabeçalho da ficha, ponto mais claro do degradê', '#ffffff', '#047857'],
     ['item ativo do menu (--nl-txt-800 sobre --nl-primary-light)', '#065f46', '#d1fae5'],
-    ['título e texto dos cards da landing', '#ffffff', '#064e3b'],
+    ['tinta sobre papel', '#06281b', '#f2fcf6'],
+    ['tinta suave sobre papel', '#35574a', '#f2fcf6'],
+    ['tinta suave sobre papel-2', '#35574a', '#e2f6ea'],
+    ['ação (esmeralda) como texto sobre papel', '#047857', '#f2fcf6'],
+    ['floresta sobre menta (campo de cor)', '#06281b', '#55e098'],
+    ['floresta sobre limão (campo de cor)', '#06281b', '#ffe14d'],
+    ['texto claro sobre floresta', '#f1faf5', '#06281b'],
+    ['menta como texto sobre floresta', '#55e098', '#06281b'],
+    ['limão como texto sobre floresta', '#ffe14d', '#06281b'],
+    ['menta clara (apoio) sobre floresta', '#c8f7dc', '#06281b'],
+    ['menta clara (apoio) sobre floresta-2 (chips do prato)', '#c8f7dc', '#0d3b2a'],
+    ['texto claro sobre floresta-2', '#f1faf5', '#0d3b2a'],
+    ['tinta no tema escuro', '#f1faf5', '#07140f'],
+    ['tinta suave no tema escuro', '#b2cfc0', '#07140f'],
     ['botão de perigo (--nl-danger) sobre branco', '#b91c1c', '#ffffff'],
   ])('%s passa de 4,5:1', (_nome, fg, bg) => {
     expect(razao(fg, bg)).toBeGreaterThanOrEqual(4.5);
@@ -267,14 +289,28 @@ describe('Legibilidade (contraste WCAG AA, mínimo 4,5:1 para texto)', () => {
     expect(ler('public/css/ficha-alimentar.css')).toMatch(/\.header \{ background: linear-gradient\(135deg, #065f46 0%, #047857 100%\)/);
   });
 
-  test('o título dos cards da landing é branco explícito: o tema escuro não pode escurecê-lo', () => {
-    expect(ler('public/css/landing.css')).toMatch(/\.card h3 \{[^}]*color:\s*#fff/);
+  test('a vitrine (landing e telas de entrada) usa só tokens: sem cor literal, sombra, blur ou degradê', () => {
+    for (const arq of ['public/css/landing.css', 'public/css/login.css']) {
+      const css = ler(arq).replace(/\/\*[\s\S]*?\*\//g, '');
+      const literais = (css.match(/#[0-9a-fA-F]{3,8}\b/g) || []);
+      expect({ arq, literais }).toEqual({ arq, literais: [] });
+      expect({ arq, achou: /box-shadow\s*:(?!\s*none)|backdrop-filter|gradient\(/.test(css) }).toEqual({ arq, achou: false });
+    }
   });
 
-  test('texto sobre foto só existe com véu escuro por cima (hero) e os cards não usam foto', () => {
+  test('o texto da landing não fica sobre foto: o hero mostra o print do app e o CSS não carrega imagem de fundo', () => {
     const css = ler('public/css/landing.css');
-    expect(css).toMatch(/\.hero-bg::before\s*\{[\s\S]*?rgba\(4, 38, 26, 0\.84\)/);
-    expect(css).not.toMatch(/\.card:nth-child\(\d\)\s*\{[^}]*background-image/);
+    expect(css).not.toMatch(/background(-image)?\s*:[^;]*url\(/);
+    for (const n of [1, 2, 3]) expect(fs.existsSync(path.join(__dirname, '..', `public/imgs/app/passo-${n}.jpg`))).toBe(true);
+  });
+
+  test('as cores de papel, tinta e campos de cor nos tokens são as testadas aqui, e a borda de campo passa de 3:1', () => {
+    const tokens = ler('public/css/tokens.css');
+    for (const [nome, hex] of [['--nl-paper', '#f2fcf6'], ['--nl-paper-2', '#e2f6ea'], ['--nl-ink', '#06281b'], ['--nl-ink-soft', '#35574a'], ['--nl-edge', '#6a8a7a'], ['--nl-mark', '#55e098'], ['--nl-forest', '#06281b'], ['--nl-forest-2', '#0d3b2a'], ['--nl-field-mint', '#55e098'], ['--nl-lemon', '#ffe14d'], ['--nl-on-forest', '#f1faf5']]) {
+      expect(tokens).toMatch(new RegExp(nome + ':\\s*' + hex));
+    }
+    expect(razao('#6a8a7a', '#f2fcf6')).toBeGreaterThanOrEqual(3);
+    expect(razao('#6f8f7f', '#07140f')).toBeGreaterThanOrEqual(3);
   });
 
   test('botão de perigo não usa opacidade (ela derrubava o contraste)', () => {
@@ -297,7 +333,7 @@ describe('Sem recursos de terceiros carregados pelo navegador (LGPD e segurança
   );
 
   test('os arquivos servidos localmente existem', () => {
-    for (const f of ['vendor/boxicons/css/boxicons.min.css', 'vendor/boxicons/fonts/boxicons.woff2', 'vendor/marked.min.js', 'vendor/purify.min.js', 'imgs/landing-fundo.jpg']) {
+    for (const f of ['vendor/boxicons/css/boxicons.min.css', 'vendor/boxicons/fonts/boxicons.woff2', 'vendor/marked.min.js', 'vendor/purify.min.js', 'imgs/app/passo-1.jpg', 'imgs/app/passo-2.jpg', 'imgs/app/passo-3.jpg', 'fonts/BricolageGrotesque-Bold.ttf', 'fonts/BricolageGrotesque-OFL.txt', 'fonts/InstrumentSerif-Italic.ttf', 'fonts/InstrumentSerif-OFL.txt', 'fonts/DMMono-Regular.ttf', 'fonts/DMMono-OFL.txt']) {
       expect({ f, existe: fs.existsSync(path.join(raiz, 'public', f)) }).toEqual({ f, existe: true });
     }
   });

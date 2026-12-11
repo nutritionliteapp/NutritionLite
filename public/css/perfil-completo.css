@@ -1,0 +1,97 @@
+/*
+ * Perfil completo: resumo, corpo e metas, evolução do peso, preferências e constância.
+ * Só tokens do tokens.css. Sem pílulas, sem degradês, sem animação infinita.
+ */
+
+/* ---------- Dados do cabeçalho do perfil ---------- */
+.perfil-membro { margin: 4px 0 0; color: var(--nl-ink-soft); font-size: 0.875rem; }
+.perfil-membro[hidden] { display: none; }
+
+.campos-duplos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.edit-mode .input-group > label,
+.edit-mode .select-wrapper > label { display: block; margin-bottom: 6px; color: var(--nl-ink-soft); font-size: 0.875rem; font-weight: 600; }
+
+/* ---------- Cartões novos ---------- */
+.pc-cartao .pc-sub { margin: -0.75rem 0 1.5rem; color: var(--nl-ink-soft); font-size: 0.9375rem; max-width: 60ch; }
+.pc-vazio { margin: 0; color: var(--nl-ink-soft); max-width: 60ch; }
+.pc-nota { margin: 0.5rem 0 0; color: var(--nl-ink-soft); font-size: 0.875rem; max-width: 62ch; }
+.pc-bloco + .pc-bloco { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--nl-rule); }
+.pc-h { margin: 0 0 0.75rem; font-family: var(--nl-font-display); font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.02em; color: var(--nl-ink); }
+.pc-linha { margin: 0; color: var(--nl-ink); }
+.pc-grande { font-family: var(--nl-font-display); font-size: 2rem; letter-spacing: -0.04em; margin-right: 4px; }
+
+/* ---------- Resumo ---------- */
+.pc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-block: 1px solid var(--nl-rule); }
+.pc-kpi { padding: 1.25rem 1rem; min-width: 0; }
+.pc-kpi + .pc-kpi { border-left: 1px solid var(--nl-rule); }
+.pc-kpi-valor { font-family: var(--nl-font-display); font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1; letter-spacing: -0.045em; color: var(--nl-ink); }
+.pc-unidade { margin-left: 4px; font-family: var(--nl-font); font-size: 0.9375rem; font-weight: 600; letter-spacing: 0; color: var(--nl-ink-soft); }
+.pc-kpi-rotulo { margin-top: 8px; font-weight: 650; color: var(--nl-ink); }
+.pc-kpi-nota { margin-top: 2px; color: var(--nl-ink-soft); font-size: 0.8125rem; overflow-wrap: break-word; }
+
+.pc-completude { margin-top: 1.5rem; }
+.pc-completude-linha { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.pc-completude-linha strong { white-space: nowrap; }
+.pc-barra { flex: 1 1 160px; height: 10px; border-radius: var(--nl-radius-sm); background: var(--nl-paper-2); overflow: hidden; }
+.pc-barra i { display: block; height: 100%; background: var(--nl-action); border-radius: var(--nl-radius-sm); transition: width 0.4s ease; }
+.pc-faltando { margin: 0.75rem 0 0; color: var(--nl-ink-soft); font-size: 0.9375rem; }
+.pc-faltando a { color: var(--nl-txt-700); font-weight: 600; text-underline-offset: 3px; }
+
+/* ---------- Escala do IMC ---------- */
+.pc-escala { margin-top: 1rem; max-width: 520px; }
+.pc-escala-trilho { position: relative; display: flex; height: 12px; gap: 2px; }
+.pc-faixa { display: block; flex-basis: 0; background: var(--nl-paper-2); border-radius: 2px; }
+.pc-faixa:nth-child(2) { background: var(--nl-field-mint); }
+.pc-faixa:nth-child(3) { background: var(--nl-lemon); }
+.pc-faixa:nth-child(4) { background: var(--nl-warning-line); }
+.pc-marca { position: absolute; top: -5px; width: 4px; height: 22px; margin-left: -2px; background: var(--nl-ink); border-radius: 2px; }
+.pc-escala-rotulos { display: flex; justify-content: space-between; margin-top: 6px; color: var(--nl-ink-soft); font-size: 0.75rem; }
+
+/* ---------- Gráfico do peso ---------- */
+.pc-grafico { display: block; width: 100%; height: 150px; overflow: visible; }
+.pc-linha-peso { stroke: var(--nl-action); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.pc-ponto { fill: var(--nl-surface); stroke: var(--nl-action); stroke-width: 2; }
+.pc-datas { display: flex; justify-content: space-between; margin-top: 8px; color: var(--nl-ink-soft); font-size: 0.8125rem; }
+.pc-meta { margin-top: 1.5rem; display: grid; gap: 0.5rem; }
+
+/* ---------- Preferências ---------- */
+.pc-form { display: grid; gap: 1.25rem; }
+.pc-grupo { margin: 0; padding: 0; border: 0; min-width: 0; }
+.pc-grupo legend { padding: 0; margin-bottom: 0.5rem; font-weight: 650; color: var(--nl-ink); }
+.pc-opcoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.pc-opcao { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid var(--nl-edge); border-radius: var(--nl-radius-md); background: var(--nl-surface); color: var(--nl-ink); cursor: pointer; }
+.pc-opcao:has(input:checked) { border-color: var(--nl-action); background: var(--nl-emerald-50); font-weight: 650; }
+.pc-opcao input { width: 18px; height: 18px; margin: 0; accent-color: var(--nl-action); }
+.pc-campo { display: grid; gap: 6px; color: var(--nl-ink); font-weight: 650; }
+.pc-campo small { color: var(--nl-ink-soft); font-weight: 400; font-size: 0.8125rem; }
+.pc-campo input, .pc-campo textarea, .pc-campo select {
+    width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid var(--nl-edge); border-radius: var(--nl-radius-md);
+    background: var(--nl-surface); color: var(--nl-ink); font: 400 1rem/1.4 var(--nl-font); box-sizing: border-box;
+}
+.pc-campo textarea { resize: vertical; min-height: 64px; }
+.pc-campo input:focus-visible, .pc-campo textarea:focus-visible, .pc-campo select:focus-visible,
+.pc-opcao:has(input:focus-visible) { outline: 3px solid var(--nl-action); outline-offset: 2px; }
+.pc-acoes { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.pc-msg { margin: 0; color: var(--nl-ink-soft); font-size: 0.9375rem; }
+.pc-ok { color: var(--nl-txt-700); font-weight: 600; }
+.pc-erro { color: var(--nl-danger); font-weight: 600; }
+
+/* ---------- Conquistas ---------- */
+.pc-conquistas { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.pc-conquista { display: grid; gap: 4px; padding: 14px 16px; border: 1px dashed var(--nl-edge); border-radius: var(--nl-radius-md); color: var(--nl-ink-soft); }
+.pc-conquista strong { color: var(--nl-ink); }
+.pc-conquista span { font-size: 0.875rem; }
+.pc-conquista em { font-style: normal; font-size: 0.8125rem; font-weight: 650; }
+.pc-feita { border-style: solid; border-color: var(--nl-action); background: var(--nl-emerald-50); color: var(--nl-ink-700); }
+.pc-feita em { color: var(--nl-txt-700); }
+
+/* ---------- Celular ---------- */
+@media (max-width: 720px) {
+    .pc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pc-kpi:nth-child(3) { border-left: 0; }
+    .pc-kpi:nth-child(n + 3) { border-top: 1px solid var(--nl-rule); }
+    .campos-duplos { grid-template-columns: 1fr; gap: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pc-barra i { transition: none; }
+}

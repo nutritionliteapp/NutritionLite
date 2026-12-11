@@ -6,8 +6,8 @@
     <title>Tabela TACO: composição dos alimentos | NutritionLite</title>
     <meta name="description" content="Consulte calorias, proteínas, carboidratos, gorduras e fibras dos alimentos pela Tabela TACO (UNICAMP).">
     <script src="/scripts/theme.js"></script>
-    <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/taco.css">
+    <link rel="stylesheet" href="/css/tokens.css?v=20261210">
+    <link rel="stylesheet" href="/css/taco.css?v=20261212">
     <link rel="stylesheet" href="/css/sidebar.css">
     <link rel="stylesheet" href="/css/limite.css">
     <script src="/scripts/voltar.js"></script>
@@ -17,84 +17,96 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#047857">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-    <link rel="stylesheet" href="/css/tema.css">
+    <link rel="stylesheet" href="/css/app.css?v=20261214">
+    <link rel="stylesheet" href="/css/referencias.css?v=20261214">
+    <link rel="stylesheet" href="/css/movimento.css?v=20261211">
+    <link rel="stylesheet" href="/css/tema.css?v=20261210">
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 </head>
 <body>
-    <div class="app-container">
-        <header>
-            <h1>Tabela TACO</h1>
-            <p class="subtitle">Busca nutricional inteligente</p>
+    <main class="app-container">
+        <header class="busca-topo">
+            <h1>Tabela de alimentos</h1>
+            <p class="subtitle">Procure um alimento e veja os valores na porção que você come.</p>
         </header>
 
-        <!-- Barra de Busca -->
-        <section class="search-container">
-            <div class="input-wrapper">
-                <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <input type="text" id="searchInput" placeholder="Digite um alimento (ex: Arroz, Feijão, Chocolate)..." autocomplete="off">
-            </div>
-            <label class="regiao-taco" id="regiaoCampo" hidden>
-                <span>Base de alimentos</span>
+        <!-- Busca em pílula: o quê, quanto e em qual base -->
+        <form class="busca-pilula" id="buscaForm" role="search">
+            <label class="seg seg--termo">
+                <span>Alimento</span>
+                <input type="search" id="searchInput" placeholder="Arroz, feijão, banana..." autocomplete="off" enterkeyhint="search">
+            </label>
+            <label class="seg">
+                <span>Porção</span>
+                <select id="porcaoSelect">
+                    <option value="50">50 g</option>
+                    <option value="100" selected>100 g</option>
+                    <option value="150">150 g</option>
+                    <option value="200">200 g</option>
+                    <option value="300">300 g</option>
+                </select>
+            </label>
+            <label class="seg regiao-taco" id="regiaoCampo" hidden>
+                <span>Base</span>
                 <select id="regiaoSelect"></select>
             </label>
-        </section>
+            <button type="submit" class="busca-botao" aria-label="Buscar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>
+            </button>
+        </form>
+
+        <div class="categorias" id="categorias" role="group" aria-label="Buscas rápidas">
+            <button type="button" class="categoria" data-q="arroz">Arroz</button>
+            <button type="button" class="categoria" data-q="feijão">Feijão</button>
+            <button type="button" class="categoria" data-q="frango">Frango</button>
+            <button type="button" class="categoria" data-q="carne">Carne</button>
+            <button type="button" class="categoria" data-q="ovo">Ovo</button>
+            <button type="button" class="categoria" data-q="leite">Leite</button>
+            <button type="button" class="categoria" data-q="banana">Banana</button>
+            <button type="button" class="categoria" data-q="pão">Pão</button>
+        </div>
 
         <!-- Aviso da cota diária (só aparece para visitantes) -->
         <div id="limiteInfo"></div>
 
-        <!-- Container de Resultados -->
-        <section class="results-card">
-            <div class="table-container">
-                <table id="foodTable">
-                    <thead>
-                        <tr>
-                            <th>Alimento (100g)</th>    
-                            <th>Kcal</th>
-                            <th>Prot (g)</th>
-                            <th>Lip (g)</th>
-                            <th>Carb (g)</th>
-                            <th>Fibra (g)</th>
-                            <th>Cálcio (mg)</th>
-                            <th>Ferro (mg)</th>
-                            <th>Sódio (mg)</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableBody">
-                        <!-- Linhas serão inseridas via JS -->
-                    </tbody>
-                </table>
+        <div class="ordem" id="ordemBar" hidden>
+            <p id="contagem" aria-live="polite"></p>
+            <div class="ordem-opcoes" role="group" aria-label="Ordenar resultados">
+                <button type="button" data-ordem="relevancia" aria-pressed="true">Relevância</button>
+                <button type="button" data-ordem="proteina" aria-pressed="false">Mais proteína</button>
+                <button type="button" data-ordem="kcal" aria-pressed="false">Menos calorias</button>
             </div>
+        </div>
 
-            <!-- Estados Visuais -->
+        <section class="resultados" aria-label="Resultados">
+            <ul class="alimentos" id="foodList"></ul>
+
             <div id="loadingState" class="state-message" style="display: none;">
                 <div class="spinner"></div>
                 <p>Consultando base de dados...</p>
             </div>
 
             <div id="emptyState" class="state-message" style="display: none;">
-                <svg class="state-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <p>Nenhum alimento encontrado com este termo.</p>
+                <p><strong>Não achamos esse alimento.</strong></p>
+                <p>Tente um nome mais curto, como "frango" em vez de "filé de frango grelhado".</p>
             </div>
-            
+
             <div id="initialState" class="state-message">
-                <svg class="state-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                </svg>
-                <p>Comece digitando para buscar na tabela.</p>
+                <p><strong>O que você comeu?</strong></p>
+                <p>Digite o nome ou toque em uma das buscas rápidas.</p>
+                <div id="recentes" class="recentes" hidden></div>
             </div>
         </section>
         <p class="fonte-info" id="fonteInfo"></p>
-    </div>
+    </main>
 
     <script src="/scripts/domSafe.js"></script>
-    <script src="/scripts/taco.js"></script>
+    <script src="/scripts/taco.js?v=20261212"></script>
     <script src="/scripts/pwa.js"></script>
     <script src="/scripts/salus-guia.js" defer></script>
+  <script src="/scripts/movimento.js?v=20261211" defer></script>
+  <script src="/scripts/referencias.js?v=20261214" defer></script>
 </body>
 </html>

@@ -4,6 +4,7 @@ const authMiddleware = require('../middlewares/authMiddlewares');
 const { limiteRotulos } = require('../middlewares/rateLimiter');
 const { limiteIAUsuario } = require('../middlewares/limiteIA');
 const c = require('../controllers/diarioController');
+const x = require('../controllers/diarioExtrasController');
 
 /**
  * @swagger
@@ -38,6 +39,15 @@ router.get('/alimentos', authMiddleware, c.buscarAlimentos);
 /** Foto da refeição -> alimentos + macros estimados (IA de visão). */
 router.post('/analisar-foto', authMiddleware, limiteRotulos, limiteIAUsuario('foto'), c.analisarFoto);
 
+router.get('/recentes', authMiddleware, x.recentes);
+router.post('/copiar', authMiddleware, x.copiar);
+router.get('/agua', authMiddleware, x.obterAgua);
+router.put('/agua', authMiddleware, x.salvarAgua);
+router.get('/salvas', authMiddleware, x.listarSalvas);
+router.post('/salvas', authMiddleware, x.criarSalva);
+router.delete('/salvas/:id', authMiddleware, x.apagarSalva);
+
+router.put('/:id', authMiddleware, x.editar);
 router.delete('/:id', authMiddleware, c.remover);
 
 module.exports = router;

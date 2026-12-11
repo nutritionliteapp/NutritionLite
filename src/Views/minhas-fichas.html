@@ -6,7 +6,7 @@
     <title>Minhas fichas alimentares | NutritionLite</title>
     <meta name="description" content="Veja, edite e exclua as fichas alimentares que você criou.">
     <script src="/scripts/theme.js"></script>
-    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/tokens.css?v=20261210">
     <link rel="stylesheet" href="/css/dashboard.css" id="dashboard-css">    
     <link href="/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
     <script src="/scripts/voltar.js"></script>
@@ -16,7 +16,10 @@
     <meta name="theme-color" content="#047857">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <link rel="stylesheet" href="/css/nav-mobile.css">
-    <link rel="stylesheet" href="/css/tema.css">
+    <link rel="stylesheet" href="/css/app.css?v=20261214">
+    <link rel="stylesheet" href="/css/referencias.css?v=20261214">
+    <link rel="stylesheet" href="/css/movimento.css?v=20261211">
+    <link rel="stylesheet" href="/css/tema.css?v=20261210">
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
@@ -156,11 +159,13 @@
                         </div>
                     `;
                 } else {
+                    const NOMES_OBJETIVO = { perder_peso: 'Perder gordura', ganhar_massa: 'Ganhar massa', manter_saude: 'Manter a saúde' };
+                    const numeroBR = (v) => { const n = Number(v); return Number.isFinite(n) ? n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) : '--'; };
                     fichaListElement.innerHTML = fichas.map(ficha => `
                         <div class="ficha-item card" data-ficha-id="${NLSafe.escapeHtml(ficha.id)}">
-                            <h3>Objetivo: ${NLSafe.escapeHtml(String(ficha.objetivo).replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()))}</h3>
-                            <p><strong>Calorias:</strong> ${NLSafe.escapeHtml(ficha.total_kcal)} kcal</p>
-                            <p><strong>Proteína:</strong> ${NLSafe.escapeHtml(ficha.total_proteina)} g</p>
+                            <h3>Objetivo: ${NLSafe.escapeHtml(NOMES_OBJETIVO[ficha.objetivo] || String(ficha.objetivo).replace(/_/g, ' '))}</h3>
+                            <p><strong>Calorias:</strong> ${numeroBR(ficha.total_kcal)} kcal</p>
+                            <p><strong>Proteína:</strong> ${numeroBR(ficha.total_proteina)} g</p>
                             <p>Criada em: ${formatarDataCriacao(ficha.data_criacao)}</p>
                             <div class="ficha-actions">
                                 <button class="btn btn-edit" onclick="editarFicha(${Number(ficha.id)})"><i class='bx bx-edit'></i> Editar</button>
@@ -235,6 +240,8 @@
     <script src="/scripts/pwa.js"></script>
     <script src="/scripts/salus-guia.js" defer></script>
     <script src="/scripts/perfil-ui.js"></script>
+  <script src="/scripts/movimento.js?v=20261211" defer></script>
+  <script src="/scripts/referencias.js?v=20261214" defer></script>
 </body>
 </html>
 

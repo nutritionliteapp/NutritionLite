@@ -6,7 +6,7 @@
     <meta name="description" content="NutritionLite - Dashboard de Saúde">
     <title>Meu perfil | NutritionLite</title>
     <script src="/scripts/theme.js"></script>
-    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/tokens.css?v=20261210">
     <link rel="stylesheet" href="/css/perfil.css" />
     <link rel="stylesheet" href="/css/salus-guia.css" />
     <link rel="stylesheet" href="/css/sidebar.css">
@@ -17,7 +17,11 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#047857">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-    <link rel="stylesheet" href="/css/tema.css">
+    <link rel="stylesheet" href="/css/app.css?v=20261214">
+    <link rel="stylesheet" href="/css/referencias.css?v=20261214">
+    <link rel="stylesheet" href="/css/movimento.css?v=20261211">
+    <link rel="stylesheet" href="/css/perfil-completo.css?v=20261214">
+    <link rel="stylesheet" href="/css/tema.css?v=20261210">
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
@@ -70,26 +74,30 @@
 
                     <div class="edit-mode" style="display:none;">
                         <div class="input-group">
-                            <input type="text" id="input-nome" placeholder="Seu Nome Completo">
+                            <label for="input-nome">Nome completo</label>
+                            <input type="text" id="input-nome" placeholder="Seu nome completo" autocomplete="name" maxlength="120">
                         </div>
                         <div class="input-group">
-                            <input type="email" id="input-email" placeholder="Email" readonly title="Email não editável">
-                        </div> 
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                            <div class="input-group"><input type="number" id="input-peso" placeholder="Peso (kg)"></div>
-                            <div class="input-group"><input type="number" id="input-altura" placeholder="Altura (cm)"></div>
+                            <label for="input-email">E-mail</label>
+                            <input type="email" id="input-email" placeholder="E-mail" readonly title="O e-mail não pode ser alterado">
                         </div>
-                        <div class="input-group"><input type="number" id="input-idade" placeholder="Idade"></div>
+                        <div class="campos-duplos">
+                            <div class="input-group"><label for="input-peso">Peso (kg)</label><input type="number" id="input-peso" placeholder="Ex.: 72,5" step="any" min="20" max="400" inputmode="decimal"></div>
+                            <div class="input-group"><label for="input-altura">Altura (cm)</label><input type="number" id="input-altura" placeholder="Ex.: 175" step="any" min="100" max="250" inputmode="decimal"></div>
+                        </div>
+                        <div class="input-group"><label for="input-idade">Idade</label><input type="number" id="input-idade" placeholder="Ex.: 28" min="10" max="120" inputmode="numeric"></div>
                         <div class="campos-metas">
                             <div class="input-group select-wrapper">
-                                <select id="input-sexo" class="modern-select" aria-label="Sexo">
+                                <label for="input-sexo">Sexo</label>
+                                <select id="input-sexo" class="modern-select">
                                     <option value="">Sexo (opcional)</option>
                                     <option value="F">Feminino</option>
                                     <option value="M">Masculino</option>
                                 </select>
                             </div>
                             <div class="input-group select-wrapper">
-                                <select id="input-atividade" class="modern-select" aria-label="Nível de atividade física">
+                                <label for="input-atividade">Atividade física</label>
+                                <select id="input-atividade" class="modern-select">
                                     <option value="">Atividade (opcional)</option>
                                     <option value="sedentario">Sedentário</option>
                                     <option value="leve">Leve (1 a 3x/semana)</option>
@@ -161,8 +169,8 @@
                     </div>
 
                     <div class="edit-mode" style="display:none;">
-                        <div class="input-group"><input type="number" id="input-pesoDesejado" placeholder="Peso Alvo (kg)"></div>
-                        <div class="input-group"><input type="text" id="input-foco" placeholder="Foco Principal (ex: Hipertrofia)"></div>
+                        <div class="input-group"><label for="input-pesoDesejado">Peso alvo (kg)</label><input type="number" id="input-pesoDesejado" placeholder="Ex.: 68" step="any" min="20" max="400" inputmode="decimal"></div>
+                        <div class="input-group"><label for="input-foco">Foco principal</label><input type="text" id="input-foco" placeholder="Ex.: hipertrofia" maxlength="80"></div>
                         <button type="submit" class="btn btn-primary">Atualizar Metas</button>
                     </div>
                 </form>
@@ -257,11 +265,11 @@
                     <div class="stats-grid">
                         <div class="stat-item">
                             <span class="stat-label">Nome Completo</span>
-                            <div class="stat-value" style="font-size: 1.1rem">${verificarHtml(data.nome)}</div>
+                            <div class="stat-value stat-value--quebra" style="font-size: 1.1rem">${verificarHtml(data.nome)}</div>
                         </div>
                         <div class="stat-item">
                             <span class="stat-label">Email</span>
-                            <div class="stat-value" style="font-size: 1rem; overflow:hidden; text-overflow:ellipsis;">${verificarHtml(data.email)}</div>
+                            <div class="stat-value stat-value--quebra" style="font-size: 1rem;">${verificarHtml(data.email)}</div>
                         </div>
                         <div class="stat-item">
                             <span class="stat-label">Peso Atual</span>
@@ -342,7 +350,7 @@
                     
                     ${data.total_kcal ? `
                         <div style="margin-top: 2rem;">
-                            <h4 class="macros-titulo">Último Registro Diário</h4>
+                            <h4 class="macros-titulo">Totais da sua última ficha alimentar</h4>
                             <div class="stats-grid">
                                 <div class="stat-item">
                                     <span class="stat-label">Calorias</span>
@@ -499,6 +507,7 @@
         })();
     </script>
     <script src="/scripts/perfil-ui.js"></script>
+    <script src="/scripts/perfil-completo.js?v=20261214" defer></script>
 
     <div class="foto-fundo" id="fotoFundo" hidden></div>
     <div class="foto-modal" id="fotoModal" role="dialog" aria-modal="true" aria-labelledby="fotoTitulo" hidden>
@@ -518,5 +527,7 @@
     </div>
     <script src="/scripts/foto-perfil.js"></script>
     <script src="/scripts/lembretes-ui.js"></script>
+  <script src="/scripts/movimento.js?v=20261211" defer></script>
+  <script src="/scripts/referencias.js?v=20261214" defer></script>
 </body>
 </html>

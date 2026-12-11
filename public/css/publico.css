@@ -1,0 +1,42 @@
+/* Páginas abertas (tabela de calorias e calculadora): leves, só com os tokens. */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--nl-paper); color: var(--nl-ink); font-family: var(--nl-font); line-height: 1.6; }
+a { color: var(--nl-txt-700); }
+h1, h2 { font-family: var(--nl-font-display); letter-spacing: -0.035em; line-height: 1.05; text-wrap: balance; }
+h1 { margin: 0 0 12px; font-size: clamp(2rem, 5vw, 3.25rem); }
+h2 { margin: 32px 0 12px; font-size: 1.5rem; }
+
+.pub-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; max-width: 920px; margin: 0 auto; padding: 16px 20px; }
+.pub-marca { display: flex; align-items: center; gap: 8px; color: var(--nl-ink); font-family: var(--nl-font-display); text-decoration: none; }
+.pub-topo nav { display: flex; align-items: center; gap: 18px; }
+.pub-topo nav a { color: var(--nl-ink); }
+.pub-botao, .pub-topo nav a.pub-botao { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 0; border-radius: var(--nl-radius-sm); background: var(--nl-action); color: var(--nl-on-action); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+
+.pub { max-width: 920px; margin: 0 auto; padding: 24px 20px 64px; }
+.pub-apoio, .pub-fonte, .pub-trilha { color: var(--nl-ink-soft); }
+.pub-fonte { font-size: 0.875rem; }
+.pub-letras { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0; }
+.pub-letras a { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; border: 1px solid var(--nl-rule); border-radius: var(--nl-radius-sm); text-decoration: none; }
+.pub-lista { margin: 0; padding: 0; list-style: none; columns: 2 300px; column-gap: 32px; }
+.pub-lista li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--nl-rule); break-inside: avoid; }
+.pub-lista span { color: var(--nl-ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.pub-kcal { margin: 0 0 24px; color: var(--nl-ink-soft); }
+.pub-kcal strong { color: var(--nl-ink); font-family: var(--nl-font-display); font-size: 4rem; letter-spacing: -0.045em; line-height: 1; }
+.pub-rolagem { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--nl-surface); font-variant-numeric: tabular-nums; }
+caption { padding: 8px 0; text-align: left; font-weight: 700; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--nl-rule); text-align: right; white-space: nowrap; }
+th:first-child { text-align: left; }
+
+.pub-chamada, .pub-resultado { margin-top: 32px; padding: 24px; border: 1px solid var(--nl-rule); border-radius: var(--nl-radius-lg); background: var(--nl-surface); }
+.pub-chamada h2, .pub-resultado h2 { margin-top: 0; }
+.pub-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 20px; }
+.pub-form label { display: grid; gap: 4px; font-weight: 700; }
+.pub-form input, .pub-form select { min-height: 48px; padding: 0 14px; border: 1px solid var(--nl-edge); border-radius: var(--nl-radius-sm); background: var(--nl-surface); color: var(--nl-ink); font: inherit; }
+.pub-form button { align-self: end; min-height: 48px; }
+.pub-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin: 0 0 16px; }
+.pub-numeros dt { color: var(--nl-ink-soft); font-size: 0.875rem; }
+.pub-numeros dd { margin: 0; font-family: var(--nl-font-display); font-size: 2.2rem; letter-spacing: -0.04em; }
+.pub-rodape { max-width: 920px; margin: 0 auto; padding: 24px 20px 40px; border-top: 1px solid var(--nl-rule); color: var(--nl-ink-soft); font-size: 0.875rem; }
+.pub-rodape a { margin-left: 12px; }

@@ -128,6 +128,8 @@ app.use('/api/sso', ssoRoutes);
 app.use('/api/auth', socialRoutes);
 app.use('/api/treino', treinoRoutes);
 app.use('/api/relatos', relatoRoutes);
+/* Tabela de calorias, calculadora, robots.txt e sitemap.xml (abertos, sem banco) */
+app.use(require('./routes/publicoRoutes')(enderecoBase));
 /* Documentação da API (mapa completo das rotas): fora de produção, ou em produção só com API_DOCS=1. */
 if (process.env.NODE_ENV !== 'production' || process.env.API_DOCS === '1') {
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));

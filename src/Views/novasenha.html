@@ -4,49 +4,68 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Criar nova senha | NutritionLite</title>
+    <link rel="preload" href="/fonts/BricolageGrotesque-Bold.ttf" as="font" type="font/ttf" crossorigin>
     <script src="/scripts/theme.js"></script>
-    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/tokens.css?v=20261210">
     <link href="/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/css/login.css">
+    <link rel="stylesheet" href="/css/login.css?v=20261210">
+    <script src="/scripts/login.js?v=20261209" defer></script>
     <meta name="description" content="Recupere sua senha do NutritionLite e continue acessando planos nutricionais personalizados e dicas de saúde.">
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#047857">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-    <link rel="stylesheet" href="/css/tema.css">
+    <link rel="stylesheet" href="/css/movimento.css?v=20261211">
+    <link rel="stylesheet" href="/css/tema.css?v=20261210">
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 </head>
 <body>
-    <div class="container">
-        
-        <div class="form-box">
-            <form id="formNovaSenha">
-                <h1>Nova senha</h1>
-                <div class="input-box">
-                    <input type="password" name="novaSenha" placeholder="Digite sua nova senha" required>
-                    <p></p>
-                    <input type="password" name="confirmarSenha" placeholder="Confirme sua nova senha" required>
-                    <p id="msgRecuperacaoSenha"></p>
-                </div>
+    <main class="auth-pagina" id="principal">
+        <aside class="auth-painel">
+            <i class="auth-forma" aria-hidden="true"></i>
+            <a href="/" class="auth-voltar">
+                <img src="/imgs/logos/logo.png" alt="" width="40" height="40">
+                <span translate="no">NutritionLite</span>
+            </a>
+            <p class="auth-gigante" aria-hidden="true">Quase lá.</p>
+            <img class="auth-salus" src="/imgs/salus/salus.webp" alt="" width="696" height="746">
+        </aside>
+        <div class="auth-formulario">
 
-                  <!-- Campo oculto para enviar o token -->
-                <input type="hidden" name="token" id="token">
+        <div class="container">
+            <div class="form-box">
+                <form id="formNovaSenha">
+                    <h1>Nova senha</h1>
+                    <p class="auth-sub">Escolha uma senha nova para a sua conta.</p>
+                    <div class="campo">
+                        <label for="nova-senha">Nova senha</label>
+                        <div class="campo-senha">
+                            <input id="nova-senha" type="password" name="novaSenha" autocomplete="new-password" minlength="8" aria-describedby="nova-senha-dica" required>
+                            <button type="button" class="ver-senha" aria-label="Mostrar senha" aria-pressed="false"><i class="bx bx-show" aria-hidden="true"></i></button>
+                        </div>
+                        <p class="campo-dica" id="nova-senha-dica">Use pelo menos 8 caracteres, com letras e números.</p>
+                    </div>
+                    <div class="campo">
+                        <label for="confirma-senha">Repita a nova senha</label>
+                        <div class="campo-senha">
+                            <input id="confirma-senha" type="password" name="confirmarSenha" autocomplete="new-password" required>
+                            <button type="button" class="ver-senha" aria-label="Mostrar senha" aria-pressed="false"><i class="bx bx-show" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                    <p id="msgRecuperacaoSenha" class="mensagem" role="status" aria-live="polite"></p>
+                    <p class="auth-sub" id="novoLink" hidden>O link pode ter vencido. <a href="/recuperacaodesenha">Pedir um novo link</a></p>
 
-                <button type="submit" class="btn">Confirmar</button>
-                <div class="forgot-link" style="margin-top: 18px;">
-                    
-                </div>
-            </form>
-        </div>
-        <!-- AViso pra lenda -->
-        <div class="toggle-box">
-            <div class="toggle-panel toggle-left">
-                <h1 style="color:#fff">Nova senha</h1 >
-                <p>Cadastre sua nova senha.</p>
+                    <!-- Campo oculto para enviar o token -->
+                    <input type="hidden" name="token" id="token">
+
+                    <button type="submit" class="btn">Salvar senha nova</button>
+                </form>
             </div>
         </div>
-    </div>
+        </div>
+    </main>
+
     <script>
   // Pega o token da URL 
   const params = new URLSearchParams(window.location.search);
@@ -54,6 +73,8 @@
 
   // Atribui o token ao campo oculto
   document.getElementById("token").value = token;
+  // aberta sem o token do e-mail, a página não leva a lugar nenhum: oferece pedir outro link
+  if (!token) document.getElementById('novoLink').hidden = false;
 
   document.getElementById('formNovaSenha').addEventListener('submit', async function(event) {
     event.preventDefault();
@@ -72,6 +93,13 @@
       return;
     }
 
+    // Enquanto a requisição roda o botão fica desativado (evita enviar duas vezes)
+    const botaoEnviar = this.querySelector('button[type="submit"]');
+    const rotuloEnviar = botaoEnviar.textContent;
+    let reativar = true;
+    botaoEnviar.disabled = true;
+    botaoEnviar.textContent = 'Salvando…';
+
     try {
       const response = await fetch('/api/usuarios/novasenha', {
         method: 'POST',
@@ -86,20 +114,32 @@
       if (response.ok) {
         msgRecuperacaoSenha.textContent = 'Senha alterada com sucesso! Você será redirecionado para o login.';
         msgRecuperacaoSenha.classList.add('sucesso');
+        reativar = false; // segue desativado até o redirecionamento
         setTimeout(() => {
           window.location.href = '/login'}, 3000);
         this.reset();
       } else {
         msgRecuperacaoSenha.textContent = 'Erro ao alterar a senha: ' + (resultador.mensagem || 'tente novamente.');
         msgRecuperacaoSenha.classList.add('erro');
-        this.reset();
+        document.getElementById('novoLink').hidden = false;
+        this.novaSenha.value = '';
+        this.confirmarSenha.value = '';
+        this.novaSenha.focus();
       }
     } catch (error) {
       console.error('Erro:', error);
+      msgRecuperacaoSenha.textContent = 'Não foi possível salvar agora. Confira a conexão e tente de novo.';
+      msgRecuperacaoSenha.classList.add('erro');
+    } finally {
+      if (reativar) {
+        botaoEnviar.disabled = false;
+        botaoEnviar.textContent = rotuloEnviar;
+      }
     }
   });
 </script>
     
     <script src="/scripts/pwa.js"></script>
+  <script src="/scripts/movimento.js?v=20261211" defer></script>
 </body>
 </html>

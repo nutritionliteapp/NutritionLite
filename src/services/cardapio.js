@@ -28,6 +28,11 @@ function normalizar(s) {
     .trim();
 }
 
+/** A TACO usa hífen no lugar de espaço ("Arroz-integral-cozido"): na tela vai com espaços. */
+function nomeLegivel(nome) {
+  return String(nome || '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
 function numero(v) {
   if (v === null || v === undefined) return 0;
   const s = String(v).trim();
@@ -122,10 +127,10 @@ function montarCardapio(json, indice, { orcamento = null, metaKcal = null } = {}
           gordura: scaleNutrient(alimento.gordura, q),
           custo: (alimento.preco_kg * q) / 1000,
         };
-        itens.push({ alimento: alimento.nome, alimento_id: alimento.id, quantidade_g: q, kcal: Math.round(macros.kcal), custo: roundNutrient(macros.custo) });
+        itens.push({ alimento: nomeLegivel(alimento.nome), alimento_id: alimento.id, quantidade_g: q, kcal: Math.round(macros.kcal), custo: roundNutrient(macros.custo) });
         totalRef = somaMacros(totalRef, macros);
 
-        const c = compras.get(alimento.id) || { alimento: alimento.nome, quantidade_g: 0, preco_kg: alimento.preco_kg };
+        const c = compras.get(alimento.id) || { alimento: nomeLegivel(alimento.nome), quantidade_g: 0, preco_kg: alimento.preco_kg };
         c.quantidade_g += q;
         compras.set(alimento.id, c);
       }

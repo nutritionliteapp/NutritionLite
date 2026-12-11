@@ -151,6 +151,18 @@
       caixa.appendChild(tema);
     }
 
+    // "Reportar problema" existia só no menu lateral do computador
+    var relatar = document.createElement('a');
+    relatar.href = '/reportar?de=' + encodeURIComponent(location.pathname);
+    var iconeRelatar = document.createElement('i');
+    iconeRelatar.className = 'bx bx-help-circle';
+    var rotuloRelatar = document.createElement('span');
+    rotuloRelatar.textContent = 'Reportar problema';
+    relatar.appendChild(iconeRelatar);
+    relatar.appendChild(rotuloRelatar);
+    relatar.addEventListener('click', vibrar);
+    caixa.appendChild(relatar);
+
     var sair = document.createElement('button');
     sair.type = 'button';
     sair.className = 'sair';

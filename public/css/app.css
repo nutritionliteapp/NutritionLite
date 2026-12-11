@@ -1,0 +1,199 @@
+/*
+ * "Prato do dia" no app logado e nas páginas de apoio: camada de acabamento carregada DEPOIS do CSS de cada
+ * página e ANTES do tema.css. Troca as variáveis do dashboard pelos tokens novos (tokens.css) e redesenha só o que
+ * define a identidade: fundo, menu lateral e barra do celular (floresta com item ativo em limão), cards planos com
+ * borda de 2 px (sem vidro, sem sombra), títulos na fonte de display e botões cheios.
+ * Os valores do tema escuro vêm de tema.css; aqui só há tokens.
+ */
+
+/* ---------- Variáveis do dashboard.css apontando para os tokens ---------- */
+:root {
+    --bg-body: var(--nl-paper);
+    --bg-card: var(--nl-surface);
+    --text-main: var(--nl-ink);
+    --text-muted: var(--nl-ink-soft);
+    --primary-dark: var(--nl-action);
+    --glass-border: 2px solid var(--nl-ink);
+    --subtle-border: 2px solid var(--nl-rule);
+    --shadow-sm: none;
+    --shadow-card: none;
+    --shadow-glow: none;
+}
+
+/* Fundo liso (sem as manchas de degradê) */
+body { background-color: var(--nl-paper); background-image: none; }
+
+/* Sem vidro: o desfoque era decoração */
+* { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ---------- Títulos ---------- */
+html body h1,
+html body h2 {
+    font-family: var(--nl-font-display);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+html body .header-greetings h1 {
+    font-size: clamp(1.75rem, 4.2vw, 3.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+}
+
+/* ---------- Cards planos ---------- */
+html body .card {
+    border: var(--glass-border);
+    border-radius: var(--nl-radius-lg);
+    background: var(--nl-surface);
+    box-shadow: none;
+}
+html body .card:hover { transform: none; box-shadow: none; }
+
+/* "Objetivo Principal": o .card acima pintava o fundo de claro e o texto branco sumia */
+html body .card.objective-card {
+    border: 0;
+    background: var(--nl-forest);
+    color: var(--nl-on-forest);
+}
+html body .card.objective-card:hover { box-shadow: none; }
+
+/* ---------- Menu lateral (dashboard: .sidebar; demais páginas: .nl-sidebar) ---------- */
+html body .sidebar,
+html body .nl-sidebar {
+    border-right: 0;
+    background: var(--nl-forest);
+    box-shadow: none;
+    color: var(--nl-on-forest);
+}
+
+html body .brand,
+html body .nl-sidebar .nl-brand {
+    color: var(--nl-on-forest);
+    font-family: var(--nl-font-display);
+    letter-spacing: -0.03em;
+}
+html body .brand i,
+html body .nl-sidebar .nl-brand i { color: var(--nl-field-mint); }
+
+html body :is(.sidebar .menu, .nl-sidebar .nl-menu) a { color: var(--nl-mint-200); }
+html body :is(.sidebar .menu, .nl-sidebar .nl-menu) a i { color: var(--nl-mint-200); }
+html body :is(.sidebar .menu, .nl-sidebar .nl-menu) a:hover { background: var(--nl-forest-2); color: var(--nl-on-forest); transform: none; }
+html body :is(.sidebar .menu, .nl-sidebar .nl-menu) a:hover i { color: var(--nl-field-mint); }
+html body :is(.sidebar .menu, .nl-sidebar .nl-menu) a.active { background: var(--nl-lemon); color: var(--nl-forest); }
+html body :is(.sidebar .menu, .nl-sidebar .nl-menu) a.active i { color: var(--nl-forest); }
+
+html body .sidebar-footer,
+html body .nl-sidebar .nl-footer { border-top-color: var(--nl-forest-2); }
+html body .mini-info h4,
+html body .nl-sidebar .nl-user-name { color: var(--nl-on-forest); }
+html body .mini-info p { color: var(--nl-mint-200); }
+html body .user-mini-profile:hover,
+html body .nl-sidebar .nl-user:hover { background: var(--nl-forest-2); }
+html body .menu-reportar,
+html body .nl-sidebar .nl-reportar { color: var(--nl-mint-200); }
+html body .menu-reportar:hover,
+html body .nl-sidebar .nl-reportar:hover { background: var(--nl-forest-2); color: var(--nl-on-forest); }
+
+/* ---------- Barra do visitante (páginas públicas com menu superior) ---------- */
+html body .nl-topbar {
+    border-bottom: 2px solid var(--nl-forest);
+    background: var(--nl-field-mint);
+    color: var(--nl-forest);
+}
+html body .nl-topbar .nl-topbar-logo span,
+html body .nl-topbar .nl-topbar-link a { color: var(--nl-forest); }
+html body .nl-topbar .nl-btn-fill { background: var(--nl-forest); border-color: var(--nl-forest); color: var(--nl-on-forest); }
+html body .nl-topbar .nl-btn-fill:hover { background: var(--nl-lemon); color: var(--nl-forest); }
+html body .nl-topbar .nl-btn-outline { border-color: var(--nl-forest); background: transparent; color: var(--nl-forest); }
+html body .nl-topbar .nl-btn-outline:hover { background: var(--nl-forest); color: var(--nl-on-forest); }
+
+/* ---------- Botões ---------- */
+html body .btn-primary,
+html body .btn-gerar,
+html body .btn-salvar,
+html body .btn-start-chat {
+    border: 2px solid var(--nl-forest);
+    border-radius: var(--nl-radius-sm);
+    background: var(--nl-forest);
+    box-shadow: none;
+    color: var(--nl-on-forest);
+}
+html body .btn-primary:hover,
+html body .btn-gerar:hover,
+html body .btn-salvar:hover,
+html body .btn-start-chat:hover { background: var(--nl-lemon); box-shadow: none; color: var(--nl-forest); transform: none; }
+
+html body .btn-add,
+html body .btn-secundario {
+    border: 2px solid var(--nl-forest);
+    border-radius: var(--nl-radius-sm);
+    background: transparent;
+    color: var(--nl-forest);
+}
+html body .btn-add:hover,
+html body .btn-secundario:hover { background: var(--nl-forest); color: var(--nl-on-forest); }
+
+/* No tema escuro o contorno e o texto dos botões secundários usam a cor da marca clara */
+html[data-theme="dark"] body .btn-add,
+html[data-theme="dark"] body .btn-secundario { border-color: var(--nl-field-mint); color: var(--nl-field-mint); }
+html[data-theme="dark"] body .btn-add:hover,
+html[data-theme="dark"] body .btn-secundario:hover { background: var(--nl-field-mint); color: var(--nl-forest); }
+html[data-theme="dark"] body .btn-primary,
+html[data-theme="dark"] body .btn-gerar,
+html[data-theme="dark"] body .btn-salvar,
+html[data-theme="dark"] body .btn-start-chat { border-color: var(--nl-field-mint); background: var(--nl-field-mint); color: var(--nl-forest); }
+html[data-theme="dark"] body .btn-primary:hover,
+html[data-theme="dark"] body .btn-gerar:hover,
+html[data-theme="dark"] body .btn-salvar:hover,
+html[data-theme="dark"] body .btn-start-chat:hover { border-color: var(--nl-lemon); background: var(--nl-lemon); }
+html[data-theme="dark"] body .card { border-color: var(--nl-rule); }
+
+/* ---------- Anel e barras do diário ---------- */
+.anel-valor { stroke: var(--nl-action); }
+
+/* ---------- Barra do celular (até 768 px, como em nav-mobile.css) ---------- */
+@media (max-width: 768px) {
+    html body :is(.sidebar .menu, .nl-sidebar .nl-menu) a,
+    html body .nl-mais-btn { color: var(--nl-mint-200); }
+    html body :is(.sidebar .menu, .nl-sidebar .nl-menu) a:hover { background: transparent; }
+    html body :is(.sidebar .menu, .nl-sidebar .nl-menu) a.active { background: transparent; color: var(--nl-lemon); }
+    html body :is(.sidebar .menu, .nl-sidebar .nl-menu) a.active i { background: var(--nl-lemon); color: var(--nl-forest); }
+    html body .nl-mais-btn.ativo,
+    html body .nl-mais-btn[aria-expanded="true"] { color: var(--nl-lemon); }
+    html body .nl-mais-btn.ativo i,
+    html body .nl-mais-btn[aria-expanded="true"] i { background: var(--nl-lemon); color: var(--nl-forest); }
+
+    /* botão central (escanear rótulo): círculo menta, sem brilho */
+    html body :is(.sidebar .menu, .nl-sidebar .nl-menu) > li.nl-fab a { color: var(--nl-mint-200); }
+    html body :is(.sidebar .menu, .nl-sidebar .nl-menu) > li.nl-fab a i {
+        background: var(--nl-field-mint);
+        box-shadow: 0 0 0 5px var(--nl-forest);
+        color: var(--nl-forest);
+    }
+    html body :is(.sidebar .menu, .nl-sidebar .nl-menu) > li.nl-fab a.active i {
+        background: var(--nl-lemon);
+        box-shadow: 0 0 0 5px var(--nl-forest);
+        color: var(--nl-forest);
+    }
+}
+
+/* ---------- Telas largas: o conteúdo fica centralizado na área ao lado do menu ----------
+   Antes, o diário, o cardápio e os rótulos ficavam colados à esquerda (cada um com a sua largura máxima)
+   e sobrava um vazio enorme à direita. O preenchimento lateral cresce com a tela e a barra de rolagem
+   continua na borda da janela. --nl-conteudo é a largura útil de cada página. */
+@media (min-width: 1500px) {
+    html body .main-content {
+        max-width: none;
+        padding-inline: max(40px, calc((100% - var(--nl-conteudo, 1500px)) / 2));
+    }
+    html body .main-content:has(.resumo-grade) { --nl-conteudo: 1100px; }   /* diário */
+    html body .main-content:has(.cardapio-form) { --nl-conteudo: 920px; }   /* cardápio */
+    html body .main-content:has(.upload-zone) { --nl-conteudo: 968px; }     /* rótulos */
+}
+
+/* ---------- Botão do dia (diário): alvo de toque de 44 px ---------- */
+html body .dia-rotulo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+}

@@ -210,6 +210,9 @@ body:has(#nl-instalar) .sg-fab, body.sg-aberto .sg-fab { display: none; }
     .sg-fab { right: 14px; bottom: calc(92px + env(safe-area-inset-bottom)); width: 50px; height: 50px; }
     .sg-menu { right: 14px; bottom: calc(150px + env(safe-area-inset-bottom)); }
     .btn-tutorial { margin: 12px 0 0; display: inline-block; }
+    /* no chat o botão de ajuda cobria o "Enviar"; o tutorial continua no Perfil */
+    body:has(#send-button) .sg-fab,
+    body:has(#centered-send-button) .sg-fab { display: none; }
 }
 @media (max-width: 420px) {
     .sg-rodape { flex-wrap: wrap; justify-content: center; }

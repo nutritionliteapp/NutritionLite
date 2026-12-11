@@ -10,14 +10,17 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="canonical" href="__BASE_URL__/">
+  <link rel="preload" href="/fonts/BricolageGrotesque-Bold.ttf" as="font" type="font/ttf" crossorigin>
   <script src="/scripts/theme.js"></script>
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/landing.css"/>
+  <link rel="stylesheet" href="/css/tokens.css?v=20261210">
+  <link rel="stylesheet" href="/css/landing.css?v=20261214"/>
   <link rel="stylesheet" href="/css/salus-guia.css"/>
   <link rel="stylesheet" href="/css/sidebar.css"/>
   <link href="/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
   <script src="/scripts/sidebar.js"></script>
-  <script src="/scripts/landing.js"></script>
+  <script src="/scripts/landing.js?v=20261210"></script>
+  <script src="/scripts/landing-prato.js?v=20261210" defer></script>
+  <script src="/scripts/landing-cena.js?v=20261210" defer></script>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#047857">
   <meta property="og:type" content="website">
@@ -33,127 +36,279 @@
   <meta name="twitter:title" content="NutritionLite: diário alimentar, rótulos e cardápio no seu orçamento">
   <meta name="twitter:description" content="Registre refeições com foto, escaneie rótulos, monte seu cardápio dentro do orçamento e converse com a Salus.">
   <meta name="twitter:image" content="__BASE_URL__/imgs/og-image.png">
-  <link rel="stylesheet" href="/css/tema.css">
+  <link rel="stylesheet" href="/css/movimento.css?v=20261211">
+  <link rel="stylesheet" href="/css/tema.css?v=20261210">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "NutritionLite",
+    "url": "__BASE_URL__/",
+    "description": "Diário alimentar com foto, leitor de rótulos, cardápio dentro do orçamento e a Salus, assistente de IA. Para quem treina e quer comer melhor gastando pouco.",
+    "applicationCategory": "HealthApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "pt-BR"
+  }
+  </script>
 </head>
 <body>
-  <div class="hero-bg">
-    <header data-nav-publica>
-      <a href="/" class="logo">
-        <img src="/imgs/logos/logo.png" alt="Logotipo NutritionLite">
-        <span>NutritionLite</span>
-      </a>
-      <!-- Botão de menu para dispositivos móveis -->
-      <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menu">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
-      <nav>
-        <ul>
-          <li><a href="/">Início</a></li>
-          <li><a href="#servicos">Ferramentas</a></li>
-          <li><a href="#sobre">Sobre</a></li>
-          <li><a href="#contato">Contato</a></li>
-          <li><a href="/login" class="btn login-btn">Entrar</a></li>
-          <li><a href="/login#cadastro" class="btn signup-btn">Cadastre-se</a></li>
+  <a class="pular" href="#principal">Pular para o conteúdo</a>
+
+  <div class="vitrine">
+    <!-- ============ 1. Hero: campo de menta, título gigante e o prato ao vivo ============ -->
+    <div class="faixa faixa--menta hero-faixa">
+      <div class="hero-formas" aria-hidden="true"><i class="forma forma--limao"></i><i class="forma forma--anel"></i></div>
+
+      <header class="topo miolo" data-nav-publica>
+        <a href="/" class="logo">
+          <img src="/imgs/logos/logo.png" alt="" width="40" height="40">
+          <span translate="no">NutritionLite</span>
+        </a>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-principal">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <nav aria-label="Principal">
+          <ul id="menu-principal">
+            <li><a href="#servicos">Ferramentas</a></li>
+            <li><a href="#sobre">Origem dos dados</a></li>
+            <li><a href="#contato">Contato</a></li>
+            <li><a href="/login" class="login-btn">Entrar</a></li>
+            <li><a href="/login#cadastro" class="btn btn-primario">Criar conta</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main id="principal">
+        <section class="hero miolo" aria-labelledby="titulo-hero">
+          <h1 class="display hero-titulo" id="titulo-hero">
+            <span class="linha"><span style="--i:0">O que você comeu.</span></span>
+            <span class="linha"><span style="--i:1">O que falta pra meta.</span></span>
+            <span class="linha"><span style="--i:2">Quanto custa <em class="acento">a semana.</em></span></span>
+          </h1>
+
+          <div class="hero-base">
+            <div class="hero-texto">
+              <p class="hero-apoio">
+                O NutritionLite é um diário alimentar para quem treina e quer comer melhor gastando pouco.
+                Registre o prato por busca ou por foto, acompanhe calorias e macros do dia e monte um cardápio que cabe no orçamento.
+              </p>
+              <p class="hero-acoes">
+                <a href="/login#cadastro" class="btn btn-grande btn-primario">Criar conta</a>
+                <button type="button" class="btn btn-grande btn-contorno" data-salus-tour>Ver como funciona</button>
+              </p>
+            </div>
+
+            <!-- O prato ao vivo: valores por 100 g da Tabela TACO, contas feitas no navegador -->
+            <section class="prato" id="prato" aria-labelledby="t-prato" data-meta-kcal="2200" data-meta-prot="120" data-meta-carb="260" data-meta-gord="70">
+              <div class="prato-topo">
+                <h2 id="t-prato">Monte seu prato</h2>
+                <p>Toque nos alimentos. Valores da Tabela TACO; a meta é um exemplo.</p>
+              </div>
+              <div class="prato-corpo">
+                <ul class="prato-itens" id="pratoItens"></ul>
+                <div class="prato-resultado" aria-live="polite">
+                  <div class="anel">
+                    <svg viewBox="0 0 140 140" aria-hidden="true" focusable="false">
+                      <circle class="anel-trilho" cx="70" cy="70" r="58"></circle>
+                      <circle class="anel-valor" id="pratoAnel" cx="70" cy="70" r="58"></circle>
+                    </svg>
+                    <div class="anel-centro">
+                      <strong id="pratoKcal">0</strong>
+                      <span>kcal de <span id="pratoMeta">2.200</span></span>
+                    </div>
+                  </div>
+                  <ul class="macros" id="pratoMacros"></ul>
+                  <p class="prato-salus"><img src="/imgs/salus/salus-avatar.webp" alt="" width="40" height="40"><span id="pratoDica">Escolha o que você comeu hoje.</span></p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ============ 2. Faixa de alimentos (TACO) ============ -->
+    <div class="faixa faixa--limao faixa-correndo" aria-label="Alimentos da Tabela TACO que você encontra no diário">
+      <div class="correndo" aria-hidden="true">
+        <ul class="correndo-lista">
+          <li>Arroz</li><li>Feijão</li><li>Peito de frango</li><li>Banana</li><li>Batata-doce</li><li>Ovo</li><li>Aveia</li><li>Mandioca</li><li>Tomate</li><li>Iogurte</li><li>Cuscuz</li><li>Abacate</li>
         </ul>
-      </nav>
-    </header>
-    <main class="section">
-      <div class="text-content">
-        <h1>Diário alimentar, leitor de rótulos e cardápio que cabe no seu orçamento</h1>
-        <p>
-          O NutritionLite é para quem treina e quer comer melhor gastando pouco. Registre o prato por busca ou por foto,
-          veja calorias e macros do dia e tire dúvidas com a Salus, a assistente de IA.
-        </p>
-        <a href="/login#cadastro" class="btn">Criar conta</a>
-        <button type="button" class="btn btn-tutorial" data-salus-tour>Ver como funciona</button>
+        <ul class="correndo-lista">
+          <li>Arroz</li><li>Feijão</li><li>Peito de frango</li><li>Banana</li><li>Batata-doce</li><li>Ovo</li><li>Aveia</li><li>Mandioca</li><li>Tomate</li><li>Iogurte</li><li>Cuscuz</li><li>Abacate</li>
+        </ul>
       </div>
-    </main>
+    </div>
+
+    <!-- ============ 3. O app em ação (floresta) ============ -->
+    <section class="faixa faixa--floresta cena" aria-labelledby="t-cena">
+      <div class="miolo">
+        <h2 class="display cena-titulo" id="t-cena">Três toques e o dia está <em class="acento">registrado.</em></h2>
+        <div class="cena-grade">
+          <div class="cena-celular">
+            <div class="celular" role="img" aria-label="Telas do diário alimentar no celular: dia vazio, dia com refeições e meta, e a semana.">
+              <img class="tela tela--ativa" data-passo="1" src="/imgs/app/passo-1.jpg" width="375" height="812" alt="" loading="lazy">
+              <img class="tela" data-passo="2" src="/imgs/app/passo-2.jpg" width="375" height="812" alt="" loading="lazy">
+              <img class="tela" data-passo="3" src="/imgs/app/passo-3.jpg" width="375" height="812" alt="" loading="lazy">
+            </div>
+            <p class="cena-legenda">Telas do app, com dados de exemplo.</p>
+          </div>
+          <ol class="cena-passos">
+            <li class="cena-passo cena-passo--ativo" data-passo="1">
+              <span class="cena-passo-num" aria-hidden="true">1</span>
+              <h3>Registre o que comeu.</h3>
+              <p>Busque o alimento ou fotografe o prato. As calorias e os macros saem na hora, com os valores da Tabela TACO.</p>
+            </li>
+            <li class="cena-passo" data-passo="2">
+              <span class="cena-passo-num" aria-hidden="true">2</span>
+              <h3>Veja o que falta pra meta.</h3>
+              <p>O anel mostra o dia e as barras mostram proteína, carboidratos e gorduras. As metas são calculadas a partir do seu perfil.</p>
+            </li>
+            <li class="cena-passo" data-passo="3">
+              <span class="cena-passo-num" aria-hidden="true">3</span>
+              <h3>Acompanhe a semana.</h3>
+              <p>O gráfico mostra como foi cada dia contra a meta e quantos dias seguidos você registrou.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4. Ferramentas: linhas gigantes ============ -->
+    <section class="faixa faixa--papel ferramentas" id="servicos" aria-labelledby="t-ferramentas">
+      <div class="miolo">
+        <h2 class="display ferramentas-titulo" id="t-ferramentas">O que dá para <em class="acento">fazer.</em></h2>
+        <p class="gr-nota">Os quadros mostram exemplos de cada ferramenta.</p>
+        <ul class="lista-ferramentas gr-grade">
+          <li class="ferr ferr--menta gr-diario">
+            <h3><a href="/diario">Diário alimentar</a></h3>
+            <p>Registre refeições por busca ou por foto do prato. Acompanhe calorias e macros do dia, com metas calculadas a partir do seu perfil.</p>
+            <div class="gr-demo gr-demo--diario" aria-hidden="true"><svg class="gr-anel" viewBox="0 0 84 84" focusable="false"><circle cx="42" cy="42" r="34"></circle><circle class="gr-anel-valor" cx="42" cy="42" r="34" pathLength="100"></circle></svg><span class="gr-barras"><i>Proteína<b class="gr-barra gr-barra--a"></b></i><i>Carboidrato<b class="gr-barra gr-barra--b"></b></i><i>Gordura<b class="gr-barra gr-barra--c"></b></i></span></div>
+          </li>
+          <li class="ferr ferr--limao gr-cardapio">
+            <h3><a href="/cardapio">Cardápio no orçamento</a></h3>
+            <p>Informe quanto quer gastar na semana e receba um cardápio com custo estimado e lista de compras. Os preços são estimativas.</p>
+            <div class="gr-demo gr-demo--semana" aria-hidden="true"><b>R$ 150</b><span class="gr-dias"><i>seg</i><i>ter</i><i>qua</i><i>qui</i><i>sex</i><i>sáb</i><i>dom</i></span></div>
+          </li>
+          <li class="ferr ferr--menta gr-rotulos">
+            <h3><a href="/rotulos">Leitor de rótulos</a></h3>
+            <p>Fotografe o rótulo ou digite o código de barras e veja uma análise educativa do produto. Compare com outro para escolher melhor.</p>
+            <div class="gr-demo gr-demo--selos" aria-hidden="true"><i>ALTO EM SÓDIO</i><i>ALTO EM AÇÚCAR</i><i>NOVA 4</i></div>
+          </li>
+          <li class="ferr ferr--limao gr-chat">
+            <h3><a href="/chat">Salus, assistente de IA</a></h3>
+            <p>Tire dúvidas de alimentação e treino. A Salus considera seu diário e suas metas. É conteúdo educativo e não substitui um profissional.</p>
+            <div class="gr-demo gr-demo--chat" aria-hidden="true"><i class="gr-eu">O que comer antes do treino?</i><i class="gr-salus">Banana com aveia é uma opção leve.</i></div>
+          </li>
+          <li class="ferr ferr--menta gr-taco">
+            <h3><a href="/taco">Tabela TACO</a></h3>
+            <p>Consulte calorias, proteínas, carboidratos, gorduras e fibras dos alimentos brasileiros, com os dados da Tabela TACO (UNICAMP).</p>
+            <div class="gr-demo gr-demo--busca" aria-hidden="true"><i class="gr-campo">arroz cozido</i><i class="gr-linha"><span>Arroz, tipo 1, cozido</span><b>128 kcal / 100 g</b></i></div>
+          </li>
+          <li class="ferr ferr--limao gr-noticias">
+            <h3><a href="/noticias">Notícias de nutrição</a></h3>
+            <p>Matérias sobre alimentação e saúde reunidas de feeds públicos, com link para a fonte original.</p>
+            <div class="gr-demo gr-demo--noticias" aria-hidden="true"><i></i><i></i><i></i></div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ 5. Origem dos dados (menta) ============ -->
+    <section class="faixa faixa--menta origem" id="sobre" aria-labelledby="t-origem">
+      <div class="miolo origem-grade">
+        <p class="origem-numero display" aria-hidden="true">590<sup>+</sup></p>
+        <div class="origem-texto">
+          <h2 id="t-origem">Mais de 590 alimentos, e de onde vêm os números.</h2>
+          <p>
+            Os alimentos vêm da Tabela TACO (UNICAMP) e as metas são calculadas a partir do seu perfil.
+            Os preços do cardápio são estimativas.
+          </p>
+          <p>
+            As respostas da Salus são geradas por inteligência artificial e também são estimativas.
+            Elas não substituem consulta com nutricionista ou médico.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 6. Convite final (floresta) e rodapé ============ -->
+    <section class="faixa faixa--floresta convite" aria-labelledby="t-convite">
+      <div class="miolo">
+        <div class="convite-card">
+          <div class="convite-texto">
+            <h2 class="display" id="t-convite">Registre o primeiro <em class="acento">prato</em> hoje.</h2>
+            <p class="convite-apoio">Crie a conta, confirme o e-mail e anote o que comeu. As calorias e os macros saem na hora, com a Tabela TACO.</p>
+            <p class="convite-acoes">
+              <a href="/login#cadastro" class="btn btn-grande btn-primario">Criar conta</a>
+              <button type="button" class="btn btn-grande btn-contorno" data-salus-tour>Ver como funciona</button>
+            </p>
+          </div>
+          <img class="convite-salus" src="/imgs/salus/salus.webp" alt="" width="696" height="746" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <footer class="rodape faixa faixa--floresta" id="contato">
+      <p class="rodape-fantasma" aria-hidden="true" translate="no">NutritionLite</p>
+      <div class="miolo rodape-grade">
+        <div class="rodape-marca">
+          <a href="/" class="rodape-logo">
+            <img src="/imgs/logos/logo.png" alt="" width="36" height="36">
+            <span translate="no">NutritionLite</span>
+          </a>
+          <p>Diário alimentar, leitor de rótulos e cardápio no orçamento, com os valores da Tabela TACO.</p>
+          <div class="dados">
+            <a href="mailto:__SUPORTE_EMAIL__" class="contact-icon" title="E-mail" aria-label="Enviar e-mail">
+              <i class='bx bxs-envelope' aria-hidden="true"></i>
+            </a>
+            <a href="https://instagram.com/nutritionliteapp" target="_blank" rel="noopener noreferrer" class="contact-icon" title="Instagram @nutritionliteapp" aria-label="Instagram @nutritionliteapp (abre em outra aba)">
+              <i class='bx bxl-instagram' aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+        <nav class="rodape-col" aria-label="Ferramentas">
+          <p class="rodape-tit">Ferramentas</p>
+          <ul>
+            <li><a href="/diario">Diário alimentar</a></li>
+            <li><a href="/cardapio">Cardápio no orçamento</a></li>
+            <li><a href="/rotulos">Leitor de rótulos</a></li>
+            <li><a href="/chat">Salus, assistente de IA</a></li>
+            <li><a href="/taco">Tabela TACO</a></li>
+            <li><a href="/alimentos">Calorias por alimento</a></li>
+            <li><a href="/calculadora">Calculadora de calorias</a></li>
+            <li><a href="/noticias">Notícias</a></li>
+          </ul>
+        </nav>
+        <nav class="rodape-col" aria-label="Conta e suporte">
+          <p class="rodape-tit">Conta</p>
+          <ul>
+            <li><a href="/login">Entrar</a></li>
+            <li><a href="/login#cadastro">Criar conta</a></li>
+            <li><a href="/reportar">Reportar problema</a></li>
+          </ul>
+        </nav>
+        <nav class="rodape-col" aria-label="Informações legais">
+          <p class="rodape-tit">Legal</p>
+          <ul>
+            <li><a href="/privacidade">Privacidade</a></li>
+            <li><a href="/termos">Termos de uso</a></li>
+            <li><a href="/cookies">Cookies</a></li>
+            <li><a href="/reembolso">Reembolso</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="miolo rodape-fim">
+        <p class="rodape-legal">Conteúdo educativo, não substitui nutricionista.</p>
+        <p class="rodape-legal">&copy; __ANO__ NutritionLite</p>
+      </div>
+    </footer>
   </div>
-
-  <!-- Seção Ferramentas -->
-  <section class="servicos" id="servicos">
-    <h2>O que você encontra aqui</h2>
-    <div class="cards-servicos">
-      <article class="card">
-        <div class="card-content">
-          <i class="bx bx-food-menu card-icone" aria-hidden="true"></i>
-          <h3>Diário alimentar</h3>
-          <p>Registre refeições por busca ou por foto do prato. Acompanhe calorias e macros do dia, com metas calculadas a partir do seu perfil.</p>
-          <a href="/diario">Abrir o diário</a>
-        </div>
-      </article>
-      <article class="card">
-        <div class="card-content">
-          <i class="bx bx-barcode-reader card-icone" aria-hidden="true"></i>
-          <h3>Leitor de rótulos</h3>
-          <p>Fotografe o rótulo ou digite o código de barras e veja uma análise educativa do produto. Compare com outro para escolher melhor.</p>
-          <a href="/rotulos">Analisar um rótulo</a>
-        </div>
-      </article>
-      <article class="card">
-        <div class="card-content">
-          <i class="bx bx-wallet card-icone" aria-hidden="true"></i>
-          <h3>Cardápio no orçamento</h3>
-          <p>Informe quanto quer gastar na semana e receba um cardápio com custo estimado e lista de compras. Os preços são estimativas.</p>
-          <a href="/cardapio">Montar cardápio</a>
-        </div>
-      </article>
-      <article class="card">
-        <div class="card-content">
-          <i class="bx bx-table card-icone" aria-hidden="true"></i>
-          <h3>Tabela TACO</h3>
-          <p>Consulte calorias, proteínas, carboidratos, gorduras e fibras dos alimentos brasileiros, com os dados da Tabela TACO (UNICAMP).</p>
-          <a href="/taco">Consultar a tabela</a>
-        </div>
-      </article>
-      <article class="card">
-        <div class="card-content">
-          <i class="bx bx-bot card-icone" aria-hidden="true"></i>
-          <h3>Salus, assistente de IA</h3>
-          <p>Tire dúvidas de alimentação e treino. A Salus considera seu diário e suas metas. É conteúdo educativo e não substitui um profissional.</p>
-          <a href="/chat">Conversar com a Salus</a>
-        </div>
-      </article>
-      <article class="card">
-        <div class="card-content">
-          <i class="bx bx-news card-icone" aria-hidden="true"></i>
-          <h3>Notícias de nutrição</h3>
-          <p>Matérias sobre alimentação e saúde reunidas de feeds públicos, com link para a fonte original.</p>
-          <a href="/noticias">Ver notícias</a>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <!-- Seção Sobre -->
-  <section class="sobre" id="sobre">
-    <h2>Sobre</h2>
-    <p>
-      O <strong>NutritionLite</strong> é uma ferramenta educativa de alimentação para quem treina e quer comer melhor sem gastar muito.
-      Os alimentos vêm da Tabela TACO (UNICAMP) e as metas são calculadas a partir do seu perfil.
-      <br><br>
-      As respostas da Salus são geradas por inteligência artificial e são estimativas. Elas não substituem consulta com nutricionista ou médico.
-    </p>
-  </section>
-
-  <!-- Seção Contato -->
-  <footer class="contato" id="contato">
-    <div class="dados">
-      <a href="mailto:__SUPORTE_EMAIL__" class="contact-icon" title="E-mail" aria-label="Enviar e-mail">
-        <i class='bx bxs-envelope'></i>
-      </a>
-      <a href="https://instagram.com/nutritionliteapp" target="_blank" rel="noopener noreferrer" class="contact-icon" title="Instagram @nutritionliteapp" aria-label="Instagram @nutritionliteapp">
-        <i class='bx bxl-instagram'></i>
-      </a>
-    </div>
-    <p class="rodape-legal"><a href="/privacidade">Privacidade</a> · <a href="/termos">Termos de uso</a> · <a href="/cookies">Cookies</a> · <a href="/reembolso">Reembolso</a> · <a href="/reportar">Reportar problema</a> · Conteúdo educativo, não substitui nutricionista.</p>
-    <p class="rodape-legal">&copy; __ANO__ NutritionLite</p>
-  </footer>
   <script src="/scripts/pwa.js"></script>
   <script src="/scripts/salus-guia.js" defer></script>
+  <script src="/scripts/movimento.js?v=20261211" defer></script>
 </body>
 </html>

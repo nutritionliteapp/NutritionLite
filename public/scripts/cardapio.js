@@ -18,6 +18,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var estado = { cardapio: null, dia: 0, marcados: {} };
+  window.NLCardapio = function () { return estado.cardapio; }; // usado por cardapio-imagem.js
 
   function el(tag, classe, texto) {
     var e = document.createElement(tag);

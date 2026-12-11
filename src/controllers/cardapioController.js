@@ -3,6 +3,8 @@ const { SQL_COM_DADOS } = require('../services/alimentosBase');
 const logger = require('../utils/logger');
 const ia = require('../services/ia');
 const repo = require('../services/diarioRepo');
+const { carregarPreferencias } = require('./perfilCompletoController');
+const { textoParaIa } = require('../services/perfilNutricional');
 const { indexarCandidatos, montarCardapio, TIPOS_REFEICAO, NOMES_REFEICAO } = require('../services/cardapio');
 
 const ORCAMENTO_MIN = 30;
@@ -81,7 +83,7 @@ const gerar = async (req, res) => {
   const inicio = Date.now();
   try {
     if (!ia.iaConfigurada()) {
-      return res.status(503).json({ mensagem: 'Serviço de IA não configurado (GEMINI_API_KEY).' });
+      return res.status(503).json({ mensagem: 'A análise por IA está indisponível no momento. Tente de novo mais tarde.' });
     }
 
     const orcamento = Number(String((req.body && req.body.orcamento) ?? '').replace(',', '.'));
@@ -91,7 +93,10 @@ const gerar = async (req, res) => {
 
     const pedidas = Array.isArray(req.body.refeicoes) ? req.body.refeicoes.filter((r) => TIPOS_REFEICAO.includes(r)) : [];
     const refeicoes = pedidas.length ? [...new Set(pedidas)] : ['cafe_da_manha', 'almoco', 'lanche', 'jantar'];
-    const restricoes = ia.textoParaPrompt(req.body.restricoes, 200);
+    const digitadas = ia.textoParaPrompt(req.body.restricoes, 200);
+    // o que a pessoa já contou no perfil vale em todo cardápio, além do que digitou agora
+    const guardadas = await carregarPreferencias(req.usuario.id).then(textoParaIa).catch(() => '');
+    const restricoes = ia.textoParaPrompt([guardadas, digitadas].filter(Boolean).join('. '), 700);
 
     const [linhas, { metas }] = await Promise.all([carregarCandidatos(), repo.metasDoUsuario(req.usuario.id)]);
     if (linhas.length < 15) {

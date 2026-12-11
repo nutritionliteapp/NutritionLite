@@ -670,18 +670,30 @@ const exportarDados = async (req, res) => {
       }
     };
 
-    const [usuario] = await consulta('SELECT id, nome, email, peso, altura, idade FROM usuarios WHERE id = @id');
+    // sexo e nível de atividade existem só depois da migration 007: sem elas, exporta o que há
+    let [usuario] = await consulta('SELECT id, nome, email, peso, altura, idade, sexo, nivel_atividade, data_cadastro FROM usuarios WHERE id = @id');
+    if (!usuario) [usuario] = await consulta('SELECT id, nome, email, peso, altura, idade FROM usuarios WHERE id = @id');
     if (!usuario) return res.status(404).json({ mensagem: 'Usuário não encontrado.' });
+
+    // alimentos de cada ficha (a coluna de ligação já se chamou [fich-id])
+    let fichaAlimentos = await consulta('SELECT fa.* FROM fichaAlimentos fa JOIN fichaAlimentar f ON f.id = fa.ficha_id WHERE f.usuario_id = @id ORDER BY fa.ficha_id, fa.id');
+    if (!fichaAlimentos.length) {
+      fichaAlimentos = await consulta('SELECT fa.* FROM fichaAlimentos fa JOIN fichaAlimentar f ON f.id = fa.[fich-id] WHERE f.usuario_id = @id');
+    }
 
     const dados = {
       exportado_em: new Date().toISOString(),
       usuario,
       metas: await consulta('SELECT * FROM metasUsuario WHERE usuario_id = @id'),
       fichas: await consulta('SELECT * FROM fichaAlimentar WHERE usuario_id = @id ORDER BY data_criacao DESC, id DESC'),
+      fichas_alimentos: fichaAlimentos,
       diario: await consulta('SELECT * FROM diarioRefeicoes WHERE usuario_id = @id ORDER BY data DESC, id'),
       cardapios: await consulta('SELECT id, orcamento, conteudo, criado_em FROM cardapios WHERE usuario_id = @id ORDER BY id DESC'),
       conversas: await consulta('SELECT * FROM chatHistorico WHERE usuario_id = @id ORDER BY id'),
       historico_peso: await consulta('SELECT CONVERT(VARCHAR(10), data, 23) AS data, peso FROM pesoHistorico WHERE usuario_id = @id ORDER BY data'),
+      agua: await consulta('SELECT CONVERT(VARCHAR(10), data, 23) AS data, copos FROM diarioAgua WHERE usuario_id = @id ORDER BY data'),
+      refeicoes_salvas: await consulta('SELECT nome, itens, criado_em FROM refeicoesSalvas WHERE usuario_id = @id ORDER BY id'),
+      preferencias_alimentares: (await consulta('SELECT restricoes, alergias, nao_gosto, refeicoes_dia, cintura_cm, atualizado_em FROM perfilNutricional WHERE usuario_id = @id'))[0] || null,
       lembretes: await consulta('SELECT horarios, ativo, criado_em FROM lembretes WHERE usuario_id = @id'),
       foto_perfil: (await consulta('SELECT tipo, atualizado_em, DATALENGTH(dados) AS bytes FROM fotosPerfil WHERE usuario_id = @id'))[0] || null,
     };

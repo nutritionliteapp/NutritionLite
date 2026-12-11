@@ -1,14 +1,18 @@
 // Script para página TACO - busca em backend
-// Comportamento: debounce 500ms, indicador de loading, mensagem quando vazio, renderiza tabela.
+// Comportamento: debounce 500ms, indicador de loading, mensagem quando vazio, renderiza cartões na porção escolhida.
 // Visitante (sem login): cota diária de consultas (o servidor conta e informa o saldo).
 // Logado: consultas ilimitadas.
 
 const searchInput = document.getElementById('searchInput');
-const tableBody = document.getElementById('tableBody');
+const foodList = document.getElementById('foodList');
 const loadingState = document.getElementById('loadingState');
 const emptyState = document.getElementById('emptyState');
 const initialState = document.getElementById('initialState');
-const foodTable = document.getElementById('foodTable');
+const ordemBar = document.getElementById('ordemBar');
+const porcaoSelect = document.getElementById('porcaoSelect');
+const contagem = document.getElementById('contagem');
+let ultimos = [];
+let ordem = 'relevancia';
 const limiteInfo = document.getElementById('limiteInfo');
 
 let debounceTimer = null;
@@ -40,9 +44,13 @@ function mostrarSaldo(info) {
     if (info) limiteInfo.appendChild(window.NLLimite.faixa(info));
 }
 
+function limparLista() {
+    foodList.replaceChildren();
+    ordemBar.hidden = true;
+}
+
 function esconderResultados() {
-    tableBody.innerHTML = '';
-    foodTable.style.display = 'none';
+    limparLista();
     loadingState.style.display = 'none';
     emptyState.style.display = 'none';
     initialState.style.display = 'none';
@@ -96,50 +104,106 @@ function nomeLegivel(nome) {
     return String(nome || '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-function renderTable(data) {
-    tableBody.innerHTML = '';
+// "2,6" → 2.6. "NA" e "Tr" não são zero: ficam sem número.
+function numero(v) {
+    if (v === null || v === undefined || v === '') return null;
+    const n = parseFloat(String(v).replace(',', '.'));
+    return Number.isFinite(n) ? n : null;
+}
 
-    if (!Array.isArray(data) || data.length === 0) {
-        foodTable.style.display = 'none';
-        emptyState.style.display = 'flex';
-        initialState.style.display = 'none';
-        return;
-    }
+// Valor na porção escolhida (a tabela é por 100 g); texto não numérico passa como veio.
+function naPorcao(v, casas = 1) {
+    const n = numero(v);
+    if (n === null) return v === null || v === undefined || v === '' ? '–' : String(v);
+    return (n * Number(porcaoSelect.value) / 100).toLocaleString('pt-BR', { maximumFractionDigits: casas });
+}
 
-    foodTable.style.display = 'table';
-    emptyState.style.display = 'none';
-    initialState.style.display = 'none';
+function criar(tag, classe, texto) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+}
 
-    // Rótulos usados como "data-label" no card empilhado do celular (ver taco.css).
-    const ROTULOS = ['', 'Kcal', 'Prot (g)', 'Lip (g)', 'Carb (g)', 'Fibra (g)', 'Cálcio (mg)', 'Ferro (mg)', 'Sódio (mg)'];
+function cartao(item) {
+    const li = criar('li', 'alimento');
+    const nome = item.fonte && item.fonte !== 'TACO' ? (item.nome_alimento || item.nome || '') : nomeLegivel(item.nome_alimento || item.nome);
+    const titulo = criar('h2', '', nome);
+    if (item.fonte && item.fonte !== 'TACO') titulo.appendChild(criar('small', 'fonte-tag', item.fonte));
+    li.appendChild(titulo);
 
-    data.forEach((item) => {
-        const row = document.createElement('tr');
-        const values = [
-            item.fonte && item.fonte !== 'TACO' ? (item.nome_alimento || item.nome || '') : nomeLegivel(item.nome_alimento || item.nome),
-            item.energia_kcal ?? item.kcal ?? '',
-            item.proteina ?? item.prot ?? '',
-            item.lipideos ?? item.lip ?? '',
-            item.carboidratos ?? item.carb ?? '',
-            item.fibra_alimentar ?? item.fibra ?? '',
-            item.calcio ?? '',
-            item.ferro ?? '',
-            item.sodio ?? '',
-        ];
-        values.forEach((v, i) => {
-            const td = document.createElement('td');
-            td.textContent = v === null || v === undefined ? '' : String(v);
-            if (i === 0 && item.fonte && item.fonte !== 'TACO') {
-                const origem = document.createElement('small');
-                origem.className = 'fonte-tag';
-                origem.textContent = item.fonte;
-                td.appendChild(origem);
-            }
-            if (ROTULOS[i]) td.setAttribute('data-label', ROTULOS[i]);
-            row.appendChild(td);
-        });
-        tableBody.appendChild(row);
+    const kcal = criar('p', 'alimento-kcal');
+    kcal.append(criar('b', '', naPorcao(item.energia_kcal ?? item.kcal, 0)), criar('span', '', 'kcal em ' + porcaoSelect.value + ' g'));
+    li.appendChild(kcal);
+
+    // A barra mostra gramas do macro por 100 g do alimento (não muda com a porção).
+    const macros = criar('dl', 'alimento-macros');
+    [['Proteína', item.proteina ?? item.prot], ['Carboidrato', item.carboidratos ?? item.carb], ['Gordura', item.lipideos ?? item.lip]].forEach(([rotulo, v]) => {
+        const caixa = criar('div');
+        const barra = criar('i');
+        barra.style.setProperty('--w', Math.min(100, numero(v) || 0) + '%');
+        caixa.append(criar('dt', '', rotulo), criar('dd', '', naPorcao(v) + ' g'), barra);
+        macros.appendChild(caixa);
     });
+    li.appendChild(macros);
+
+    const mais = criar('details');
+    mais.appendChild(criar('summary', '', 'Fibra e minerais'));
+    const lista = criar('dl');
+    [['Fibra', item.fibra_alimentar ?? item.fibra, 'g'], ['Cálcio', item.calcio, 'mg'], ['Ferro', item.ferro, 'mg'], ['Sódio', item.sodio, 'mg']].forEach(([rotulo, v, unidade]) => {
+        lista.append(criar('dt', '', rotulo), criar('dd', '', naPorcao(v) + ' ' + unidade));
+    });
+    mais.appendChild(lista);
+    li.appendChild(mais);
+    return li;
+}
+
+function ordenados() {
+    const lista = ultimos.slice();
+    if (ordem === 'proteina') lista.sort((a, b) => (numero(b.proteina) ?? -1) - (numero(a.proteina) ?? -1));
+    if (ordem === 'kcal') lista.sort((a, b) => (numero(a.energia_kcal) ?? Infinity) - (numero(b.energia_kcal) ?? Infinity));
+    return lista;
+}
+
+function renderCartoes(data) {
+    ultimos = Array.isArray(data) ? data : [];
+    limparLista();
+    initialState.style.display = 'none';
+    emptyState.style.display = ultimos.length ? 'none' : 'flex';
+    if (!ultimos.length) return;
+    ordemBar.hidden = false;
+    contagem.textContent = ultimos.length === 1 ? '1 alimento' : ultimos.length + ' alimentos';
+    ordenados().forEach((item) => foodList.appendChild(cartao(item)));
+}
+
+// Buscas recentes ficam só neste aparelho.
+function recentes() {
+    try { return JSON.parse(localStorage.getItem('nl-buscas') || '[]'); } catch (_) { return []; }
+}
+
+function lembrar(termo) {
+    const t = termo.toLowerCase();
+    try { localStorage.setItem('nl-buscas', JSON.stringify([t, ...recentes().filter((x) => x !== t)].slice(0, 6))); } catch (_) { /* ok */ }
+}
+
+function mostrarRecentes() {
+    const caixa = document.getElementById('recentes');
+    const lista = recentes();
+    caixa.hidden = !lista.length;
+    caixa.replaceChildren();
+    if (!lista.length) return;
+    caixa.appendChild(criar('p', '', 'Você procurou há pouco'));
+    lista.forEach((t) => {
+        const b = criar('button', 'categoria', String(t));
+        b.type = 'button';
+        b.addEventListener('click', () => procurar(String(t)));
+        caixa.appendChild(b);
+    });
+}
+
+function procurar(termo) {
+    searchInput.value = termo;
+    searchInput.dispatchEvent(new Event('input'));
 }
 
 function mostrarFonte() {
@@ -187,15 +251,16 @@ searchInput.addEventListener('input', (e) => {
 
     // Limpar estados anteriores
     clearTimeout(debounceTimer);
+    document.querySelectorAll('#categorias .categoria').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.q === term.toLowerCase())));
 
     // Visitante: busca de 1 letra gasta cota à toa, então pede pelo menos 2.
     const minimo = estaLogado() ? 1 : 2;
 
     if (term.length < minimo) {
-        tableBody.innerHTML = '';
-        foodTable.style.display = 'none';
+        limparLista();
         loadingState.style.display = 'none';
         emptyState.style.display = 'none';
+        mostrarRecentes();
         initialState.style.display = cotaEsgotada ? 'none' : 'flex';
         return;
     }
@@ -208,7 +273,7 @@ searchInput.addEventListener('input', (e) => {
 
     // Mostrar Loading
     loadingState.style.display = 'flex';
-    foodTable.style.display = 'none';
+    limparLista();
     emptyState.style.display = 'none';
     initialState.style.display = 'none';
 
@@ -216,11 +281,33 @@ searchInput.addEventListener('input', (e) => {
     debounceTimer = setTimeout(async () => {
         const resultado = await buscarAlimentos(term);
         loadingState.style.display = 'none';
+        // A pessoa já mudou o texto enquanto a resposta vinha: descarta.
+        if (searchInput.value.trim() !== term) return;
 
         if (resultado.esgotado) {
             mostrarEsgotado(resultado.esgotado);
             return;
         }
-        renderTable(resultado.itens);
+        if (resultado.itens.length) lembrar(term);
+        renderCartoes(resultado.itens);
     }, 500);
 });
+
+document.getElementById('buscaForm').addEventListener('submit', (e) => { e.preventDefault(); searchInput.blur(); procurar(searchInput.value); });
+document.getElementById('categorias').addEventListener('click', (e) => {
+    const b = e.target.closest('.categoria');
+    if (b) procurar(b.dataset.q);
+});
+porcaoSelect.addEventListener('change', () => { if (ultimos.length && !ordemBar.hidden) renderCartoes(ultimos); });
+ordemBar.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ordem]');
+    if (!b) return;
+    ordem = b.dataset.ordem;
+    ordemBar.querySelectorAll('[data-ordem]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    renderCartoes(ultimos);
+});
+
+mostrarRecentes();
+// Link direto de uma busca (?q=arroz), usado pela barra de comando.
+const termoInicial = new URLSearchParams(location.search).get('q');
+if (termoInicial) procurar(termoInicial.slice(0, 80));

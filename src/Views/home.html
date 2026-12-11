@@ -6,7 +6,7 @@
     <title>Início | NutritionLite</title>
     <meta name="description" content="Resumo do seu dia: metas, diário, treino e sugestões de alimentos.">
     <script src="/scripts/theme.js"></script>
-    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/tokens.css?v=20261210">
     <link rel="stylesheet" href="/css/dashboard.css" id="dashboard-css">
     <link rel="stylesheet" href="/css/home-diario.css">    
     <link href="/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
@@ -18,7 +18,10 @@
     <meta name="theme-color" content="#047857">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <link rel="stylesheet" href="/css/nav-mobile.css">
-    <link rel="stylesheet" href="/css/tema.css">
+    <link rel="stylesheet" href="/css/app.css?v=20261214">
+    <link rel="stylesheet" href="/css/referencias.css?v=20261214">
+    <link rel="stylesheet" href="/css/movimento.css?v=20261211">
+    <link rel="stylesheet" href="/css/tema.css?v=20261210">
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
@@ -360,7 +363,7 @@
 <div class='food-item'>
   <div class='food-icon-box'><i class='bx bxs-pear'></i></div>
   <div class='food-info'>
-    <h4>${NLSafe.escapeHtml(item.nome_alimento || item.DESCRICAO || 'Alimento')}</h4>
+    <h4>${NLSafe.escapeHtml(item.nome_alimento || item.DESCRICAO || 'Alimento').replace(/-/g, ' ')}</h4>
     <p>${NLSafe.escapeHtml(item.energia_kcal || item.kcal || '-')} kcal${item.fibra_alimentar ? ` • Fibra: ${NLSafe.escapeHtml(item.fibra_alimentar)}g` : ''}${item.proteina ? ` • Prot: ${NLSafe.escapeHtml(item.proteina)}g` : ''}</p>
   </div>
   <i class='bx bx-chevron-right food-arrow'></i>
@@ -429,9 +432,12 @@
 </script>
     <script src="/scripts/nav-mobile.js"></script>
     <script src="/scripts/pwa.js"></script>
-    <script src="/scripts/salus-guia.js" defer></script>
+    <script src="/scripts/comeco.js?v=20261214" defer></script>
+    <script src="/scripts/salus-guia.js?v=20261214" defer></script>
     <script src="/scripts/home-diario.js"></script>
     <script src="/scripts/treino-hoje.js"></script>
     <script src="/scripts/perfil-ui.js"></script>
+  <script src="/scripts/movimento.js?v=20261211" defer></script>
+  <script src="/scripts/referencias.js?v=20261214" defer></script>
 </body>
 </html>

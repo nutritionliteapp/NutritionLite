@@ -300,7 +300,8 @@ describe('Rotas: "/" apresentação, "/home" início do logado, "/dashboard" das
     expect(res.status).toBe(200);
     expect(res.text).toContain('/css/landing.css');
     expect(res.text).toContain('/scripts/landing.js');
-    expect(res.text).toContain('Diário alimentar, leitor de rótulos e cardápio que cabe no seu orçamento');
+    expect(res.text).toContain('O que você comeu.');
+    expect(res.text).toMatch(/Quanto custa\s*(<[^>]+>)?a semana\./);
   });
 
   test('"/home" é o início de quem está logado (o antigo /dashboard)', async () => {

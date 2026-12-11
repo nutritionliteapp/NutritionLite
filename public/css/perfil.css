@@ -365,7 +365,8 @@ nav ul li a:hover::after { width: 100%; }
        alargavam a grade de estatísticas além da tela — mesma causa da barra horizontal. */
     .stats-grid { min-width: 0; }
     .stat-item { min-width: 0; }
-    .stat-value { overflow-wrap: anywhere; word-break: break-word; }
+    .stat-value { overflow-wrap: break-word; word-break: normal; }
+    .stat-value--quebra { overflow-wrap: anywhere; }
 }
 
 /* Design v2 — botão principal em esmeralda escuro (texto branco legível) */

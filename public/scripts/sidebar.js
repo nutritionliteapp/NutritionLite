@@ -152,7 +152,7 @@
         '<li class="nl-topbar-link"><a href="/#sobre">Sobre</a></li>' +
         '<li class="nl-topbar-link"><a href="/#contato">Contato</a></li>' +
         '<li><a class="nl-btn nl-btn-outline" href="' + urlLogin + '">Entrar</a></li>' +
-        '<li><a class="nl-btn nl-btn-fill" href="' + urlLogin + '">Cadastre-se</a></li>' +
+        '<li><a class="nl-btn nl-btn-fill" href="' + urlLogin + (urlLogin.indexOf('#') === -1 ? '#cadastro' : '') + '">Cadastre-se</a></li>' +
       '</ul></div>';
     document.body.insertBefore(barra, document.body.firstChild);
   }

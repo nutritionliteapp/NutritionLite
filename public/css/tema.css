@@ -24,6 +24,14 @@ html[data-theme="dark"] {
     --nl-surface-2: #182621;
     --nl-line: #263830;
 
+    /* papel e tinta da vitrine (no escuro o papel vira o fundo verde-quase-preto) */
+    --nl-paper: #07140f;
+    --nl-paper-2: #0d2118;
+    --nl-rule: #1d3a2c;
+    --nl-edge: #6f8f7f;
+    --nl-ink: #f1faf5;
+    --nl-ink-soft: #b2cfc0;
+
     /* texto */
     --nl-ink-900: #f1f5f3;
     --nl-ink-800: #e3ebe7;
@@ -150,12 +158,12 @@ html[data-theme="dark"] option { background: #121d19; color: #e3ebe7; }
 html[data-theme="dark"] .nl-topbar-logo img,
 html[data-theme="dark"] .header .logo img,
 html[data-theme="dark"] header .logo img,
+html[data-theme="dark"] .auth-voltar img,
 html[data-theme="dark"] .status-marca img {
     background: #ffffff;
     border-radius: 50%;
     padding: 3px;
 }
-html[data-theme="dark"] .hero-bg header .logo img { background: none; padding: 0; border-radius: 0; }
 
 /* ---------- dashboard.css e páginas que o reutilizam ---------- */
 html[data-theme="dark"] .btn-start-chat { background: #1f332b; }
@@ -187,16 +195,7 @@ html[data-theme="dark"] .passos li { background: var(--nl-surface); }
     html[data-theme="dark"] .nl-mais-perfil { background: linear-gradient(135deg, var(--nl-emerald-50), var(--nl-surface)); }
 }
 
-/* ---------- login e recuperação de senha ---------- */
-html[data-theme="dark"] .container h1,
-html[data-theme="dark"] .container p,
-html[data-theme="dark"] .container .form-box { color: var(--nl-ink-800); }
-html[data-theme="dark"] .container .toggle-panel h1,
-html[data-theme="dark"] .container .toggle-panel p { color: var(--nl-on-mint); }
-html[data-theme="dark"] .input-box input { background: var(--nl-surface-2); color: var(--nl-ink-900); }
-html[data-theme="dark"] .social-icons a,
-html[data-theme="dark"] .btn-reenviar { color: var(--nl-ink-700); }
-html[data-theme="dark"] .social-icons a:hover { background: var(--nl-surface-2); }
+/* login e recuperação de senha: não há regras aqui; login.css usa só os tokens, que já trocam no escuro */
 
 /* ---------- chat ---------- */
 html[data-theme="dark"] body > header { background-color: rgba(18, 29, 25, 0.92); border-bottom-color: rgba(255, 255, 255, 0.07); }
@@ -236,11 +235,6 @@ html[data-theme="dark"] .mensagem.erro { color: var(--nl-danger); }
 html[data-theme="dark"] .mensagem.info { background: #10233b; color: #93c5fd; border-color: #1e3a5f; }
 html[data-theme="dark"] .mensagem.sucesso { background: var(--nl-emerald-50); color: var(--nl-txt-700); border-color: var(--nl-emerald-200); }
 html[data-theme="dark"] .objetivo-card input:checked + .card-content { background: var(--nl-emerald-50); }
-
-/* ---------- landing ---------- */
-html[data-theme="dark"] .servicos, html[data-theme="dark"] .contato { background-color: var(--nl-bg); }
-html[data-theme="dark"] .contato .dados span { color: var(--nl-ink-700); }
-html[data-theme="dark"] .sobre { background: linear-gradient(180deg, var(--nl-emerald-50) 0%, var(--nl-bg) 100%); }
 
 /* ---------- notícias ---------- */
 html[data-theme="dark"] .footer { background-color: #0f1a16; color: var(--nl-ink-500); }
@@ -287,29 +281,6 @@ html[data-theme="dark"] .nl-tema-btn .lua { display: none; }
 .nl-tema-li { list-style: none; display: flex; align-items: center; }
 .nl-tema-btn--topo, .nl-tema-btn--cabecalho { width: 38px; height: 38px; }
 
-/* landing: o cabeçalho fica sobre a foto */
-.hero-bg .nl-tema-btn--cabecalho { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.4); color: #ffffff; }
-.hero-bg .nl-tema-btn--cabecalho:hover { background: rgba(255, 255, 255, 0.26); }
-@media (max-width: 800px) {
-    /* no celular o botão vira um item do menu suspenso (que é uma superfície clara/escura) */
-    .hero-bg nav ul .nl-tema-btn--cabecalho {
-        width: 100%;
-        height: auto;
-        padding: 14px 16px;
-        justify-content: flex-start;
-        gap: 10px;
-        border: 0;
-        border-radius: 14px;
-        background: transparent;
-        color: var(--nl-ink-700, #334155);
-        font-weight: 700;
-        font-size: 1.02rem;
-    }
-    .hero-bg nav ul .nl-tema-btn--cabecalho:hover { background: var(--nl-emerald-50, #ecfdf5); }
-    .hero-bg nav ul .nl-tema-btn--cabecalho .nl-tema-rotulo { display: inline; }
-    .hero-bg nav ul .nl-tema-li { width: 100%; }
-}
-
 /* páginas sem menu (login, recuperação, status) */
 .nl-tema-flutuante {
     position: fixed;
@@ -343,9 +314,3 @@ html[data-theme="dark"] .nl-tema-btn .lua { display: none; }
 .tema-opcoes button.ativo { background: var(--nl-surface, #fff); color: var(--nl-txt-800, #065f46); box-shadow: var(--nl-shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.08)); }
 .tema-dica { margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--nl-ink-600, #475569); }
 @media (max-width: 420px) { .tema-opcoes button { font-size: 0.8rem; } }
-
-/* landing: com o botão de tema o cabeçalho ficou apertado entre 801 e 1000 px */
-@media (min-width: 801px) and (max-width: 1000px) {
-    .hero-bg header nav ul { gap: 1rem; }
-    .hero-bg header .logo span { font-size: 1.2rem; }
-}

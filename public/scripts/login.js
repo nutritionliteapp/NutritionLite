@@ -3,46 +3,48 @@ document.addEventListener('DOMContentLoaded', function() {
     const registerBtn = document.querySelector('.register-btn');
     const loginBtn = document.querySelector('.login-btn');
 
+    // Abas "Entrar" / "Criar conta": o CSS mostra um formulário por vez pela classe .active do container
     if (container && registerBtn && loginBtn) {
+        const mostrar = function (cadastro, mudarFoco) {
+            container.classList.toggle('active', cadastro);
+            [[loginBtn, !cadastro], [registerBtn, cadastro]].forEach(function (par) {
+                par[0].setAttribute('aria-selected', par[1] ? 'true' : 'false');
+                par[0].tabIndex = par[1] ? 0 : -1;
+            });
+            if (mudarFoco) (cadastro ? registerBtn : loginBtn).focus();
+        };
+
         // /login#cadastro (vindo do tutorial do Salus) já abre o formulário de cadastro
-        if (location.hash === '#cadastro') container.classList.add('active');
+        if (location.hash === '#cadastro') mostrar(true, false);
 
-        registerBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            container.classList.add('active');
-        });
+        registerBtn.addEventListener('click', (e) => { e.preventDefault(); mostrar(true, false); });
+        loginBtn.addEventListener('click', (e) => { e.preventDefault(); mostrar(false, false); });
 
-        loginBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            container.classList.remove('active');
+        // Setas esquerda/direita trocam de aba (padrão de abas para teclado)
+        [loginBtn, registerBtn].forEach(function (aba) {
+            aba.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    mostrar(aba === loginBtn, true);
+                }
+            });
         });
     }
 
-    // Adicionar funcionalidade para alternar visibilidade de senhas
-    const passwordInputs = document.querySelectorAll('input[type="password"]');
-    passwordInputs.forEach(input => {
-        const icon = input.nextElementSibling;
-        icon.addEventListener('click', () => {
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.classList.replace('bxs-lock-alt', 'bxs-lock-open-alt');
-            } else {
-                input.type = 'password';
-                icon.classList.replace('bxs-lock-open-alt', 'bxs-lock-alt');
+    // Mostrar/ocultar a senha: botão de verdade (teclado e leitor de tela), um por campo de senha
+    document.querySelectorAll('.ver-senha').forEach(function (botao) {
+        const campo = botao.parentElement && botao.parentElement.querySelector('input');
+        if (!campo) return;
+        botao.addEventListener('click', function () {
+            const mostrar = campo.type === 'password';
+            campo.type = mostrar ? 'text' : 'password';
+            botao.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+            botao.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+            const icone = botao.querySelector('i');
+            if (icone) {
+                icone.classList.toggle('bx-show', !mostrar);
+                icone.classList.toggle('bx-hide', mostrar);
             }
         });
     });
-
-    const searchToggle = document.getElementById('search-toggle');
-    const searchBar = document.querySelector('.search-bar');
-    const searchInput = searchBar && searchBar.querySelector('input');
-
-    if (searchToggle && searchBar && searchInput) {
-        searchToggle.onclick = function () {
-            searchBar.classList.toggle('active');
-            if (searchBar.classList.contains('active')) {
-                searchInput.focus();
-            }
-        };
-    }
 });

@@ -6,6 +6,8 @@ const { SQL_COM_DADOS } = require('../services/alimentosBase');
 const logger = require('../utils/logger');
 const repo = require('../services/diarioRepo');
 const persona = require('../services/salusPersona');
+const { carregarPreferencias } = require('./perfilCompletoController');
+const { textoParaIa } = require('../services/perfilNutricional');
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 const model = genAI.getGenerativeModel({
@@ -265,6 +267,18 @@ const contextoDoDiario = async (usuarioId) => {
   }
 };
 
+/** Restrições e alergias que a própria pessoa informou no perfil (a Salus nunca deve sugerir o que ela evita). */
+const contextoDePreferencias = async (usuarioId) => {
+  try {
+    const prefs = await carregarPreferencias(usuarioId);
+    const texto = textoParaIa(prefs);
+    const refeicoes = prefs.refeicoes_dia ? ` Faz ${prefs.refeicoes_dia} refeições por dia.` : '';
+    return texto || refeicoes ? `Preferências alimentares informadas pelo usuário: ${texto || 'nenhuma restrição'}.${refeicoes}` : '';
+  } catch (err) {
+    return '';
+  }
+};
+
 /**
  * Treinos recentes do WorkoutLite (mesmo banco, schema treino.*), só leitura. A Salus é a mesma nos dois apps,
  * então aqui ela também sabe o que a pessoa treinou. Sem o WorkoutLite neste banco (ou sem treinos), só omite o bloco.
@@ -409,6 +423,8 @@ const conversarComIA = async (req, res) => {
       if (diario) fichaInfo += `\n${diario}`;
       const treinos = await contextoDeTreino(userId);
       if (treinos) fichaInfo += `\n${treinos}`;
+      const preferencias = await contextoDePreferencias(userId);
+      if (preferencias) fichaInfo += `\n${preferencias}`;
     }
 
     const alimentos = await buscarAlimentos(mensagemTexto);

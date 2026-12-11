@@ -38,3 +38,6 @@ build/
 
 # Configurações locais do editor/assistente
 .claude/
+
+# usuários do servidor de teste local (banco falso)
+scripts/usuario-teste.json

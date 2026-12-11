@@ -259,7 +259,7 @@ body {
     position: relative;
 }
 
-.search-box i {
+.search-box > i {
     position: absolute;
     left: 20px;
     top: 50%;
@@ -493,6 +493,11 @@ body {
 }
 
 /* Responsivo */
+@media (max-width: 768px) {
+    /* o nav-mobile zera o recuo da esquerda do body (por causa do menu lateral) e a ficha ficava deslocada */
+    html.nl-logado body:has(> .container) { padding-left: 16px; padding-right: 16px; }
+}
+
 @media (max-width: 640px) {
     .header {
         padding: 32px 24px;

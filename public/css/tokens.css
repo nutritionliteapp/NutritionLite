@@ -11,7 +11,50 @@
  *   - Texto BRANCO só sobre esmeralda escuro (700/800/900). Sobre #10b981 dá 2,5:1.
  *   - Botões de ação: fundo --nl-action (#047857, 5,5:1 com branco).
  */
+/* ---------- Fontes próprias (licença SIL OFL, servidas deste domínio; textos em /fonts) ---------- */
+@font-face {
+    font-family: 'Bricolage Grotesque';
+    src: url('/fonts/BricolageGrotesque-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Instrument Serif';
+    src: url('/fonts/InstrumentSerif-Italic.ttf') format('truetype');
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'DM Mono';
+    src: url('/fonts/DMMono-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
 :root {
+    /* "Prato do dia": cor cheia, letra gigante, floresta escura e um toque de limão.
+       Contrastes (WCAG): tinta/papel 15,1:1; tinta-suave/papel 7,7:1; tinta/mint 9,4:1; tinta/limão 12,2:1;
+       ação como texto/papel 5,2:1; mint como texto sobre floresta 9,4:1; borda de campo/papel 3,6:1. */
+    --nl-paper: #f2fcf6;
+    --nl-paper-2: #e2f6ea;
+    --nl-rule: #cde8d8;            /* régua decorativa (não serve de borda de campo) */
+    --nl-edge: #6a8a7a;            /* borda de campo e controle */
+    --nl-ink: #06281b;
+    --nl-ink-soft: #35574a;
+    --nl-mark: #55e098;
+
+    /* Campos de cor que NÃO trocam no tema escuro (a cor da marca é a mesma nos dois temas) */
+    --nl-forest: #06281b;          /* floresta: seções escuras e texto sobre mint e limão */
+    --nl-forest-2: #0d3b2a;        /* floresta mais clara: painéis sobre floresta */
+    --nl-field-mint: #55e098;
+    --nl-lemon: #ffe14d;           /* segundo toque de cor (gema, limão): CTA e destaques */
+    --nl-on-forest: #f1faf5;       /* texto sobre floresta */
+
     /* Marca (mint do logotipo) */
     --nl-mint-200: #c8f7dc;
     --nl-mint-300: #8ff0bd;
@@ -30,6 +73,7 @@
     --nl-emerald-900: #064e3b;
 
     /* Ação principal: botões com texto branco */
+    --nl-on-action: #ffffff;           /* texto sobre a ação: 5,5:1 */
     --nl-action: var(--nl-emerald-700);
     --nl-action-hover: var(--nl-emerald-800);
 
@@ -60,8 +104,22 @@
     --nl-shadow-lg: 0 18px 40px -12px rgba(6, 78, 59, 0.28);
     --nl-ring: 0 0 0 3px rgba(16, 185, 129, 0.35);
 
-    /* Tipografia (fontes do sistema: sem bloqueio de CSP e sem download) */
+    /* Tipografia: corpo na fonte do sistema (sem download); títulos em serifada própria; números em mono */
     --nl-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    --nl-font-display: 'Bricolage Grotesque', 'Arial Black', 'Segoe UI', system-ui, sans-serif;
+    --nl-font-acento: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;   /* só em itálico, nas palavras de destaque dos títulos */
+    --nl-font-num: 'DM Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+    /* Escala de espaçamento (múltiplos de 4 px) */
+    --nl-space-1: 4px;
+    --nl-space-2: 8px;
+    --nl-space-3: 12px;
+    --nl-space-4: 16px;
+    --nl-space-5: 24px;
+    --nl-space-6: 32px;
+    --nl-space-7: 48px;
+    --nl-space-8: 72px;
+    --nl-space-9: 112px;
 }
 
 /* ---------- Base compartilhada ---------- */

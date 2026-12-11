@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Entrar ou criar conta | NutritionLite</title>
+    <link rel="preload" href="/fonts/BricolageGrotesque-Bold.ttf" as="font" type="font/ttf" crossorigin>
     <script src="/scripts/theme.js"></script>
-    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/tokens.css?v=20261210">
     <link href="/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/css/login.css">
+    <link rel="stylesheet" href="/css/login.css?v=20261210">
     <script src="/scripts/voltar.js"></script>
-    <script src="/scripts/login.js" defer></script>
+    <script src="/scripts/login.js?v=20261209" defer></script>
     <script src="/scripts/login-social.js" defer></script>
     <meta name="description" content="Faça login ou registre-se no NutritionLite para acessar planos nutricionais personalizados e dicas de saúde.">
     <link rel="manifest" href="/manifest.webmanifest">
@@ -28,37 +29,62 @@
     <meta name="twitter:title" content="Entrar no NutritionLite">
     <meta name="twitter:description" content="Registre refeições com foto, escaneie rótulos, monte seu cardápio dentro do orçamento e converse com a Salus.">
     <meta name="twitter:image" content="__BASE_URL__/imgs/og-image.png">
-    <link rel="stylesheet" href="/css/tema.css">
+    <link rel="stylesheet" href="/css/movimento.css?v=20261211">
+    <link rel="stylesheet" href="/css/tema.css?v=20261210">
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 </head>
 <body>
-    <div class="container">
-        <!-- Login Form -->
-        <div class="form-box">
-            <form id="formLogin">
-                <h1>Login</h1>
-                <div class="input-box">
-                    <input type="text" name="email" placeholder="Email" required>
-                    <i class="bx bxs-user"></i>
-                </div>
-                <div class="input-box">
-                    <input type="password" name="senha" placeholder="Senha" required>
-                    <i class="bx bxs-lock-alt"></i>
-                    <p id="msgLogin"> </p>
-                </div>
-                <div class="forgot-link">
-                    <a href="/recuperacaodesenha">Esqueceu a senha?</a> · <a href="/reportar?de=/login">Problemas para entrar?</a>
-                </div>
-                <button type="submit" class="btn">Login</button>  
-                <p>ou entre com</p>
-                <div class="social-icons">
-                    <a href="/api/auth/social/google" data-social="google" title="Entrar com Google" aria-label="Entrar com Google"><i class="bx bxl-google"></i></a>
-                    <a href="/api/auth/social/facebook" data-social="facebook" title="Entrar com Facebook" aria-label="Entrar com Facebook"><i class="bx bxl-facebook"></i></a>
-                </div>
-            </form>
-        </div>
+    <main class="auth-pagina" id="principal">
+        <aside class="auth-painel">
+            <i class="auth-forma" aria-hidden="true"></i>
+            <a href="/" class="auth-voltar">
+                <img src="/imgs/logos/logo.png" alt="" width="40" height="40">
+                <span translate="no">NutritionLite</span>
+            </a>
+            <p class="auth-gigante" aria-hidden="true">Bora registrar o dia.</p>
+            <img class="auth-salus" src="/imgs/salus/salus.webp" alt="" width="696" height="746">
+        </aside>
+        <div class="auth-formulario">
+
+        <div class="container">
+            <div class="abas" role="tablist" aria-label="Entrar ou criar conta">
+                <button type="button" role="tab" class="aba login-btn" id="aba-login" aria-selected="true" aria-controls="painel-login">Entrar</button>
+                <button type="button" role="tab" class="aba register-btn" id="aba-cadastro" aria-selected="false" aria-controls="painel-cadastro" tabindex="-1">Criar conta</button>
+            </div>
+
+            <!-- Login Form -->
+            <div class="form-box" id="painel-login" role="tabpanel" aria-labelledby="aba-login">
+                <form id="formLogin">
+                    <h1>Entrar</h1>
+                    <p class="auth-sub">Acesse seu diário, suas metas e seu cardápio.</p>
+                    <div class="campo">
+                        <label for="login-email">E-mail</label>
+                        <input id="login-email" type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required>
+                    </div>
+                    <div class="campo">
+                        <label for="login-senha">Senha</label>
+                        <div class="campo-senha">
+                            <input id="login-senha" type="password" name="senha" autocomplete="current-password" required>
+                            <button type="button" class="ver-senha" aria-label="Mostrar senha" aria-pressed="false"><i class="bx bx-show" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                    <p id="msgLogin" class="mensagem" role="status" aria-live="polite"></p>
+                    <div class="forgot-link">
+                        <a href="/recuperacaodesenha">Esqueceu a senha?</a>
+                        <a href="/reportar?de=/login">Problemas para entrar?</a>
+                    </div>
+                    <button type="submit" class="btn">Entrar</button>
+                    <div class="social">
+                        <p>Ou entre com</p>
+                        <div class="social-icons">
+                            <a href="/api/auth/social/google" data-social="google"><i class="bx bxl-google" aria-hidden="true"></i>Google</a>
+                            <a href="/api/auth/social/facebook" data-social="facebook"><i class="bx bxl-facebook" aria-hidden="true"></i>Facebook</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
 
         <script>
             // ---- Reenvio do e-mail de confirmação ----
@@ -127,6 +153,13 @@
                   msgLogin.textContent = ''; // limpa mensagem anterior
                   msgLogin.className = 'mensagem'; // reseta classes
 
+                // Enquanto a requisição roda o botão fica desativado (evita enviar duas vezes)
+                const botaoEnviar = form.querySelector('button[type="submit"]');
+                const rotuloEnviar = botaoEnviar.textContent;
+                let reativar = true;
+                botaoEnviar.disabled = true;
+                botaoEnviar.textContent = 'Entrando…';
+
                 try {
                     const response = await fetch('/api/usuarios/login', {
                         method: 'POST',
@@ -142,6 +175,7 @@
                         msgLogin.textContent = 'Login bem-sucedido, você será redirecionado.';
                         msgLogin.classList.add('sucesso');
                         form.reset();
+                        reativar = false; // segue desativado até o redirecionamento
                           setTimeout(() => {
                             window.location.href = window.NLVoltar ? NLVoltar.destino() : '/home';}, 3500);
                     } else {
@@ -150,41 +184,56 @@
                         msgLogin.classList.add('erro');
                         // 403 = conta criada mas e-mail ainda não confirmado: oferece reenviar o link.
                         if (response.status === 403) oferecerReenvio(msgLogin, data.email);
-                        form.reset();
+                        // Só a senha é apagada: o e-mail digitado fica para a nova tentativa
+                        form.elements.senha.value = '';
+                        form.elements.senha.focus();
                     }
                 } catch (error) {
                     console.error('Erro na requisição:', error);
-                    alert('Ocorreu um erro. Tente novamente mais tarde. ');
+                    msgLogin.textContent = 'Não foi possível entrar agora. Confira a conexão e tente de novo.';
+                    msgLogin.classList.add('erro');
+                } finally {
+                    if (reativar) {
+                        botaoEnviar.disabled = false;
+                        botaoEnviar.textContent = rotuloEnviar;
+                    }
                 }
             });
         </script>
 
-        <!-- Register Form -->
-        <div class="form-box register">
-            <form id="formCadastro">
-                <h1>Cadastro</h1>
-                <div class="input-box">
-                    <input type="text" name="nome" placeholder="Seu nome" required>
-                    <i class="bx bxs-user"></i>
-                </div>
-                <div class="input-box">
-                    <input type="email" name="email" placeholder="Email" required>
-                    <i class="bx bxs-envelope"></i>
-                </div>
-                <div class="input-box">
-                    <input type="password" name="senha" placeholder="Senha" required>
-                    <i class="bx bxs-lock-alt"></i>
-                    <p id="msgCadastro"></p>
-                </div>
-                <p class="aceite">Ao criar sua conta você concorda com os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> e com a <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</p>
-                <button type="submit" class="btn">Cadastrar</button>  
-                <p>ou cadastre com</p>
-                <div class="social-icons">
-                    <a href="/api/auth/social/google" data-social="google" title="Entrar com Google" aria-label="Entrar com Google"><i class="bx bxl-google"></i></a>
-                    <a href="/api/auth/social/facebook" data-social="facebook" title="Entrar com Facebook" aria-label="Entrar com Facebook"><i class="bx bxl-facebook"></i></a>
-                </div>
-            </form>
-        </div>
+            <!-- Register Form -->
+            <div class="form-box register" id="painel-cadastro" role="tabpanel" aria-labelledby="aba-cadastro">
+                <form id="formCadastro">
+                    <h1>Criar conta</h1>
+                    <p class="auth-sub">Você recebe um e-mail para confirmar a conta antes do primeiro acesso.</p>
+                    <div class="campo">
+                        <label for="cad-nome">Nome</label>
+                        <input id="cad-nome" type="text" name="nome" autocomplete="name" required>
+                    </div>
+                    <div class="campo">
+                        <label for="cad-email">E-mail</label>
+                        <input id="cad-email" type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>
+                    </div>
+                    <div class="campo">
+                        <label for="cad-senha">Senha</label>
+                        <div class="campo-senha">
+                            <input id="cad-senha" type="password" name="senha" autocomplete="new-password" minlength="8" aria-describedby="cad-senha-dica" required>
+                            <button type="button" class="ver-senha" aria-label="Mostrar senha" aria-pressed="false"><i class="bx bx-show" aria-hidden="true"></i></button>
+                        </div>
+                        <p class="campo-dica" id="cad-senha-dica">Use pelo menos 8 caracteres, com letras e números.</p>
+                    </div>
+                    <p id="msgCadastro" class="mensagem" role="status" aria-live="polite"></p>
+                    <p class="aceite">Ao criar sua conta você concorda com os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> e com a <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</p>
+                    <button type="submit" class="btn">Criar conta</button>
+                    <div class="social">
+                        <p>Ou crie a conta com</p>
+                        <div class="social-icons">
+                            <a href="/api/auth/social/google" data-social="google"><i class="bx bxl-google" aria-hidden="true"></i>Google</a>
+                            <a href="/api/auth/social/facebook" data-social="facebook"><i class="bx bxl-facebook" aria-hidden="true"></i>Facebook</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
 
         <script>
             document.getElementById('formCadastro').addEventListener('submit', async function(event) {
@@ -202,6 +251,12 @@
                 removerReenvio();
                 msgCadastro.textContent = ''; // limpa mensagem anterior
                 msgCadastro.className = 'mensagem'; // reseta classes
+
+                // Enquanto a requisição roda o botão fica desativado (evita criar a conta duas vezes)
+                const botaoEnviar = form.querySelector('button[type="submit"]');
+                const rotuloEnviar = botaoEnviar.textContent;
+                botaoEnviar.disabled = true;
+                botaoEnviar.textContent = 'Criando conta…';
 
                 try {
                     const response = await fetch('/api/usuarios/cadastro', {
@@ -222,31 +277,26 @@
                         const resultado = await response.json();
                         msgCadastro.textContent = "Erro no Cadastro: " + (resultado.mensagem || 'Erro desconhecido');
                         msgCadastro.classList.add('erro');
-                        form.reset();
+                        // Só a senha é apagada: nome e e-mail ficam para a nova tentativa
+                        form.elements.senha.value = '';
+                        form.elements.senha.focus();
                     }
                 } catch (error) {
                     console.error('Erro na requisição:', error);
                     msgCadastro.textContent = 'Ocorreu um erro. Tente novamente mais tarde.';
                     msgCadastro.classList.add('erro');
+                } finally {
+                    botaoEnviar.disabled = false;
+                    botaoEnviar.textContent = rotuloEnviar;
                 }
             });
         </script>
 
-        <!-- Toggle Panels -->
-        <div class="toggle-box">
-            <div class="toggle-panel toggle-left">
-                <h1 style="color:#fff">Bem-vindo!</h1>
-                <p>Não tem uma conta?</p>
-                <button class="btn register-btn">Cadastrar</button>
-            </div>
-            <div class="toggle-panel toggle-right">
-                <h1 style="color:#fff">Bem-vindo de volta!</h1>
-                <p>Já tem uma conta?</p>
-                <button class="btn login-btn">Login</button>
-            </div>
         </div>
-    </div>
+        </div>
+    </main>
     <script src="/scripts/pwa.js"></script>
     <script src="/scripts/perfil-ui.js"></script>
+  <script src="/scripts/movimento.js?v=20261211" defer></script>
 </body>
 </html>
