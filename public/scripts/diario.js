@@ -249,7 +249,10 @@
 
   function desenharSemana(dias) {
     var meta = estado.resumo && estado.resumo.progresso ? estado.resumo.progresso.kcal.meta : 0;
-    var max = Math.max.apply(null, dias.map(function (d) { return d.kcal; }).concat([meta, 1]));
+    /* 10% de folga para a linha da meta não encostar nos números */
+    var max = Math.max.apply(null, dias.map(function (d) { return d.kcal; }).concat([meta * 1.1, 1]));
+    $('semanaLegenda').hidden = !meta;
+    $('semanaLegendaTexto').textContent = meta ? 'Linha tracejada: meta de ' + fmt(meta) + ' kcal por dia' : '';
     var alvo = $('semanaGrafico');
     alvo.textContent = '';
     dias.forEach(function (d) {
@@ -283,7 +286,10 @@
 
   /* ---------- Modal de adicionar ---------- */
 
+  var focoAntes = null;
+
   function abrirModal(refeicao) {
+    focoAntes = document.activeElement;
     estado.pendentes = [];
     estado.refeicaoAlvo = refeicao || 'almoco';
     $('refeicaoSelect').value = estado.refeicaoAlvo;
@@ -306,6 +312,21 @@
     $('modalFundo').hidden = true;
     $('modal').hidden = true;
     document.body.classList.remove('modal-aberto');
+    if (focoAntes && focoAntes.isConnected) focoAntes.focus();
+  }
+
+  /* Com a janela aberta, o Tab fica dentro dela. */
+  function prenderFoco(e) {
+    if (e.key !== 'Tab' || $('modal').hidden) return;
+    var itens = Array.prototype.filter.call(
+      $('modal').querySelectorAll('button, input, select, a[href]'),
+      function (i) { return !i.disabled && i.tabIndex !== -1 && i.offsetParent !== null; }
+    );
+    if (!itens.length) return;
+    var primeiro = itens[0];
+    var ultimo = itens[itens.length - 1];
+    if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
+    else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
   }
 
   function trocarAba(qual) {
@@ -314,6 +335,8 @@
     $('abaBusca').classList.toggle('ativa', qual === 'busca');
     $('abaFoto').setAttribute('aria-selected', qual === 'foto');
     $('abaBusca').setAttribute('aria-selected', qual === 'busca');
+    $('abaFoto').tabIndex = qual === 'foto' ? 0 : -1;
+    $('abaBusca').tabIndex = qual === 'busca' ? 0 : -1;
     $('painelFoto').hidden = qual !== 'foto';
     $('painelBusca').hidden = qual !== 'busca';
     if (qual === 'busca') $('buscaInput').focus();
@@ -560,6 +583,17 @@
   $('modalFechar').addEventListener('click', fecharModal);
   $('modalFundo').addEventListener('click', fecharModal);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('modal').hidden) fecharModal(); });
+  document.addEventListener('keydown', prenderFoco);
+  /* Abas: setas esquerda e direita trocam entre Foto e Busca */
+  ['abaFoto', 'abaBusca'].forEach(function (id) {
+    $(id).addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      var outra = id === 'abaFoto' ? 'abaBusca' : 'abaFoto';
+      trocarAba(outra === 'abaFoto' ? 'foto' : 'busca');
+      $(outra).focus();
+    });
+  });
   $('abaFoto').addEventListener('click', function () { trocarAba('foto'); });
   $('abaBusca').addEventListener('click', function () { trocarAba('busca'); });
   $('fotoZona').addEventListener('click', function () { $('fotoInput').click(); });

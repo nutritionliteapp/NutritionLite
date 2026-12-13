@@ -101,12 +101,18 @@ a.btn { text-decoration: none; }
 .semana-barra.acima { background: linear-gradient(180deg, #fbbf24, #d97706); }
 .semana-meta { position: absolute; left: -4px; right: -4px; border-top: 2px dashed var(--nl-ink-400); pointer-events: none; }
 .semana-dia { font-size: 0.75rem; color: var(--nl-ink-600); font-weight: 600; }
+.semana-legenda { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 10px 0 0; font-size: 0.8rem; color: var(--nl-ink-600); }
+.semana-legenda[hidden] { display: none; }
+.semana-legenda-traco { flex: none; width: 22px; border-top: 2px dashed var(--nl-ink-400); }
+.diario-main .dx-agua { margin-bottom: var(--nl-space-5); }
+.anel-texto strong, .macro-topo strong, .semana-valor, .item-info small { font-variant-numeric: tabular-nums; }
+.diario-main h1 { text-wrap: balance; }
 .db-nota { margin: 22px 0 8px; text-align: center; font-size: 0.8rem; color: var(--nl-ink-600); }
 
 /* Modal */
 .modal-fundo { position: fixed; inset: 0; z-index: 1200; background: rgba(15, 23, 42, 0.5); }
 .modal-fundo[hidden], .modal[hidden] { display: none; }
-.modal { position: fixed; z-index: 1201; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; background: var(--nl-surface); border-radius: 24px; padding: 22px; box-shadow: 0 30px 70px rgba(15, 23, 42, 0.35); }
+.modal { position: fixed; z-index: 1201; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; overscroll-behavior: contain; background: var(--nl-surface); border-radius: 24px; padding: 22px; box-shadow: 0 30px 70px rgba(15, 23, 42, 0.35); }
 .modal-alca { display: none; }
 .modal-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .modal-topo h2 { margin: 0; font-size: 1.25rem; color: var(--nl-ink-900); }
@@ -132,7 +138,7 @@ body.modal-aberto { overflow: hidden; }
 .busca-campo:focus-within { border-color: var(--nl-emerald-600); background: var(--nl-surface); }
 .busca-campo i { color: var(--nl-ink-500); font-size: 1.25rem; }
 .busca-campo input { flex: 1; min-width: 0; padding: 14px 0; border: 0; background: transparent; font-size: 1rem; outline: none; box-shadow: none; }
-.busca-lista { list-style: none; margin: 10px 0 0; padding: 0; max-height: 240px; overflow: auto; display: grid; gap: 6px; }
+.busca-lista { list-style: none; margin: 10px 0 0; padding: 0; max-height: 240px; overflow: auto; overscroll-behavior: contain; display: grid; gap: 6px; }
 .busca-item { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--nl-line); border-radius: 12px; background: var(--nl-surface); font: inherit; text-align: left; cursor: pointer; }
 .busca-item:hover { border-color: var(--nl-emerald-600); background: var(--nl-emerald-50); }
 .busca-item small { flex: 0 0 auto; color: var(--nl-ink-600); }
@@ -159,6 +165,11 @@ body.modal-aberto { overflow: hidden; }
 @media (max-width: 900px) {
     .resumo-grade { grid-template-columns: minmax(0, 1fr); }
     .refeicoes { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Com o menu lateral, o cartão do anel fica estreito demais aqui: empilha anel e texto */
+@media (min-width: 901px) and (max-width: 1100px) {
+    .resumo-anel-card { flex-direction: column; justify-content: center; text-align: center; gap: 14px; }
 }
 
 @media (max-width: 768px) {

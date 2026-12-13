@@ -200,3 +200,7 @@ html body .dia-rotulo {
 
 /* Aviso de saúde no fim das telas que calculam ou recomendam */
 .aviso-saude { margin: 24px 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--nl-ink-soft); }
+
+/* Atalho "Pular para o conteúdo": só aparece quando recebe foco pelo teclado */
+.pular { position: fixed; left: var(--nl-space-3); top: -100px; z-index: 2000; padding: 10px 16px; border-radius: var(--nl-radius-md); background: var(--nl-surface); color: var(--nl-ink-900); border: 2px solid var(--nl-emerald-600); font-weight: 700; }
+.pular:focus { top: var(--nl-space-3); }

@@ -5,16 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Notícias de nutrição | NutritionLite</title>
     <meta name="description" content="Matérias sobre alimentação e saúde reunidas de feeds públicos, com link para a fonte.">
+    <link rel="canonical" href="__BASE_URL__/noticias">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="NutritionLite">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Notícias de nutrição | NutritionLite">
+    <meta property="og:description" content="Matérias sobre alimentação e saúde reunidas de feeds públicos, com link para a fonte.">
+    <meta property="og:url" content="__BASE_URL__/noticias">
+    <meta property="og:image" content="__BASE_URL__/imgs/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <script src="/scripts/theme.js"></script>
     <link rel="stylesheet" href="/css/tokens.css?v=20261210">
-    <link rel="stylesheet" href="/css/noticias.css?v=20261215">
+    <link rel="stylesheet" href="/css/noticias.css?v=20261216">
     <link rel="stylesheet" href="/css/sidebar.css?v=20261215">
     <script src="/scripts/sidebar.js"></script>
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#047857">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-    <link rel="stylesheet" href="/css/app.css?v=20261215">
-    <link rel="stylesheet" href="/css/referencias.css?v=20261214">
+    <link rel="stylesheet" href="/css/app.css?v=20261216">
+    <link rel="stylesheet" href="/css/referencias.css?v=20261216">
     <link rel="stylesheet" href="/css/movimento.css?v=20261211">
     <link rel="stylesheet" href="/css/tema.css?v=20261215">
     <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -22,10 +33,11 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 </head>
 <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
     <header class="header" data-nav-publica>
         <a href="/" class="logo">
-            <img src="/imgs/logos/logo.png" alt="Logotipo NutritionLite" onerror="this.onerror=null;this.src='/imgs/logos/logo.png'">
+            <img src="/imgs/logos/logo.png" alt="" width="40" height="40" onerror="this.onerror=null;this.src='/imgs/logos/logo.png'">
             <span>NutritionLite</span>
         </a>
         <nav>
@@ -35,14 +47,14 @@
                 <li><a href="/#sobre">Sobre</a></li>
                 <li><a href="/#contato">Contato</a></li>
                 <li><a href="/login" class="btn login-btn">Entrar</a></li>
-                <li><a href="/login" class="btn signup-btn">Cadastre</a></li> 
+                <li><a href="/login#cadastro" class="btn signup-btn">Criar conta</a></li> 
             </ul>
         </nav>
     </header>
 
-    <main class="main-container">
+    <main class="main-container" id="conteudo">
         <div class="page-intro">
-            <p id="noticias-data" class="page-title"></p>
+            <h1 id="noticias-data" class="page-title">Notícias de nutrição</h1>
             <p id="noticias-fontes" class="page-subtitle"></p>
         </div>
 
@@ -120,7 +132,7 @@
         });
         const elData = document.getElementById('noticias-data');
         if (elData) {
-            elData.textContent = 'Destaques: ' + dataStr.charAt(0).toUpperCase() + dataStr.slice(1);
+            elData.textContent = 'Notícias de nutrição, ' + dataStr;
         }
 
         (async function carregar() {

@@ -181,9 +181,7 @@ app.get('/chat', (req, res) => {
 
 app.get('/login', paginaPublica('login.html'));
 
-app.get('/noticias', (req, res) => {
-  res.sendFile(path.join(__dirname, 'Views', 'noticias.html'));
-});
+app.get('/noticias', paginaPublica('noticias.html'));
 
 app.get('/novasenha', (req, res) => {
   res.sendFile(path.join(__dirname, 'Views', 'novasenha.html'));
@@ -197,9 +195,7 @@ app.get('/recuperacaodesenha', (req, res) => {
   res.sendFile(path.join(__dirname, 'Views', 'recuperacaodesenha.html'));
 });
 
-app.get('/taco', (req, res) => {
-  res.sendFile(path.join(__dirname, 'Views', 'taco.html'));
-});
+app.get('/taco', paginaPublica('taco.html'));
 
 app.get('/dashboard', (req, res) => {
   res.sendFile(path.join(__dirname, 'Views', 'dashboard.html'));

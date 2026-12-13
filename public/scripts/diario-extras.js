@@ -156,7 +156,7 @@
           s.itens.forEach(function (x) { D.adicionarPendente(pendente(x)); });
         }));
         var x = botao('dx-chip dx-apagar', '×', function () {
-          if (!confirm('Apagar a refeição salva "' + s.nome + '"?')) return;
+          if (!confirm('Apagar a refeição salva “' + s.nome + '”?')) return;
           D.api('/api/diario/salvas/' + s.id, { method: 'DELETE' }).then(function () {
             salvas = salvas.filter(function (o) { return o.id !== s.id; });
             desenharAtalhos(recentes);
@@ -208,7 +208,9 @@
 
   var copos = 0;
   function mostrarAgua() {
-    valor.textContent = copos + (copos === 1 ? ' copo' : ' copos') + ' de ' + ML_POR_COPO + ' ml, ' + (copos * ML_POR_COPO).toLocaleString('pt-BR') + ' ml';
+    valor.textContent = copos === 0
+      ? 'Nenhum copo ainda. Cada um conta ' + ML_POR_COPO + ' ml.'
+      : copos + (copos === 1 ? ' copo' : ' copos') + ' de ' + ML_POR_COPO + ' ml, ' + (copos * ML_POR_COPO).toLocaleString('pt-BR') + ' ml';
     menos.disabled = copos <= 0;
     mais.disabled = copos >= 30;
   }

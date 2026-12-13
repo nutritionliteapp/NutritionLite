@@ -5,6 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Tabela TACO: composição dos alimentos | NutritionLite</title>
     <meta name="description" content="Consulte calorias, proteínas, carboidratos, gorduras e fibras dos alimentos pela Tabela TACO (UNICAMP).">
+    <link rel="canonical" href="__BASE_URL__/taco">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="NutritionLite">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Tabela TACO: composição dos alimentos | NutritionLite">
+    <meta property="og:description" content="Consulte calorias, proteínas, carboidratos, gorduras e fibras dos alimentos pela Tabela TACO (UNICAMP).">
+    <meta property="og:url" content="__BASE_URL__/taco">
+    <meta property="og:image" content="__BASE_URL__/imgs/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <script src="/scripts/theme.js"></script>
     <link rel="stylesheet" href="/css/tokens.css?v=20261210">
     <link rel="stylesheet" href="/css/taco.css?v=20261212">
@@ -17,8 +28,8 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#047857">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-    <link rel="stylesheet" href="/css/app.css?v=20261215">
-    <link rel="stylesheet" href="/css/referencias.css?v=20261214">
+    <link rel="stylesheet" href="/css/app.css?v=20261216">
+    <link rel="stylesheet" href="/css/referencias.css?v=20261216">
     <link rel="stylesheet" href="/css/movimento.css?v=20261211">
     <link rel="stylesheet" href="/css/tema.css?v=20261215">
     <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -26,7 +37,8 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 </head>
 <body>
-    <main class="app-container">
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <main class="app-container" id="conteudo">
         <header class="busca-topo">
             <h1>Tabela de alimentos</h1>
             <p class="subtitle">Procure um alimento e veja os valores na porção que você come.</p>
@@ -36,7 +48,7 @@
         <form class="busca-pilula" id="buscaForm" role="search">
             <label class="seg seg--termo">
                 <span>Alimento</span>
-                <input type="search" id="searchInput" placeholder="Arroz, feijão, banana..." autocomplete="off" enterkeyhint="search">
+                <input type="search" id="searchInput" placeholder="Arroz, feijão, banana…" autocomplete="off" enterkeyhint="search">
             </label>
             <label class="seg">
                 <span>Porção</span>

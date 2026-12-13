@@ -107,6 +107,7 @@ html body :is(.sidebar .menu, .nl-sidebar .nl-menu) { position: relative; isolat
 .nl-cmd[open] { display: flex; flex-direction: column; animation: nl-cmd-entra 0.22s cubic-bezier(0.32, 0.72, 0, 1); }
 .nl-cmd::backdrop { background: rgba(6, 40, 27, 0.45); }
 @keyframes nl-cmd-entra { from { opacity: 0; scale: 0.97; } }
+.nl-cmd input:focus-visible { border-bottom-color: var(--nl-ink); }
 .nl-cmd input { flex: none; width: 100%; padding: 16px 18px; border: 0; border-bottom: 1px solid var(--nl-rule); background: transparent; color: var(--nl-ink); font-size: 1rem; outline: none; }
 .nl-cmd input:focus-visible { box-shadow: none; }
 .nl-cmd ul { margin: 0; padding: 6px; overflow-y: auto; list-style: none; }

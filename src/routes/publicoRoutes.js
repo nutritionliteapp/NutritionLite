@@ -1,6 +1,6 @@
 /**
  * Páginas e arquivos abertos, sem login e sem banco: tabela de calorias por alimento, calculadora,
- * robots.txt e sitemap.xml (para o site ser encontrado no Google).
+ * robots.txt, sitemap.xml e llms.txt (para o site ser encontrado em buscadores e assistentes).
  */
 const express = require('express');
 const taco = require('../services/tacoPublica');
@@ -11,7 +11,32 @@ const FIXAS = ['/', '/alimentos', '/calculadora', '/taco', '/noticias', '/privac
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fmt = (v, casas = 1) => (v === null ? '–' : v.toLocaleString('pt-BR', { maximumFractionDigits: casas }));
 
-function pagina({ titulo, descricao, canonico, corpo }) {
+/* Dados estruturados: o "<" vira \u003c para nenhum texto conseguir fechar o <script>. */
+const jsonLd = (dados) => `<script type="application/ld+json">${JSON.stringify(dados).replace(/</g, '\\u003c')}</script>`;
+
+function llmsTxt(base) {
+  return `# NutritionLite
+
+> Diário alimentar com foto, leitor de rótulos, cardápio dentro do orçamento e a Salus, assistente de IA. Para quem treina e quer comer melhor gastando pouco. Em português do Brasil.
+
+O conteúdo é educativo e não substitui nutricionista ou médico.
+
+## Páginas abertas
+
+- [Apresentação](${base}/): o que o NutritionLite faz.
+- [Tabela de calorias](${base}/alimentos): calorias e macros por 100 g, com os valores da Tabela TACO (NEPA/Unicamp).
+- [Calculadora de calorias por dia](${base}/calculadora): estimativa sem cadastro, para adultos.
+- [Busca na Tabela TACO](${base}/taco): procure um alimento e veja os valores na porção.
+- [Notícias de nutrição](${base}/noticias): matérias de feeds públicos, com link para a fonte.
+
+## Sobre o serviço
+
+- [Privacidade](${base}/privacidade)
+- [Termos de uso](${base}/termos)
+`;
+}
+
+function pagina({ base, titulo, descricao, canonico, corpo, dados }) {
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -23,6 +48,13 @@ function pagina({ titulo, descricao, canonico, corpo }) {
   <meta property="og:title" content="${esc(titulo)}">
   <meta property="og:description" content="${esc(descricao)}">
   <meta property="og:url" content="${esc(canonico)}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NutritionLite">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:image" content="${esc(base)}/imgs/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">${dados ? `\n  ${jsonLd(dados)}` : ''}
   <script src="/scripts/theme.js"></script>
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/publico.css">
@@ -54,6 +86,7 @@ function paginaLista(base) {
     .map(([l, itens]) => `<section id="letra-${l}"><h2>${l}</h2><ul class="pub-lista">${itens.map((a) => `<li><a href="/alimento/${a.slug}">${esc(a.nome)}</a><span>${fmt(a.kcal, 0)} kcal</span></li>`).join('')}</ul></section>`)
     .join('\n');
   return pagina({
+    base,
     titulo: 'Tabela de calorias dos alimentos (TACO) | NutritionLite',
     descricao: 'Calorias, proteínas, carboidratos e gorduras de alimentos brasileiros por 100 g, com os valores da Tabela TACO (NEPA/Unicamp).',
     canonico: `${base}/alimentos`,
@@ -73,6 +106,15 @@ function paginaAlimento(base, a) {
     .join('');
   const outros = taco.parecidos(a);
   return pagina({
+    base,
+    dados: {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Tabela de calorias', item: `${base}/alimentos` },
+        { '@type': 'ListItem', position: 2, name: nome, item: `${base}/alimento/${a.slug}` },
+      ],
+    },
     titulo: `Calorias de ${nome.toLowerCase()} (100 g) | NutritionLite`,
     descricao: `${nome}: ${fmt(a.kcal, 0)} kcal, ${fmt(a.proteina)} g de proteína, ${fmt(a.carboidratos)} g de carboidrato e ${fmt(a.gordura)} g de gordura em 100 g. Fonte: Tabela TACO.`,
     canonico: `${base}/alimento/${a.slug}`,
@@ -102,6 +144,10 @@ module.exports = function publicoRoutes(enderecoBase) {
     cache(res).type('text/plain').send(`User-agent: *\nDisallow: /api/\n\nSitemap: ${enderecoBase(req)}/sitemap.xml\n`);
   });
 
+  router.get('/llms.txt', (req, res) => {
+    cache(res).type('text/plain').send(llmsTxt(enderecoBase(req)));
+  });
+
   router.get('/sitemap.xml', (req, res) => {
     const base = enderecoBase(req);
     const urls = FIXAS.concat(taco.carregar().lista.map((a) => `/alimento/${a.slug}`));
@@ -122,6 +168,7 @@ module.exports = function publicoRoutes(enderecoBase) {
     const base = enderecoBase(req);
     cache(res).type('html').send(
       pagina({
+        base,
         titulo: 'Calculadora de calorias por dia | NutritionLite',
         descricao: 'Calcule quantas calorias, proteínas, carboidratos e gorduras comer por dia para perder peso, ganhar massa ou manter. Grátis e sem cadastro.',
         canonico: `${base}/calculadora`,

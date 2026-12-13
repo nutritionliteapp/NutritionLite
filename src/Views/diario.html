@@ -8,7 +8,7 @@
     <script src="/scripts/theme.js"></script>
     <link rel="stylesheet" href="/css/tokens.css?v=20261210">
     <link rel="stylesheet" href="/css/dashboard.css?v=20261215">
-    <link rel="stylesheet" href="/css/diario.css">
+    <link rel="stylesheet" href="/css/diario.css?v=20261216">
     <link href="/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#047857">
@@ -16,8 +16,8 @@
     <script src="/scripts/voltar.js"></script>
     <script src="/scripts/auth.js"></script>
     <link rel="stylesheet" href="/css/nav-mobile.css?v=20261215">
-    <link rel="stylesheet" href="/css/app.css?v=20261215">
-    <link rel="stylesheet" href="/css/referencias.css?v=20261214">
+    <link rel="stylesheet" href="/css/app.css?v=20261216">
+    <link rel="stylesheet" href="/css/referencias.css?v=20261216">
     <link rel="stylesheet" href="/css/movimento.css?v=20261211">
     <link rel="stylesheet" href="/css/tema.css?v=20261215">
     <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -25,6 +25,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 </head>
 <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     <aside class="sidebar">
         <div>
             <div class="brand">
@@ -49,12 +50,12 @@
         <div class="sidebar-footer">
             <div class="user-mini-profile">
                 <div class="mini-avatar">
-                    <img src="/icons/avatar.svg" alt="">
+                    <img src="/icons/avatar.svg" alt="" width="40" height="40">
                 </div>
                 <div class="mini-info">
                     <h4>Usuário</h4>
                 </div>
-                <button class="btn-mini-logout" onclick="fazerLogout()" title="Sair" type="button">
+                <button class="btn-mini-logout" onclick="fazerLogout()" title="Sair" aria-label="Sair" type="button">
                     <i class='bx bx-log-out'></i>
                 </button>
             </div>
@@ -62,7 +63,7 @@
         </div>
     </aside>
 
-    <main class="main-content diario-main">
+    <main class="main-content diario-main" id="conteudo">
         <header class="header-container diario-topo">
             <div class="header-greetings">
                 <h1>Diário alimentar</h1>
@@ -124,6 +125,7 @@
         <section class="card semana-card" id="semanaCard" hidden>
             <h2 class="card-title">Últimos 7 dias <small>calorias</small></h2>
             <div id="semanaGrafico" class="semana-grafico"></div>
+            <p class="semana-legenda" id="semanaLegenda" hidden><span class="semana-legenda-traco" aria-hidden="true"></span><span id="semanaLegendaTexto"></span></p>
         </section>
 
         <p class="db-nota">Valores das tabelas TACO (UNICAMP), IBGE, USDA ou CIQUAL, conforme o alimento. Metas são estimativas educativas, não prescrição. Consulte um nutricionista.</p>
@@ -140,15 +142,15 @@
         </div>
 
         <div class="abas" role="tablist">
-            <button type="button" role="tab" id="abaFoto" class="aba ativa" aria-selected="true">
+            <button type="button" role="tab" id="abaFoto" class="aba ativa" aria-selected="true" aria-controls="painelFoto">
                 <i class='bx bx-camera'></i> Foto do prato
             </button>
-            <button type="button" role="tab" id="abaBusca" class="aba" aria-selected="false">
+            <button type="button" role="tab" id="abaBusca" class="aba" aria-selected="false" aria-controls="painelBusca" tabindex="-1">
                 <i class='bx bx-search'></i> Buscar alimento
             </button>
         </div>
 
-        <div class="painel" id="painelFoto">
+        <div class="painel" id="painelFoto" role="tabpanel" aria-labelledby="abaFoto">
             <input type="file" id="fotoInput" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
             <button type="button" class="foto-zona" id="fotoZona">
                 <span class="foto-icone"><i class='bx bx-camera'></i></span>
@@ -156,20 +158,20 @@
                 <small>A IA identifica os alimentos e estima as quantidades. Você confere antes de salvar.</small>
             </button>
             <div class="foto-previa" id="fotoPrevia" hidden>
-                <img id="fotoImg" alt="Foto da refeição">
+                <img id="fotoImg" alt="Foto da refeição" width="96" height="96">
                 <button type="button" class="btn btn-secundario" id="fotoTrocar">Trocar foto</button>
             </div>
             <p class="msg" id="fotoMsg" role="status"></p>
         </div>
 
-        <div class="painel" id="painelBusca" hidden>
+        <div class="painel" id="painelBusca" role="tabpanel" aria-labelledby="abaBusca" hidden>
             <label class="regiao-campo" id="regiaoCampo" hidden>
                 <span>Base de alimentos</span>
                 <select id="regiaoSelect"></select>
             </label>
             <label class="busca-campo">
                 <i class='bx bx-search'></i>
-                <input type="search" id="buscaInput" placeholder="Ex.: arroz, feijão, banana…" autocomplete="off">
+                <input type="search" id="buscaInput" aria-label="Buscar alimento" placeholder="Ex.: arroz, feijão, banana…" autocomplete="off">
             </label>
             <ul class="busca-lista" id="buscaLista"></ul>
             <p class="msg" id="buscaMsg" role="status"></p>
@@ -193,8 +195,8 @@
         </div>
     </div>
 
-    <script src="/scripts/diario.js?v=20261213"></script>
-    <script src="/scripts/diario-extras.js?v=20261214"></script>
+    <script src="/scripts/diario.js?v=20261216"></script>
+    <script src="/scripts/diario-extras.js?v=20261216"></script>
     <script src="/scripts/nav-mobile.js"></script>
     <script src="/scripts/pwa.js"></script>
     <script src="/scripts/salus-guia.js?v=20261215" defer></script>
