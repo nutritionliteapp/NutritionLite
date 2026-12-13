@@ -455,7 +455,6 @@ nav ul li a.active:not(.btn) { color: var(--nl-ink-900); }
     background: var(--nl-mint-400);
     border-color: var(--nl-mint-400);
     color: var(--nl-on-mint);
-    box-shadow: 0 6px 16px rgba(85, 224, 152, 0.35);
 }
 .header nav .btn.signup-btn:hover {
     background: var(--nl-mint-300);

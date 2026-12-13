@@ -170,6 +170,7 @@ function limiteDiarioVisitante(recurso) {
     }
 
     req.visitante = true;
+    if (req.semCota) return next(); // emergência: nunca trocar o telefone de ajuda por "acabou a cota"
     const agora = Date.now();
     const chave = `${recurso}:${identificarVisitante(req)}`;
     const entrada = entradaDe(chave, agora);

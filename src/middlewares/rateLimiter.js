@@ -65,6 +65,17 @@ const limiteLoginPorConta = rateLimit({
   message: respostaLimite('Muitas tentativas para esta conta. Tente novamente em alguns minutos.'),
 });
 
+/** Recuperação de senha por CONTA: impede encher a caixa de entrada de alguém trocando de IP. */
+const limiteRecuperacaoPorConta = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 3,
+  keyGenerator: (req) => {
+    const email = req.body && typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    return `recuperacao:${email.slice(0, 254) || 'sem-email'}`;
+  },
+  message: respostaLimite('Muitas solicitações de e-mail para este endereço. Confira a caixa de entrada e o spam, ou tente em uma hora.'),
+});
+
 /** Rotas que disparam e-mail para um endereço arbitrário (cadastro, recuperação de senha). */
 const limiteEmail = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -105,6 +116,7 @@ module.exports = {
   limiteLoginPorConta,
   limiteToken,
   limiteEmail,
+  limiteRecuperacaoPorConta,
   limiteRelato,
   limiteChat,
   limiteRotulos,

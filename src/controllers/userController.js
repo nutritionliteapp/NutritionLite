@@ -544,6 +544,10 @@ const numeroOpcional = (valor) => {
   return Number.isFinite(n) ? n : undefined;
 };
 
+/** Faixas aceitas no perfil. Menores usam com um responsável (termos), por isso a idade começa em 13. */
+const FAIXAS = Object.freeze({ peso: [30, 300], altura: [100, 250], idade: [13, 100] });
+const foraDaFaixa = (valor, [min, max]) => valor !== null && (valor < min || valor > max);
+
 const atualizarPerfil = async (req, res) => {
   try {
     const usuarioId = req.usuario.id;
@@ -560,12 +564,10 @@ const atualizarPerfil = async (req, res) => {
     if (peso === undefined || altura === undefined || idade === undefined) {
       return res.status(400).json({ mensagem: 'Peso, altura e idade devem ser números válidos.' });
     }
-    if (
-      (peso !== null && (peso <= 0 || peso >= 1000)) ||
-      (altura !== null && (altura <= 0 || altura > 300)) ||
-      (idade !== null && (idade <= 0 || idade > 150))
-    ) {
-      return res.status(400).json({ mensagem: 'Peso, altura ou idade fora do intervalo permitido.' });
+    if (foraDaFaixa(peso, FAIXAS.peso) || foraDaFaixa(altura, FAIXAS.altura) || foraDaFaixa(idade, FAIXAS.idade)) {
+      return res.status(400).json({
+        mensagem: 'Valor fora do intervalo. Use peso de 30 a 300 kg, altura de 100 a 250 cm e idade de 13 a 100 anos.',
+      });
     }
 
     if (sexoInformado && !['M', 'F'].includes(sexoInformado)) {
@@ -629,8 +631,8 @@ const atualizarMetas = async (req, res) => {
     const pesoAlvo = numeroOpcional(req.body.peso_alvo);
     const foco = typeof req.body.foco_principal === 'string' ? req.body.foco_principal.trim() : '';
 
-    if (pesoAlvo === undefined || (pesoAlvo !== null && (pesoAlvo <= 0 || pesoAlvo >= 1000))) {
-      return res.status(400).json({ mensagem: 'O peso alvo deve ser um número válido.' });
+    if (pesoAlvo === undefined || foraDaFaixa(pesoAlvo, FAIXAS.peso)) {
+      return res.status(400).json({ mensagem: 'O peso alvo deve ficar entre 30 e 300 kg.' });
     }
 
     const pool = await poolPromise;

@@ -37,7 +37,7 @@
         if (d.dica.acao && d.dica.acao.href !== '/chat') {
           var link = document.createElement('a');
           link.href = d.dica.acao.href;
-          link.textContent = d.dica.acao.texto + ' →';
+          link.textContent = d.dica.acao.texto;
           link.style.cssText = 'display:inline-block;margin-top:8px;font-weight:700;color:var(--nl-txt-800)';
           conteudo.appendChild(link);
         }

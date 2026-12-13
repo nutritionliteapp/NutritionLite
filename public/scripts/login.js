@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (mudarFoco) (cadastro ? registerBtn : loginBtn).focus();
         };
 
-        // /login#cadastro (vindo do tutorial do Salus) já abre o formulário de cadastro
+        // /login#cadastro (vindo do tutorial da Salus) já abre o formulário de cadastro
         if (location.hash === '#cadastro') mostrar(true, false);
 
         registerBtn.addEventListener('click', (e) => { e.preventDefault(); mostrar(true, false); });

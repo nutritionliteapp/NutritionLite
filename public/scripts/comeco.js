@@ -181,12 +181,12 @@
         fala('Me conta um pouco sobre você.');
         prox = acao('Continuar', function () { ir(3); });
         var checar = function () {
-          prox.disabled = !(dentro(r.peso, 20, 400) && dentro(r.altura, 100, 250) && dentro(r.idade, 12, 120));
+          prox.disabled = !(dentro(r.peso, 30, 300) && dentro(r.altura, 100, 250) && dentro(r.idade, 13, 100));
         };
         var campos = criar('div', 'cm-campos');
-        campos.appendChild(campoNumero('Peso (kg)', 'peso', 20, 400, checar));
+        campos.appendChild(campoNumero('Peso (kg)', 'peso', 30, 300, checar));
         campos.appendChild(campoNumero('Altura (cm)', 'altura', 100, 250, checar));
-        campos.appendChild(campoNumero('Idade', 'idade', 12, 120, checar));
+        campos.appendChild(campoNumero('Idade', 'idade', 13, 100, checar));
         var l = criar('label', '', 'Sexo (opcional, ajuda no cálculo)');
         var s = criar('select');
         [['', 'Prefiro não dizer'], ['F', 'Feminino'], ['M', 'Masculino']].forEach(function (o) { s.appendChild(new Option(o[1], o[0])); });

@@ -250,13 +250,11 @@ nav ul li a:hover::after { width: 100%; }
     color: white;
     width: 100%;
     margin-top: 1rem;
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
 }
 
 .btn-primary:hover {
     background: var(--primary-dark);
     transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(16, 185, 129, 0.4);
 }
 
 .btn-edit {
@@ -367,6 +365,7 @@ nav ul li a:hover::after { width: 100%; }
     .stat-item { min-width: 0; }
     .stat-value { overflow-wrap: break-word; word-break: normal; }
     .stat-value--quebra { overflow-wrap: anywhere; }
+    .stat-item--inteiro { grid-column: 1 / -1; }
 }
 
 /* Design v2 — botão principal em esmeralda escuro (texto branco legível) */

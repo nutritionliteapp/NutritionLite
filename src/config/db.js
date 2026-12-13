@@ -48,10 +48,41 @@ function erroTransitorio(err) {
 
 const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function conectarComTentativas() {
+/** Repete `acao` enquanto a falha for passageira e couber na janela de tentativas. */
+async function insistir(acao) {
   const limite = Date.now() + JANELA_TENTATIVAS_MS;
 
   for (let tentativa = 1; ; tentativa++) {
+    try {
+      return await acao(tentativa);
+    } catch (err) {
+      const podeTentarDeNovo = erroTransitorio(err) && Date.now() + ESPERA_ENTRE_TENTATIVAS_MS < limite;
+      if (!podeTentarDeNovo) throw err;
+
+      logger.warn(
+        `Banco indisponível (tentativa ${tentativa}); nova tentativa em ${Math.round(ESPERA_ENTRE_TENTATIVAS_MS / 1000)}s: ${err.message}`
+      );
+      await esperar(ESPERA_ENTRE_TENTATIVAS_MS);
+    }
+  }
+}
+
+/**
+ * O pool já aberto continua de pé quando o banco pausa de novo: as conexões ociosas são fechadas e a
+ * próxima consulta precisa abrir outra, que falharia em 15 s (erro 500 no login, por exemplo).
+ * A repetição fica só na obtenção da conexão, que acontece antes de a consulta ser enviada, então
+ * nada é executado duas vezes. `_acquire` é interno do mssql: tests/db-banco-pausado.test.js avisa
+ * se uma atualização do driver mudar isso.
+ */
+function insistirNaAquisicao(pool) {
+  if (typeof pool._acquire !== 'function') return pool;
+  const adquirir = pool._acquire.bind(pool);
+  pool._acquire = () => insistir(() => adquirir());
+  return pool;
+}
+
+function conectarComTentativas() {
+  return insistir(async (tentativa) => {
     const pool = new sql.ConnectionPool(config);
     // Sem listener, um 'error' do pool derrubaria o processo.
     pool.on('error', (err) => {
@@ -61,18 +92,12 @@ async function conectarComTentativas() {
     try {
       const conectado = await pool.connect();
       logger.info(tentativa > 1 ? `Conectado ao Azure SQL (tentativa ${tentativa})` : 'Conectado ao Azure SQL');
-      return conectado;
+      return insistirNaAquisicao(conectado);
     } catch (err) {
-      const podeTentarDeNovo = erroTransitorio(err) && Date.now() + ESPERA_ENTRE_TENTATIVAS_MS < limite;
-      if (!podeTentarDeNovo) throw err;
-
-      logger.warn(
-        `Banco indisponível (tentativa ${tentativa}); nova tentativa em ${Math.round(ESPERA_ENTRE_TENTATIVAS_MS / 1000)}s: ${err.message}`
-      );
       if (typeof pool.close === 'function') await Promise.resolve(pool.close()).catch(() => {});
-      await esperar(ESPERA_ENTRE_TENTATIVAS_MS);
+      throw err;
     }
-  }
+  });
 }
 
 /**

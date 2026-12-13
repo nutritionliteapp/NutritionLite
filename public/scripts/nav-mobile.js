@@ -25,7 +25,7 @@
     if (document.querySelector('link[href*="nav-mobile.css"]')) return;
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/css/nav-mobile.css';
+    link.href = '/css/nav-mobile.css?v=20261215';
     document.head.appendChild(link);
   }
 

@@ -99,7 +99,7 @@
     html body :is(.menu, .nl-menu) > li.nl-fab a.active i {
         background: linear-gradient(135deg, var(--nl-mint-400), var(--nl-emerald-500));
         color: #ffffff;
-        box-shadow: 0 12px 24px -4px rgba(4, 120, 87, 0.55), 0 0 0 5px var(--nl-surface);
+        box-shadow: 0 0 0 5px var(--nl-surface);
     }
     html body :is(.menu, .nl-menu) > li.nl-fab a span { transform: translateY(-14px); }
     html body :is(.menu, .nl-menu) > li.nl-fab a:active i { transform: translateY(-20px) scale(0.92); }

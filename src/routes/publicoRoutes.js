@@ -26,7 +26,7 @@ function pagina({ titulo, descricao, canonico, corpo }) {
   <script src="/scripts/theme.js"></script>
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/publico.css">
-  <link rel="stylesheet" href="/css/tema.css">
+  <link rel="stylesheet" href="/css/tema.css?v=20261215">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
 </head>
 <body>

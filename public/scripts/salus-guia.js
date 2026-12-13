@@ -1,5 +1,5 @@
 /*
- * Salus, o mascote do NutritionLite, ensina o site.
+ * Salus, a mascote do NutritionLite, ensina o site.
  *
  *  - Tutorial de início (7 passos): abre sozinho na 1ª visita da página inicial (antes do login) e na 1ª entrada
  *    em /home (quem chegou direto pelo login). Termina chamando para criar conta / completar o perfil.
@@ -74,8 +74,8 @@
 
   function passosTour(estaLogado) {
     var passos = [
-      { humor: 'feliz', mov: 'acena', acess: 'estrelas', icone: 'bx-happy-heart-eyes', titulo: 'Oi! Eu sou o Salus',
-        texto: 'Sou o mascote e o assistente do NutritionLite. Em menos de um minuto eu te mostro como o site funciona, para você aproveitar tudo desde o primeiro dia.',
+      { humor: 'feliz', mov: 'acena', acess: 'estrelas', icone: 'bx-happy-heart-eyes', titulo: 'Oi! Eu sou a Salus',
+        texto: 'Sou a mascote e a assistente do NutritionLite. Em menos de um minuto eu te mostro como o site funciona, para você aproveitar tudo desde o primeiro dia.',
         chips: ['7 passos rápidos', 'Dá para pular quando quiser'] },
       { humor: 'normal', mov: 'balanca', icone: 'bx-calendar-check', titulo: 'Diário alimentar', demo: DEMO.diario,
         texto: 'Registre o que você comeu, buscando o alimento ou fotografando o prato. Na hora você vê quanto já consumiu de calorias, proteínas, carboidratos e gorduras em relação à sua meta do dia.',
@@ -219,7 +219,7 @@
     var raiz = document.createElement('div');
     raiz.className = 'sg-salus';
     raiz.innerHTML =
-      '<svg viewBox="-70 -70 836 886" role="img" aria-label="Salus, o mascote do NutritionLite" focusable="false">' +
+      '<svg viewBox="-70 -70 836 886" role="img" aria-label="Salus, a mascote do NutritionLite" focusable="false">' +
       '<image href="' + IMG + '" x="0" y="0" width="696" height="746"/>' +
       '<g class="sg-olhos"></g><g class="sg-boca"></g><g class="sg-acess"></g></svg>';
     var olhos = raiz.querySelector('.sg-olhos');
@@ -323,7 +323,7 @@
     }
   }
 
-  var CSS_URL = '/css/salus-guia.css';
+  var CSS_URL = '/css/salus-guia.css?v=20261215';
   var cssPronto = null;
   function carregarCSS() {
     if (cssPronto) return cssPronto;
@@ -538,7 +538,7 @@
 
       var raiz = criar('div', 'sg-dica');
       raiz.setAttribute('role', 'dialog');
-      raiz.setAttribute('aria-label', 'Dica do Salus');
+      raiz.setAttribute('aria-label', 'Dica da Salus');
       var mascote = criarSalus('feliz');
       var balao = criar('div', 'sg-balao');
       var fechar = botao('sg-fechar', '×', function () { encerrar(); });
@@ -567,7 +567,7 @@
         if (digitando) digitando.parar();
         atual = i;
         var d = lista[i];
-        etapa.textContent = 'Dica do Salus';
+        etapa.textContent = 'Dica da Salus';
         titulo.textContent = d.t;
         contagem.textContent = (i + 1) + ' de ' + lista.length;
         btnProx.textContent = i === lista.length - 1 ? 'Entendi!' : 'Próxima dica';
@@ -622,7 +622,7 @@
       fecharTudo();
       var raiz = criar('div', 'sg-dica sg-aviso');
       raiz.setAttribute('role', 'dialog');
-      raiz.setAttribute('aria-label', 'Aviso do Salus');
+      raiz.setAttribute('aria-label', 'Aviso da Salus');
       var mascote = criarSalus('orgulhoso');
       mascote.acessorio('estrelas');
       mascote.mover('pula');
@@ -643,7 +643,7 @@
       rodape.appendChild(btnOk); rodape.appendChild(btnIr);
       balao.appendChild(fechar); balao.appendChild(etapa); balao.appendChild(titulo); balao.appendChild(texto); balao.appendChild(rodape);
       raiz.appendChild(mascote.el); raiz.appendChild(balao);
-      var digitando = digitar(texto, 'Quando quiser assistir de novo, é só abrir o Perfil e procurar o cartão "Tutorial do Salus". Eu também fico por aqui, no botão de ajuda do canto da tela.', mascote, null);
+      var digitando = digitar(texto, 'Quando quiser assistir de novo, é só abrir o Perfil e procurar o cartão "Tutorial da Salus". Eu também fico por aqui, no botão de ajuda do canto da tela.', mascote, null);
       function encerrar() {
         digitando.parar();
         document.removeEventListener('keydown', tecla, true);
@@ -661,6 +661,13 @@
   }
 
   /* ---------- botão de ajuda ---------- */
+  var dicaNova = false;
+  function marcarBotaoAjuda() {
+    var fab = document.querySelector('.sg-fab');
+    if (!fab) return;
+    fab.classList.toggle('sg-fab--nova', dicaNova);
+    fab.setAttribute('aria-label', dicaNova ? 'Ajuda da Salus: há uma dica desta área' : 'Ajuda da Salus');
+  }
   function montarBotaoAjuda() {
     var chave = pagina();
     var temDicas = !!DICAS[chave];
@@ -669,13 +676,14 @@
     carregarCSS().then(function () {
       var fab = criar('button', 'sg-fab');
       fab.type = 'button';
-      fab.setAttribute('aria-label', 'Ajuda do Salus');
+      fab.setAttribute('aria-label', 'Ajuda da Salus');
       fab.setAttribute('aria-haspopup', 'true');
-      fab.title = 'Ajuda do Salus';
+      fab.title = 'Ajuda da Salus';
       var menu = null;
       function fecharMenu() { if (menu) { menu.remove(); menu = null; fab.setAttribute('aria-expanded', 'false'); } }
       fab.addEventListener('click', function () {
         if (menu) return fecharMenu();
+        if (dicaNova) { dicaNova = false; marcarBotaoAjuda(); abrirDicas(chave); return; }
         menu = criar('div', 'sg-menu');
         menu.setAttribute('role', 'menu');
         if (temDicas) {
@@ -698,6 +706,7 @@
       document.addEventListener('click', function (e) { if (menu && !menu.contains(e.target) && e.target !== fab) fecharMenu(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu) { fecharMenu(); fab.focus(); } });
       document.body.appendChild(fab);
+      marcarBotaoAjuda();
     });
   }
 
@@ -710,12 +719,12 @@
     montarBotaoAjuda();
 
     var rota = pagina();
-    var btnDicas = document.getElementById('salusDicas'); // cartão "Tutorial do Salus" do Perfil
+    var btnDicas = document.getElementById('salusDicas'); // cartão "Tutorial da Salus" do Perfil
     if (btnDicas) {
       btnDicas.addEventListener('click', function () {
         window.NLSalus.reiniciarDicas();
         var msg = document.getElementById('salusMsg');
-        if (msg) msg.textContent = 'Pronto! As dicas voltam a aparecer quando você entrar em cada área.';
+        if (msg) msg.textContent = 'Pronto! O botão de ajuda volta a avisar quando houver dica em cada área.';
       });
     }
     if (location.search.indexOf('tutorial') !== -1) { abrirTour(); return; }
@@ -738,15 +747,14 @@
       return;
     }
     if (ler(chave(BASE_OFF))) return;
-    if (DICAS[rota] && !dicasVistas()[rota]) {
-      setTimeout(function () { if (!tourAberto && !dicaAberta) abrirDicas(rota, { automatica: true }); }, 1600);
-    }
+    // Dica ainda não vista: não abre sozinha (cobria a tela); o botão de ajuda ganha um aviso.
+    if (DICAS[rota] && !dicasVistas()[rota]) { dicaNova = true; marcarBotaoAjuda(); }
   }
 
   window.NLSalus = {
     tour: abrirTour,
     dicas: function () { return abrirDicas(pagina()); },
-    /** Faz as dicas por área voltarem a aparecer (cartão "Tutorial do Salus" do Perfil). */
+    /** Faz as dicas por área voltarem a aparecer (cartão "Tutorial da Salus" do Perfil). */
     reiniciarDicas: function () { gravar(chave(BASE_DICAS), '{}'); gravar(chave(BASE_OFF), ''); },
     reiniciar: function () { gravar(chave(BASE_TOUR), ''); gravar(chave(BASE_DICAS), '{}'); gravar(chave(BASE_OFF), ''); gravar(chave(BASE_AVISO), ''); },
     _conteudo: { DICAS: DICAS, passosTour: passosTour, HUMORES: HUMORES, ACESSORIOS: ACESSORIOS },

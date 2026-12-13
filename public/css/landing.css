@@ -93,10 +93,6 @@ img { max-width: 100%; }
 /* ---------- Hero ---------- */
 .hero-faixa { padding-bottom: var(--nl-space-9); overflow: hidden; }
 
-.hero-formas { position: absolute; inset: 0; pointer-events: none; }
-.forma { position: absolute; border-radius: 50%; }
-.forma--limao { right: -9vw; top: -12vw; width: 36vw; height: 36vw; background: var(--nl-lemon); }
-.forma--anel { left: -7vw; bottom: 6%; width: 22vw; height: 22vw; border: 3px solid var(--nl-forest); }
 
 .topo,
 .hero { position: relative; z-index: 1; }
@@ -494,14 +490,6 @@ img { max-width: 100%; }
   line-height: 1.05;
 }
 .origem-texto p { max-width: 52ch; margin: 0 0 var(--nl-space-4); font-size: 1.2rem; }
-
-/* ---------- Palavra de destaque: serifa itálica no meio da letra pesada ---------- */
-.acento {
-  font-family: var(--nl-font-acento);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-}
 
 /* ---------- Convite: cartão de menta sobre a floresta ---------- */
 .convite { padding-block: var(--nl-space-9) var(--nl-space-7); }

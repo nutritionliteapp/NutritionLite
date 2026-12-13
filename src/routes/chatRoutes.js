@@ -4,6 +4,8 @@ const { conversarComIA } = require('../controllers/chatController');
 const authMiddleware = require('../middlewares/authMiddlewares');
 const { limiteChat } = require('../middlewares/rateLimiter');
 const { limiteDiarioVisitante } = require('../middlewares/limiteVisitante');
+const { limiteIAUsuario } = require('../middlewares/limiteIA');
+const { detectarRespostaSegura } = require('../services/salusPersona');
 const { poolPromise, sql } = require('../config/db');
 const logger = require('../utils/logger');
 
@@ -12,7 +14,7 @@ const logger = require('../utils/logger');
  * /api/chat:
  *   post:
  *     summary: Envia mensagem para a IA nutricional
- *     description: Logado (Bearer) não tem limite diário e a IA usa a própria ficha. Visitante (sem token) tem cota diária (padrão 5) e não grava histórico.
+ *     description: Logado (Bearer) tem teto diário (padrão 40) e a IA usa a própria ficha. Visitante (sem token) tem cota diária (padrão 5) e não grava histórico.
  *     tags: [Chat]
  *     security:
  *       - bearerAuth: []
@@ -40,7 +42,13 @@ const logger = require('../utils/logger');
  *       500:
  *         description: Erro interno do servidor
  */
-router.post('/', limiteChat, limiteDiarioVisitante('chat'), conversarComIA);
+/** Mensagem de risco (vida, transtorno alimentar, sintoma grave) é respondida sem IA e não esbarra em cota diária. */
+const liberarEmergencia = (req, res, next) => {
+  req.semCota = Boolean(detectarRespostaSegura(req.body && req.body.mensagem));
+  next();
+};
+
+router.post('/', limiteChat, liberarEmergencia, limiteDiarioVisitante('chat'), limiteIAUsuario('chat'), conversarComIA);
 
 /**
  * @swagger

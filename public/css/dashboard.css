@@ -369,7 +369,6 @@ body {
 .btn-primary {
     background: var(--nl-action);
     color: #fff;
-    box-shadow: 0 6px 16px rgba(4, 120, 87, 0.25);
 }
 .btn-primary:hover { background: var(--nl-action-hover); }
 

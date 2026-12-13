@@ -92,9 +92,6 @@
 .sg-troca > *:nth-child(4) { animation-delay: 0.12s; }
 .sg-troca > *:nth-child(5) { animation-delay: 0.16s; }
 @keyframes sg-texto-entra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.sg-palco::before, .sg-palco::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; opacity: 0.55; background: var(--nl-mint-300); filter: blur(34px); }
-.sg-palco::before { width: 140px; height: 140px; top: -30px; left: -40px; }
-.sg-palco::after { width: 110px; height: 110px; bottom: 20px; right: -30px; background: var(--nl-emerald-200); }
 .sg-palco .sg-salus { position: relative; z-index: 1; }
 .sg-confete { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
 .sg-confete i { position: absolute; top: -16px; left: var(--x); width: 8px; height: 14px; border-radius: 2px; background: var(--c); animation: sg-cai var(--d) ease-in var(--a) 1 both; }
@@ -191,6 +188,7 @@
 .sg-menu button { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 0; border-radius: 10px; cursor: pointer; text-align: left; background: transparent; font: 700 0.9rem var(--nl-font); color: var(--nl-ink-800); }
 .sg-menu button:hover { background: var(--nl-emerald-50); }
 .sg-menu i { font-size: 1.2rem; color: var(--nl-txt-700); }
+.sg-fab.sg-fab--nova::after { content: '!'; color: var(--nl-forest); background: var(--nl-lemon); }
 body:has(#nl-instalar) .sg-fab, body.sg-aberto .sg-fab { display: none; }
 
 /* Botão "Ver como funciona" na página inicial */

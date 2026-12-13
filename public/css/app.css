@@ -197,3 +197,6 @@ html body .dia-rotulo {
     justify-content: center;
     min-height: 44px;
 }
+
+/* Aviso de saúde no fim das telas que calculam ou recomendam */
+.aviso-saude { margin: 24px 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--nl-ink-soft); }

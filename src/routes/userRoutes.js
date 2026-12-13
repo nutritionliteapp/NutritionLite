@@ -7,7 +7,7 @@ const perfilCompleto = require('../controllers/perfilCompletoController');
 const  authMiddleware  = require('../middlewares/authMiddlewares');
 const { validarCadastroUsuario, validarLogin, validarReenvioConfirmacao, validarNovaSenha } = require('../middlewares/validacoesUsuarios');
 const validarErros = require('../middlewares/validarErros');
-const { limiteLogin, limiteLoginPorConta, limiteToken, limiteEmail } = require('../middlewares/rateLimiter');
+const { limiteLogin, limiteLoginPorConta, limiteToken, limiteEmail, limiteRecuperacaoPorConta } = require('../middlewares/rateLimiter');
 const { buscarPerfil, buscarDadosDashboard } = require('../controllers/userController');
 
 // cadastro (agora envia email de confirmação)
@@ -51,7 +51,7 @@ router.put('/foto', authMiddleware, foto.salvarFoto);
 router.delete('/foto', authMiddleware, foto.removerFoto);
 
 // recuperacao de senha
-router.post('/recuperacaodesenha', limiteEmail, userController.forgotPassword);
+router.post('/recuperacaodesenha', limiteEmail, limiteRecuperacaoPorConta, userController.forgotPassword);
 router.post('/novasenha', limiteToken, validarNovaSenha, validarErros, userController.resetPassword);
 
 

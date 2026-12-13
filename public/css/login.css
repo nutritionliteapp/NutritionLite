@@ -66,16 +66,6 @@ body {
   text-wrap: balance;
 }
 
-.auth-forma {
-  position: absolute;
-  right: -12vw;
-  top: -10vw;
-  width: 34vw;
-  height: 34vw;
-  border-radius: 50%;
-  background: var(--nl-lemon);
-}
-
 .auth-salus {
   position: absolute;
   right: clamp(8px, 3vw, 48px);
@@ -287,10 +277,16 @@ body .nl-tema-flutuante:hover { background: var(--nl-forest); border-color: var(
   .auth-painel { min-height: 0; padding-bottom: var(--nl-space-6); }
   .auth-gigante { margin-top: var(--nl-space-6); font-size: clamp(2.5rem, 11vw, 4rem); max-width: 8ch; }
   .auth-salus { top: auto; width: min(34%, 150px); right: var(--nl-space-4); bottom: var(--nl-space-3); }
-  .auth-forma { right: -22vw; top: -18vw; width: 52vw; height: 52vw; }
   .auth-formulario { padding-block: var(--nl-space-6) var(--nl-space-9); }
 }
 
 /* Toque sem o atraso do duplo toque para ampliar */
 a,
 button { touch-action: manipulation; }
+
+/* Termos logo abaixo dos botões de Google e Facebook, na aba Entrar */
+.social + .aceite { margin-top: var(--nl-space-4); }
+
+/* No escuro o botão floresta sumia no fundo: vira menta com texto escuro */
+html[data-theme="dark"] .auth-pagina .btn { background: var(--nl-field-mint); color: var(--nl-forest); }
+html[data-theme="dark"] .auth-pagina .btn:hover { background: var(--nl-lemon); }

@@ -74,7 +74,7 @@ describe('Salus: páginas que carregam o guia', () => {
     const js = lerArquivo('public', 'scripts', 'salus-guia.js');
     expect(js).toContain("chave(BASE_TOUR)"); // marcação por conta (id do usuário no token)
     expect(js).toContain('abrirTour({ primeira: true })');
-    expect(js).toContain('Tutorial do Salus'); // texto do aviso final aponta para o cartão do Perfil
+    expect(js).toContain('Tutorial da Salus'); // texto do aviso final aponta para o cartão do Perfil
     expect(js).toContain('/perfil#tutorial');
     // visitante não recebe o tutorial sozinho (só pelo botão)
     expect(js).toMatch(/if \(!logado\(\)\) return;/);

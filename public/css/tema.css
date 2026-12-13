@@ -188,8 +188,8 @@ html[data-theme="dark"] .passos li { background: var(--nl-surface); }
         border-color: rgba(255, 255, 255, 0.08);
         box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.7), 0 2px 8px rgba(0, 0, 0, 0.4);
     }
-    html[data-theme="dark"] body :is(.menu, .nl-menu) > li.nl-fab a i { box-shadow: 0 12px 24px -4px rgba(16, 185, 129, 0.45), 0 0 0 5px #121d19; }
-    html[data-theme="dark"] body :is(.menu, .nl-menu) > li.nl-fab a.active i { box-shadow: 0 12px 24px -4px rgba(16, 185, 129, 0.5), 0 0 0 5px #121d19; }
+    html[data-theme="dark"] body :is(.menu, .nl-menu) > li.nl-fab a i { box-shadow: 0 0 0 5px #121d19; }
+    html[data-theme="dark"] body :is(.menu, .nl-menu) > li.nl-fab a.active i { box-shadow: 0 0 0 5px #121d19; }
     html[data-theme="dark"] .nl-mais-fundo { background: rgba(0, 0, 0, 0.6); }
     html[data-theme="dark"] .nl-mais-alca { background: #38504a; }
     html[data-theme="dark"] .nl-mais-perfil { background: linear-gradient(135deg, var(--nl-emerald-50), var(--nl-surface)); }

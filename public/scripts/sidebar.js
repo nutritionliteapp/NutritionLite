@@ -162,7 +162,7 @@
     document.documentElement.classList.add('nl-logado');
     var cssMovel = document.createElement('link');
     cssMovel.rel = 'stylesheet';
-    cssMovel.href = '/css/nav-mobile.css';
+    cssMovel.href = '/css/nav-mobile.css?v=20261215';
     document.head.appendChild(cssMovel);
     aoCarregar(montarSidebar);
   } else if (querNavbarPublica) {

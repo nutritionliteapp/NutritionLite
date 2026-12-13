@@ -46,7 +46,7 @@ const respostasComuns = [
   { pergunta: /quero perder peso/i, resposta: 'Para perder peso, foque em déficit calórico, proteínas adequadas e escolha de alimentos nutritivos.' },
   { pergunta: /quero ganhar massa/i, resposta: 'Para ganhar massa, aumente proteínas, carboidratos saudáveis e mantenha treino regular.' },
   { pergunta: /como aumentar proteína/i, resposta: 'Inclua ovos, carnes magras, peixes, leite, iogurte e leguminosas na sua dieta diária.' },
-  { pergunta: /quanto devo beber de água/i, resposta: 'O ideal é cerca de 2 litros por dia, ajustando conforme atividade física e clima.' },
+  { pergunta: /quanto devo beber de água/i, resposta: 'Uma referência é cerca de 35 ml por quilo de peso por dia (para 70 kg, uns 2,5 litros), mais em dias de calor ou de treino.' },
   { pergunta: /melhor horário para treinar/i, resposta: 'O melhor horário é aquele que você consegue manter de forma consistente, seja manhã, tarde ou noite.' },
   { pergunta: /café da manhã é importante/i, resposta: 'Sim, ele dá energia para o dia, ajuda a controlar fome e melhora concentração.' },
   { pergunta: /quanto comer de carboidrato/i, resposta: 'Depende do seu objetivo, mas escolha carboidratos complexos como arroz integral, batata, quinoa e aveia.' },
@@ -72,6 +72,27 @@ const respostasComuns = [
   { pergunta: /suplemento necessário/i, resposta: 'Suplementos só se houver necessidade identificada por nutricionista ou médico; alimentação completa é prioridade.' },
   { pergunta: /como controlar ansiedade por comida/i, resposta: 'Planejamento de refeições, lanches saudáveis e técnicas de respiração podem ajudar a controlar a fome emocional.' },
 ];
+
+/**
+ * A resposta pronta só vale quando a mensagem é a própria pergunta. Com qualquer detalhe a mais
+ * ("sou vegano, como aumentar proteína?") quem responde é a IA, que lê o contexto.
+ */
+function ehSoAPergunta(texto, pergunta) {
+  const m = texto.match(pergunta);
+  if (!m) return false;
+  const resto = `${texto.slice(0, m.index)} ${texto.slice(m.index + m[0].length)}`;
+  return resto.replace(/(^|\s)(oi|olá|salus)(?=[\s,!.]|$)/gi, '').replace(/[\s?!.,]+/g, '') === '';
+}
+
+/** As respostas prontas citam alimentos: quem informou restrição, alergia ou rejeição não as recebe. */
+const temRestricoes = async (usuarioId) => {
+  if (!usuarioId) return false;
+  try {
+    return Boolean(textoParaIa(await carregarPreferencias(usuarioId)));
+  } catch (err) {
+    return true; // sem saber, não arrisca
+  }
+};
 
 /** Visitante (sem login): o histórico existe só em memória, identificado pelo IP (hash) — nunca vai ao banco. */
 function identificarVisitante(req) {
@@ -130,6 +151,13 @@ function getHistorySnapshot(usuarioId, sessionId) {
   return h ? h.map((m) => ({ ...m })) : [];
 }
 
+/** O chat não é uma IA de uso geral, e nunca pode contrariar o que a pessoa disse que não come. */
+const LIMITES_DO_CHAT = [
+  'Fale apenas de alimentação, nutrição, treino, hábitos de saúde e do uso dos apps NutritionLite e WorkoutLite.',
+  'Para outros assuntos (programação, redação, tarefas escolares, política etc.), recuse em uma frase e ofereça ajuda com alimentação ou treino.',
+  'Nunca sugira alimento que a pessoa informou como alergia, restrição ou que não gosta.',
+].join(' ');
+
 function systemPromptParaModo(modo) {
   const base = persona.instrucoesBase('nutritionlite');
 
@@ -145,7 +173,7 @@ function systemPromptParaModo(modo) {
       'Não recomende industrializados caros sem indicar uma opção econômica equivalente. Mostre que comer bem não precisa ser caro.',
   };
 
-  return `${base}\n\n${porModo[modo] || porModo.geral}`;
+  return `${base}\n\n${porModo[modo] || porModo.geral}\n\n${LIMITES_DO_CHAT}`;
 }
 
 const salvarHistorico = async (usuarioId, mensagem, resposta, modo) => {
@@ -386,6 +414,7 @@ const conversarComIA = async (req, res) => {
   try {
     const respostaSegura = detectarRespostaSegura(mensagemTexto);
     if (respostaSegura) {
+      if (res.locals) res.locals.semCustoIA = true;
       appendToHistory(donoDaSessao, sessionId, 'user', mensagemTexto);
       appendToHistory(donoDaSessao, sessionId, 'assistant', respostaSegura);
       try {
@@ -400,10 +429,9 @@ const conversarComIA = async (req, res) => {
       });
     }
 
-    const respostaPronta = respostasComuns.find((item) =>
-      item.pergunta.test(mensagemTexto)
-    );
-    if (respostaPronta) {
+    const respostaPronta = respostasComuns.find((item) => ehSoAPergunta(mensagemTexto, item.pergunta));
+    if (respostaPronta && !(await temRestricoes(userId))) {
+      if (res.locals) res.locals.semCustoIA = true;
       const resposta = `${respostaPronta.resposta}\n\n_${DISCLAIMER_EDUCATIVO}_`;
       appendToHistory(donoDaSessao, sessionId, 'user', mensagemTexto);
       appendToHistory(donoDaSessao, sessionId, 'assistant', resposta);

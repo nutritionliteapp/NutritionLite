@@ -291,7 +291,7 @@ html.nl-anonimo body { margin-top: 64px; }
 /* "Entrar" vazado em esmeralda; "Cadastre" em mint com texto escuro (mesmo par da home e das notícias) */
 .nl-topbar .nl-btn-outline { background-color: transparent; color: var(--nl-txt-700); border-color: var(--nl-emerald-600); }
 .nl-topbar .nl-btn-outline:hover { background-color: var(--nl-emerald-700); border-color: var(--nl-emerald-700); color: #ffffff; transform: translateY(-2px); }
-.nl-topbar .nl-btn-fill { background-color: var(--nl-mint-400); border-color: var(--nl-mint-400); color: var(--nl-on-mint); box-shadow: 0 6px 16px rgba(85, 224, 152, 0.35); }
+.nl-topbar .nl-btn-fill { background-color: var(--nl-mint-400); border-color: var(--nl-mint-400); color: var(--nl-on-mint); }
 .nl-topbar .nl-btn-fill:hover { background-color: var(--nl-mint-300); border-color: var(--nl-mint-300); transform: translateY(-2px); }
 
 /* Mobile: só logo + botões (os links de âncora ficam para a home) */
