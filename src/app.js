@@ -144,6 +144,7 @@ if (process.env.SENTRY_DSN && process.env.NODE_ENV !== 'test') {
  * entra na hora. PUBLIC_URL (ex.: https://nutritionlite.com.br) tem prioridade; senão usa o host da requisição,
  * só se ele tiver formato de host (nunca reflete texto arbitrário do cabeçalho no HTML).
  */
+const { aplicarLancamento } = require('./config/lancamento');
 const modelosPublicos = new Map();
 function enderecoBase(req) {
   const fixo = (process.env.PUBLIC_URL || '').trim().replace(/\/+$/, '');
@@ -158,8 +159,7 @@ function paginaPublica(arquivo) {
     }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.send(
-      modelosPublicos
-        .get(arquivo)
+      aplicarLancamento(modelosPublicos.get(arquivo))
         .split('__BASE_URL__').join(enderecoBase(req))
         .split('__ANO__').join(String(new Date().getFullYear()))
         .split('__SUPORTE_EMAIL__').join(emailSuporte())

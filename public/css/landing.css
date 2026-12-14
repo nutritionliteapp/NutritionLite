@@ -90,6 +90,18 @@ img { max-width: 100%; }
 .btn-limao { background: var(--nl-lemon); border-color: var(--nl-lemon); color: var(--nl-forest); }
 .btn-limao:hover { background: var(--nl-field-mint); border-color: var(--nl-field-mint); }
 
+/* ---------- Acesso antecipado: data e contagem (some no lançamento) ---------- */
+.lanc { padding-block: var(--nl-space-4); }
+.lanc-grade { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--nl-space-3) var(--nl-space-7); }
+.lanc-titulo { margin: 0; font-family: var(--nl-font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.035em; line-height: 1.1; }
+.lanc-texto { margin: var(--nl-space-1) 0 0; line-height: 1.4; }
+.lanc-contagem { display: flex; gap: var(--nl-space-5); margin: 0; padding: 0; list-style: none; }
+.lanc-contagem[hidden] { display: none; }
+.lanc-contagem li { min-width: 2.6rem; font-size: 0.875rem; line-height: 1.2; }
+.lanc-contagem b { display: block; font-family: var(--nl-font-display); font-size: 2.5rem; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; line-height: 1; }
+/* quem pede menos movimento não vê os segundos correndo */
+@media (prefers-reduced-motion: reduce) { .lanc-segundos { display: none; } }
+
 /* ---------- Hero ---------- */
 .hero-faixa { padding-bottom: var(--nl-space-9); overflow: hidden; }
 

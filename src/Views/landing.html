@@ -13,7 +13,7 @@
   <link rel="preload" href="/fonts/BricolageGrotesque-Bold.ttf" as="font" type="font/ttf" crossorigin>
   <script src="/scripts/theme.js"></script>
   <link rel="stylesheet" href="/css/tokens.css?v=20261210">
-  <link rel="stylesheet" href="/css/landing.css?v=20261215"/>
+  <link rel="stylesheet" href="/css/landing.css?v=20261219"/>
   <link rel="stylesheet" href="/css/salus-guia.css?v=20261215"/>
   <link rel="stylesheet" href="/css/sidebar.css?v=20261215"/>
   <link href="/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
@@ -55,6 +55,20 @@
   <a class="pular" href="#principal">Pular para o conteúdo</a>
 
   <div class="vitrine">
+    <!--lancamento--><section class="faixa faixa--limao lanc" id="lancamento" data-lancamento="__LANCAMENTO_ISO__" aria-labelledby="t-lancamento">
+      <div class="miolo lanc-grade">
+        <div>
+          <h2 class="lanc-titulo" id="t-lancamento">Acesso antecipado</h2>
+          <p class="lanc-texto">Você já pode criar conta e usar. O lançamento é em __LANCAMENTO_DATA__.</p>
+        </div>
+        <ul class="lanc-contagem" aria-hidden="true" hidden>
+          <li><b data-parte="dias">0</b>dias</li>
+          <li><b data-parte="horas">00</b>horas</li>
+          <li><b data-parte="minutos">00</b>min</li>
+          <li class="lanc-segundos"><b data-parte="segundos">00</b>seg</li>
+        </ul>
+      </div>
+    </section><!--/lancamento-->
     <!-- ============ 1. Hero: campo de menta, título gigante e o prato ao vivo ============ -->
     <div class="faixa faixa--menta hero-faixa">
       <header class="topo miolo" data-nav-publica>
@@ -305,6 +319,7 @@
       </div>
     </footer>
   </div>
+  <!--lancamento--><script src="/scripts/lancamento.js?v=20261219"></script><!--/lancamento-->
   <script src="/scripts/pwa.js"></script>
   <script src="/scripts/salus-guia.js?v=20261215" defer></script>
   <script src="/scripts/movimento.js?v=20261211" defer></script>
