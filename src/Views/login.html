@@ -13,6 +13,7 @@
     <script src="/scripts/voltar.js"></script>
     <script src="/scripts/login.js?v=20261209" defer></script>
     <script src="/scripts/login-social.js" defer></script>
+    <script src="/scripts/login-espera.js?v=20261217"></script>
     <meta name="description" content="Faça login ou registre-se no NutritionLite para acessar planos nutricionais personalizados e dicas de saúde.">
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#047857">
@@ -93,7 +94,8 @@
                 document.querySelectorAll('.btn-reenviar').forEach(function (b) { b.remove(); });
             }
 
-            function oferecerReenvio(mensagemEl, email) {
+            // esperar: segundos já travados (o cadastro acabou de mandar um e-mail)
+            function oferecerReenvio(mensagemEl, email, esperar) {
                 removerReenvio();
                 if (!email) return;
 
@@ -117,18 +119,8 @@
                         if (!resposta.ok) { botao.disabled = false; return; }
 
                         // Só um e-mail por minuto por conta: o botão volta depois da contagem.
-                        var restante = 60;
-                        botao.textContent = 'Reenviar novamente em ' + restante + 's';
-                        var relogio = setInterval(function () {
-                            restante -= 1;
-                            if (restante <= 0) {
-                                clearInterval(relogio);
-                                botao.disabled = false;
-                                botao.textContent = 'Reenviar e-mail de confirmação';
-                            } else {
-                                botao.textContent = 'Reenviar novamente em ' + restante + 's';
-                            }
-                        }, 1000);
+                        botao.textContent = 'Reenviar e-mail de confirmação';
+                        NLEspera.contarReenvio(botao, 60);
                     } catch (erro) {
                         mensagemEl.textContent = 'Não foi possível reenviar agora. Tente novamente.';
                         mensagemEl.className = 'mensagem erro';
@@ -137,6 +129,7 @@
                 });
 
                 mensagemEl.insertAdjacentElement('afterend', botao);
+                if (esperar) NLEspera.contarReenvio(botao, esperar);
             }
 
             document.getElementById('formLogin').addEventListener('submit', async function(event) {
@@ -160,6 +153,7 @@
                 let reativar = true;
                 botaoEnviar.disabled = true;
                 botaoEnviar.textContent = 'Entrando…';
+                const pararAviso = NLEspera.avisarDemora(msgLogin);
 
                 try {
                     const response = await fetch('/api/usuarios/login', {
@@ -169,6 +163,7 @@
                         },
                         body: JSON.stringify(data)
                     });
+                    pararAviso();
 
                     if (response.ok) {
                         const result = await response.json();
@@ -178,7 +173,7 @@
                         form.reset();
                         reativar = false; // segue desativado até o redirecionamento
                           setTimeout(() => {
-                            window.location.href = window.NLVoltar ? NLVoltar.destino() : '/home';}, 3500);
+                            window.location.href = window.NLVoltar ? NLVoltar.destino() : '/home';}, 900);
                     } else {
                         const result = await response.json();
                         msgLogin.textContent = "Erro no login: " + (result.mensagem || result.message || 'tente novamente.');
@@ -194,6 +189,7 @@
                     msgLogin.textContent = 'Não foi possível entrar agora. Confira a conexão e tente de novo.';
                     msgLogin.classList.add('erro');
                 } finally {
+                    pararAviso();
                     if (reativar) {
                         botaoEnviar.disabled = false;
                         botaoEnviar.textContent = rotuloEnviar;
@@ -224,6 +220,7 @@
                         <p class="campo-dica" id="cad-senha-dica">Use pelo menos 8 caracteres, com letras e números.</p>
                     </div>
                     <p id="msgCadastro" class="mensagem" role="status" aria-live="polite"></p>
+                    <p id="ajudaCadastro" class="aceite" hidden>Não chegou em alguns minutos? Olhe a caixa de Spam ou escreva para <a href="mailto:__SUPORTE_EMAIL__">__SUPORTE_EMAIL__</a>.</p>
                     <p class="aceite">Ao criar sua conta você concorda com os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> e com a <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</p>
                     <button type="submit" class="btn">Criar conta</button>
                     <div class="social">
@@ -258,6 +255,9 @@
                 const rotuloEnviar = botaoEnviar.textContent;
                 botaoEnviar.disabled = true;
                 botaoEnviar.textContent = 'Criando conta…';
+                const ajudaCadastro = document.getElementById('ajudaCadastro');
+                ajudaCadastro.hidden = true;
+                const pararAviso = NLEspera.avisarDemora(msgCadastro);
 
                 try {
                     const response = await fetch('/api/usuarios/cadastro', {
@@ -267,12 +267,14 @@
                         },
                         body: JSON.stringify(data)
                     });
+                    pararAviso();
 
                     if (response.ok) {
                         const resultado = await response.json();
                         msgCadastro.textContent = resultado.mensagem || 'Cadastro bem-sucedido! Cheque seu e-mail para confirmar sua conta.';
                         msgCadastro.classList.add('sucesso');
-                        oferecerReenvio(msgCadastro, data.email); // "não recebeu?"
+                        oferecerReenvio(msgCadastro, data.email, 60); // "não recebeu?"
+                        ajudaCadastro.hidden = false;
                         form.reset();
                     } else {
                         const resultado = await response.json();
@@ -287,6 +289,7 @@
                     msgCadastro.textContent = 'Ocorreu um erro. Tente novamente mais tarde.';
                     msgCadastro.classList.add('erro');
                 } finally {
+                    pararAviso();
                     botaoEnviar.disabled = false;
                     botaoEnviar.textContent = rotuloEnviar;
                 }

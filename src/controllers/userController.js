@@ -180,7 +180,7 @@ const confirmarEmail = async (req, res) => {
           tipo: 'erro',
           titulo: 'Link inválido ou expirado',
           mensagem:
-            'Este link de confirmação não vale mais. Entre com o seu e-mail e toque em "Reenviar e-mail de confirmação" para receber um novo.',
+            'Este link de confirmação não vale mais. Se você já confirmou a conta, é só entrar. Se não, entre com o seu e-mail e toque em "Reenviar e-mail de confirmação" para receber um novo.',
           acoes: [{ texto: 'Ir para o login', href: '/login', primaria: true }],
         })
       );
