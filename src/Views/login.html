@@ -13,7 +13,7 @@
     <script src="/scripts/voltar.js"></script>
     <script src="/scripts/login.js?v=20261209" defer></script>
     <script src="/scripts/login-social.js" defer></script>
-    <script src="/scripts/login-espera.js?v=20261217"></script>
+    <script src="/scripts/login-espera.js?v=20261218"></script>
     <meta name="description" content="Faça login ou registre-se no NutritionLite para acessar planos nutricionais personalizados e dicas de saúde.">
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#047857">
@@ -132,6 +132,8 @@
                 if (esperar) NLEspera.contarReenvio(botao, esperar);
             }
 
+            NLEspera.acordarAoFocar(document.getElementById('formLogin'));
+
             document.getElementById('formLogin').addEventListener('submit', async function(event) {
                 event.preventDefault();
                 
@@ -234,6 +236,8 @@
             </div>
 
         <script>
+            NLEspera.acordarAoFocar(document.getElementById('formCadastro'));
+
             document.getElementById('formCadastro').addEventListener('submit', async function(event) {
                 event.preventDefault();
                 

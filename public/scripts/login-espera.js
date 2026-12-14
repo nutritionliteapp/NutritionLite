@@ -1,6 +1,7 @@
 /*
  * Telas de entrar e criar conta: o que mostrar enquanto a pessoa espera.
- * - O banco pausa quando ninguém usa e leva perto de um minuto para acordar: sem aviso, parece travado.
+ * - O banco pausa quando ninguém usa e leva perto de um minuto para acordar: começamos a acordá-lo cedo
+ *   e, se ainda assim demorar, avisamos (sem aviso, parece travado).
  * - O servidor só manda um e-mail de confirmação por minuto: o botão de reenviar precisa esperar junto.
  */
 (function () {
@@ -36,5 +37,17 @@
     }, 1000);
   }
 
-  window.NLEspera = { avisarDemora: avisarDemora, contarReenvio: contarReenvio };
+  var acordando = false;
+
+  /** No primeiro toque no formulário, acorda o banco: ele vai subindo enquanto a pessoa digita. */
+  function acordarAoFocar(formulario, buscar) {
+    formulario.addEventListener('focusin', function () {
+      if (acordando) return;
+      acordando = true;
+      var chamar = buscar || function (url) { return window.fetch(url); };
+      chamar('/api/teste/conexao').catch(function () { /* o login avisa se o banco não responder */ });
+    });
+  }
+
+  window.NLEspera = { avisarDemora: avisarDemora, contarReenvio: contarReenvio, acordarAoFocar: acordarAoFocar };
 })();

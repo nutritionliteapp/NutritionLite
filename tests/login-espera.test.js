@@ -78,8 +78,47 @@ describe('Contagem do botão de reenviar', () => {
   });
 });
 
+describe('Acordar o banco enquanto a pessoa ainda digita', () => {
+  const novoFormulario = () => {
+    const ouvintes = {};
+    return {
+      addEventListener: (tipo, fn) => {
+        ouvintes[tipo] = fn;
+      },
+      tocar: () => ouvintes.focusin && ouvintes.focusin(),
+    };
+  };
+
+  test('só no primeiro toque em um formulário, uma vez para a página toda', () => {
+    const buscar = jest.fn(() => Promise.resolve());
+    const espera = carregarEspera();
+    const entrar = novoFormulario();
+    const criar = novoFormulario();
+    espera.acordarAoFocar(entrar, buscar);
+    espera.acordarAoFocar(criar, buscar);
+    expect(buscar).not.toHaveBeenCalled();
+    entrar.tocar();
+    entrar.tocar();
+    criar.tocar();
+    expect(buscar).toHaveBeenCalledTimes(1);
+    expect(buscar).toHaveBeenCalledWith('/api/teste/conexao');
+  });
+
+  test('se a chamada falhar, nada quebra', async () => {
+    const buscar = jest.fn(() => Promise.reject(new Error('sem rede')));
+    const form = novoFormulario();
+    carregarEspera().acordarAoFocar(form, buscar);
+    expect(() => form.tocar()).not.toThrow();
+    await Promise.resolve();
+  });
+});
+
 describe('Telas de entrar e criar conta', () => {
   const login = () => ler('src', 'Views', 'login.html');
+
+  test('os dois formulários ligam o aquecimento do banco', () => {
+    expect(login().match(/NLEspera\.acordarAoFocar\(/g)).toHaveLength(2);
+  });
 
   test('logo depois do cadastro o reenvio já nasce em contagem (o servidor ignora pedidos antes de 1 min)', () => {
     expect(login()).toMatch(/oferecerReenvio\(msgCadastro, data\.email, 60\)/);
