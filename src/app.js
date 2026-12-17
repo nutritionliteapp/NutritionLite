@@ -37,6 +37,7 @@ const ssoRoutes = require('./routes/ssoRoutes');
 const socialRoutes = require('./routes/socialRoutes');
 const treinoRoutes = require('./routes/treinoRoutes');
 const relatoRoutes = require('./routes/relatoRoutes');
+const internoRoutes = require('./routes/internoRoutes');
 
 app.set('trust proxy', 1);
 
@@ -128,6 +129,7 @@ app.use('/api/sso', ssoRoutes);
 app.use('/api/auth', socialRoutes);
 app.use('/api/treino', treinoRoutes);
 app.use('/api/relatos', relatoRoutes);
+app.use('/api/interno', internoRoutes);
 /* Tabela de calorias, calculadora, robots.txt e sitemap.xml (abertos, sem banco) */
 app.use(require('./routes/publicoRoutes')(enderecoBase));
 /* Documentação da API (mapa completo das rotas): fora de produção, ou em produção só com API_DOCS=1. */
