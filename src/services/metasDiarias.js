@@ -111,13 +111,47 @@ function calcularSequencia(datas, hoje) {
   return total;
 }
 
+/*
+ * Fontes de proteína que a dica pode citar, com o que cada uma tem (para respeitar a alimentação da pessoa).
+ * `palavras`: como a pessoa pode escrever no "não gosto" (sem acento).
+ */
+const FONTES_PROTEINA = [
+  { texto: 'ovos', tem: ['animal', 'ovo'], palavras: ['ovo'] },
+  { texto: 'frango', tem: ['animal', 'carne'], palavras: ['frango', 'carne', 'ave'] },
+  { texto: 'atum', tem: ['animal', 'carne', 'peixe'], palavras: ['atum', 'peixe'] },
+  { texto: 'feijão com arroz', tem: [], palavras: ['feijao', 'arroz'] },
+  { texto: 'iogurte', tem: ['animal', 'leite'], palavras: ['iogurte', 'leite', 'lactose'] },
+  { texto: 'lentilha', tem: [], palavras: ['lentilha'] },
+  { texto: 'tofu', tem: ['soja'], palavras: ['tofu', 'soja'] },
+];
+const PADRAO_PROTEINA = 5;
+const PROIBE = { vegetariano: ['carne'], vegano: ['animal'], sem_lactose: ['leite'], sem_ovo: ['ovo'], sem_frutos_do_mar: ['peixe'] };
+
+const semAcento = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** Até cinco fontes que cabem na alimentação da pessoa, em "a, b ou c"; null = não citar alimento nenhum. */
+function fontesDeProteina(prefs) {
+  // alergia é texto livre ("APLV", "proteína do leite"...): sem como ter certeza, a dica não cita alimentos
+  if (prefs && String(prefs.alergias || '').trim()) return null;
+  const proibido = new Set(((prefs && prefs.restricoes) || []).flatMap((r) => PROIBE[r] || []));
+  const naoGosta = semAcento(prefs && prefs.nao_gosto).split(/[^a-z]+/).filter(Boolean);
+  const evitar = (p) => naoGosta.some((n) => n === p || n === `${p}s` || n === `${p}es`);
+  const lista = FONTES_PROTEINA.filter((f) => !f.tem.some((t) => proibido.has(t)) && !f.palavras.some(evitar))
+    .slice(0, PADRAO_PROTEINA)
+    .map((f) => f.texto);
+  if (!lista.length) return null;
+  const frase = lista.length === 1 ? lista[0] : `${lista.slice(0, -1).join(', ')} ou ${lista[lista.length - 1]}`;
+  return frase[0].toUpperCase() + frase.slice(1);
+}
+
 /**
  * Dica curta da Salus, gerada por regra (sem IA: custo zero e instantânea).
  * @param {object|null} progresso resultado de progressoDoDia
  * @param {number} horaLocal 0-23 (Brasília)
  * @param {number} refeicoesHoje quantidade de itens já registrados hoje
+ * @param {object} [prefs] preferências do perfil ({ restricoes, alergias, nao_gosto }): a dica não sugere o que a pessoa não come
  */
-function dicaDoDia(progresso, horaLocal, refeicoesHoje) {
+function dicaDoDia(progresso, horaLocal, refeicoesHoje, prefs) {
   if (!progresso) {
     return {
       tipo: 'perfil',
@@ -145,14 +179,18 @@ function dicaDoDia(progresso, horaLocal, refeicoesHoje) {
   if (proteina.pct !== null && proteina.pct < 60 && horaLocal >= 14) {
     return {
       tipo: 'proteina',
-      texto: `Faltam ${Math.round(proteina.falta)} g de proteína hoje. Ovos, frango, atum, feijão com arroz ou iogurte ajudam a fechar a conta.`,
+      texto: `Faltam ${Math.round(proteina.falta)} g de proteína hoje. ${
+        fontesDeProteina(prefs) ? `${fontesDeProteina(prefs)} ajudam a fechar a conta.` : 'Uma fonte de proteína que combine com a sua alimentação ajuda a fechar a conta.'
+      }`,
       acao: { texto: 'Ver sugestões', href: '/chat' },
     };
   }
   if (fibra.pct !== null && fibra.pct < 50 && horaLocal >= 17) {
     return {
       tipo: 'fibra',
-      texto: 'Suas fibras estão baixas hoje. Uma fruta, uma porção de feijão ou verduras no jantar melhoram isso.',
+      texto: prefs && String(prefs.alergias || '').trim()
+        ? 'Suas fibras estão baixas hoje. Frutas, verduras ou grãos que você possa comer melhoram isso.'
+        : 'Suas fibras estão baixas hoje. Uma fruta, uma porção de feijão ou verduras no jantar melhoram isso.',
       acao: { texto: 'Ver sugestões', href: '/chat' },
     };
   }

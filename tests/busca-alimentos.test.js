@@ -98,7 +98,7 @@ describe('montarBusca', () => {
 
 describe('nomeLegivel / regiaoValida', () => {
   it('hífens da TACO viram espaço', () => {
-    expect(base.nomeLegivel('Carne-bovina-musculo-sem-gordura-cozido')).toBe('Carne bovina musculo sem gordura cozido');
+    expect(base.nomeLegivel('Carne-bovina-musculo-sem-gordura-cozido')).toBe('Carne bovina músculo sem gordura cozido');
     expect(base.nomeLegivel('Chicken, breast')).toBe('Chicken, breast');
   });
 

@@ -126,7 +126,7 @@ describe('busca por região', () => {
       { id_alimento: 'US1', nome_alimento: 'Chicken breast, oven-roasted', energia_kcal: '131', fonte: 'USDA' },
     ];
     const r = await request(app).get('/api/diario/alimentos?q=teste').set('Authorization', `Bearer ${token()}`);
-    expect(r.body.map((x) => x.nome)).toEqual(['Carne bovina musculo sem gordura cozido', 'Couve-flor, cozido', 'Chicken breast, oven-roasted']);
+    expect(r.body.map((x) => x.nome)).toEqual(['Carne bovina músculo sem gordura cozido', 'Couve-flor, cozido', 'Chicken breast, oven-roasted']);
   });
 
   it('sem a coluna fonte (consulta antiga) o alimento é tratado como TACO', async () => {

@@ -163,9 +163,18 @@ function aplicarParametros(request, params) {
   return request;
 }
 
-/** "Carne-bovina-musculo-cozido" → "Carne bovina musculo cozido" (a TACO usa hífen no lugar de espaço). */
+/**
+ * "Carne-bovina-musculo-cozido" → "Carne bovina músculo cozido": a TACO usa hífen no lugar de espaço e veio sem
+ * acentos; as palavras comuns ganham o acento (a mesma lista das páginas públicas).
+ */
 function nomeLegivel(nome) {
-  return String(nome || '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+  return require('./tacoPublica').nomeBonito(nome);
+}
+
+/** Linha da base com o nome da TACO já legível (as outras bases já vêm escritas certo). */
+function comNomeLegivel(linha) {
+  if (!linha || (linha.fonte && linha.fonte !== 'TACO') || typeof linha.nome_alimento !== 'string') return linha;
+  return { ...linha, nome_alimento: nomeLegivel(linha.nome_alimento) };
 }
 
 /**
@@ -258,6 +267,7 @@ module.exports = {
   montarBusca,
   aplicarParametros,
   nomeLegivel,
+  comNomeLegivel,
   nomeParaSalvar,
   TACO_SEM_DADOS,
   SQL_COM_DADOS,

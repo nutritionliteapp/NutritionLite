@@ -12,7 +12,7 @@ const listarAlimentos = async (req, res) => {
 
     if (termo) {
       const { linhas } = await base.buscarPorNome(termo, { colunas: '*', top: LIMITE_BUSCA, regiao });
-      return res.status(200).json(linhas);
+      return res.status(200).json(linhas.map(base.comNomeLegivel));
     }
 
     const tabela = await base.tabela();
@@ -21,7 +21,7 @@ const listarAlimentos = async (req, res) => {
     const result = await base
       .aplicarParametros(pool.request(), filtro.params)
       .query(`SELECT * FROM ${tabela} WHERE ${base.SQL_COM_DADOS}${filtro.sql}`);
-    return res.status(200).json(result.recordset);
+    return res.status(200).json(result.recordset.map(base.comNomeLegivel));
   } catch (error) {
     console.error('Erro ao listar alimentos:', error);
     return res.status(500).json({ mensagem: 'Erro ao buscar alimentos no banco de dados.' });
@@ -41,7 +41,7 @@ const buscarAlimentosPorNome = async (req, res) => {
       top: LIMITE_BUSCA,
       regiao: req.query.regiao,
     });
-    return res.status(200).json(linhas);
+    return res.status(200).json(linhas.map(base.comNomeLegivel));
   } catch (error) {
     console.error('Erro ao buscar alimentos:', error);
     return res.status(500).json({ mensagem: 'Erro interno ao buscar alimento' });

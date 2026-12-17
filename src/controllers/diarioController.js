@@ -5,6 +5,7 @@ const repo = require('../services/diarioRepo');
 const base = require('../services/alimentosBase');
 const { validateQuantity, roundNutrient, scaleNutrient } = require('../services/nutritionCalculator');
 const { calcularSequencia, dicaDoDia } = require('../services/metasDiarias');
+const { carregarPreferencias } = require('./perfilCompletoController');
 
 const MAX_ITENS_POR_ENVIO = 30;
 const MAX_ITENS_FOTO = 12;
@@ -318,8 +319,8 @@ const analisarFoto = async (req, res) => {
 const obterDica = async (req, res) => {
   try {
     const hoje = repo.hojeBrasilia();
-    const resumo = await repo.resumoDoDia(req.usuario.id, hoje);
-    const dica = dicaDoDia(resumo.progresso, repo.horaBrasilia(), resumo.itens.length);
+    const [resumo, prefs] = await Promise.all([repo.resumoDoDia(req.usuario.id, hoje), carregarPreferencias(req.usuario.id)]);
+    const dica = dicaDoDia(resumo.progresso, repo.horaBrasilia(), resumo.itens.length, prefs);
     res.set('Cache-Control', 'no-store');
     return res.status(200).json({ dica, progresso: resumo.progresso });
   } catch (err) {
