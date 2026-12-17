@@ -62,6 +62,7 @@ describe('🧩 Testes de Usuário - Cadastro e Login', () => {
     nome: 'Teste User',
     email: `teste${Date.now()}@exemplo.com`,
     senha: 'Senha1234',
+    consentimento_saude: true,
   };
   let jwtToken;
 

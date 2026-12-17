@@ -9,7 +9,7 @@
     <script src="/scripts/theme.js"></script>
     <link rel="stylesheet" href="/css/tokens.css?v=20261210">
     <link href="/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/css/login.css?v=20261215">
+    <link rel="stylesheet" href="/css/login.css?v=20261220">
     <script src="/scripts/voltar.js"></script>
     <script src="/scripts/login.js?v=20261209" defer></script>
     <script src="/scripts/login-social.js" defer></script>
@@ -222,6 +222,10 @@
                         </div>
                         <p class="campo-dica" id="cad-senha-dica">Use pelo menos 8 caracteres, com letras e números.</p>
                     </div>
+                    <div class="consentimento">
+                        <input id="cad-consentimento" type="checkbox" name="consentimento" required>
+                        <label for="cad-consentimento">Autorizo o uso dos meus dados de saúde (peso, medidas, alimentação e alergias) para calcular minhas metas e personalizar o app, como explica a <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>. Posso apagar esses dados quando quiser.</label>
+                    </div>
                     <p id="msgCadastro" class="mensagem" role="status" aria-live="polite"></p>
                     <p id="ajudaCadastro" class="aceite" hidden>Não chegou em alguns minutos? Olhe a caixa de Spam ou escreva para <a href="mailto:__SUPORTE_EMAIL__">__SUPORTE_EMAIL__</a>.</p>
                     <p class="aceite">Ao criar sua conta você concorda com os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> e com a <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</p>
@@ -229,8 +233,8 @@
                     <div class="social">
                         <p>Ou crie a conta com</p>
                         <div class="social-icons">
-                            <a href="/api/auth/social/google" data-social="google"><i class="bx bxl-google" aria-hidden="true"></i>Google</a>
-                            <a href="/api/auth/social/facebook" data-social="facebook"><i class="bx bxl-facebook" aria-hidden="true"></i>Facebook</a>
+                            <a href="/api/auth/social/google" data-social="google" data-pede-consentimento><i class="bx bxl-google" aria-hidden="true"></i>Google</a>
+                            <a href="/api/auth/social/facebook" data-social="facebook" data-pede-consentimento><i class="bx bxl-facebook" aria-hidden="true"></i>Facebook</a>
                         </div>
                     </div>
                 </form>
@@ -238,6 +242,20 @@
 
         <script>
             NLEspera.acordarAoFocar(document.getElementById('formCadastro'));
+
+            // Criar a conta com Google/Facebook também precisa do aceite dos dados de saúde
+            document.querySelectorAll('[data-pede-consentimento]').forEach(function (link) {
+                link.addEventListener('click', function (e) {
+                    var caixa = document.getElementById('cad-consentimento');
+                    if (caixa.checked) return;
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    var msg = document.getElementById('msgCadastro');
+                    msg.textContent = 'Para criar a conta, marque a autorização de uso dos seus dados de saúde.';
+                    msg.className = 'mensagem erro';
+                    caixa.focus();
+                }, true);
+            });
 
             document.getElementById('formCadastro').addEventListener('submit', async function(event) {
                 event.preventDefault();
@@ -247,7 +265,8 @@
                 const data = {
                     nome: formData.get('nome'),
                     email: formData.get('email'),
-                    senha: formData.get('senha')
+                    senha: formData.get('senha'),
+                    consentimento_saude: form.elements.consentimento.checked
                 };
 
                 const msgCadastro = document.getElementById('msgCadastro');

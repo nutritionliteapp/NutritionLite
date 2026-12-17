@@ -180,7 +180,7 @@ describe('E-mail — normalização consistente (sem remover pontos de Gmail)', 
   test('cadastro grava o e-mail exatamente como será usado no login', async () => {
     const res = await request(app)
       .post('/api/usuarios/cadastro')
-      .send({ nome: 'Joao', email: 'Joao.Silva@Gmail.com', senha: 'Senha1234' });
+      .send({ nome: 'Joao', email: 'Joao.Silva@Gmail.com', senha: 'Senha1234', consentimento_saude: true });
 
     expect(res.status).toBe(201);
     const insert = mockState.queries.find((x) => x.q.includes('INSERT INTO usuarios'));
@@ -347,7 +347,7 @@ describe('Cadastro duplo simultâneo', () => {
   test('violação do índice único responde neutro (201) em vez de 500', async () => {
     const res = await request(app)
       .post('/api/usuarios/cadastro')
-      .send({ nome: 'Dup', email: 'duplicado@test.com', senha: 'Senha1234' });
+      .send({ nome: 'Dup', email: 'duplicado@test.com', senha: 'Senha1234', consentimento_saude: true });
 
     expect(res.status).toBe(201);
     expect(res.body.mensagem).toMatch(/Se o e-mail for elegível/);

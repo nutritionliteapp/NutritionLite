@@ -54,17 +54,24 @@ const cadastrarUsuario = async (req, res) => {
     const { token, hash } = generateTokenPair();
     const expira = new Date(Date.now() + 60 * 60 * 1000);
 
-    await pool
-      .request()
-      .input('nome', sql.VarChar, String(nome).trim().slice(0, 120))
-      .input('email', sql.VarChar, email)
-      .input('senha', sql.VarChar, senhaHash)
-      .input('token', sql.VarChar, hash)
-      .input('expira', sql.DateTime, expira)
-      .query(`
-        INSERT INTO usuarios (nome, email, senha_hash, data_cadastro, ultima_atualizacao, token_confirmacao, token_expira, email_confirmado)
-        VALUES (@nome, @email, @senha, GETDATE(), GETDATE(), @token, @expira, 0)
-      `);
+    const inserir = (comConsentimento) =>
+      pool
+        .request()
+        .input('nome', sql.VarChar, String(nome).trim().slice(0, 120))
+        .input('email', sql.VarChar, email)
+        .input('senha', sql.VarChar, senhaHash)
+        .input('token', sql.VarChar, hash)
+        .input('expira', sql.DateTime, expira)
+        .query(`
+          INSERT INTO usuarios (nome, email, senha_hash, data_cadastro, ultima_atualizacao, token_confirmacao, token_expira, email_confirmado${comConsentimento ? ', consentimento_saude_em' : ''})
+          VALUES (@nome, @email, @senha, GETDATE(), GETDATE(), @token, @expira, 0${comConsentimento ? ', SYSUTCDATETIME()' : ''})
+        `);
+    try {
+      await inserir(true); // a data do aceite fica guardada como prova do consentimento
+    } catch (err) {
+      if (!(err && err.number === 207)) throw err;
+      await inserir(false); // migration 014 ainda não aplicada
+    }
 
     try {
       await enviarEmailConfirmacao(email, nome, token);

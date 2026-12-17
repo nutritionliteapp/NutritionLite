@@ -29,6 +29,10 @@ const validarCadastroUsuario = [
     .isLength({ max: 254 })
     .withMessage('O email é demasiado longo'),
   senhaRules,
+  // LGPD art. 11, I: dados de saúde só com consentimento expresso
+  body('consentimento_saude')
+    .custom((v) => v === true || v === 'true')
+    .withMessage('Para criar a conta, marque a autorização de uso dos seus dados de saúde.'),
 ];
 
 const validarLogin = [
