@@ -211,13 +211,35 @@ describe('Todas as páginas', () => {
 });
 
 describe('Páginas legais (LGPD e termos)', () => {
-  test.each(['/privacidade', '/termos', '/cookies', '/reembolso'])('%s responde 200, com campos [COLCHETES] destacados e ano automático', async (rota) => {
+  test.each(['/privacidade', '/termos', '/cookies', '/reembolso'])('%s responde 200, com data e ano automático', async (rota) => {
     const r = await request(app).get(rota);
     expect(r.status).toBe(200);
-    expect(r.text).toContain('class="preencher"');
-    expect(r.text).toMatch(/\[[A-ZÇÃÕÉ][^\]]+\]/);
+    expect(r.text).toMatch(/Última atualização: \d{1,2} de [a-zç]+ de \d{4}/);
     expect(r.text).not.toContain('__ANO__');
     expect(r.text).toContain(`${new Date().getFullYear()} NutritionLite`);
+  });
+
+  test('nenhuma página legal tem campo por preencher, e o responsável está identificado', () => {
+    for (const pagina of ['privacidade', 'termos', 'cookies', 'reembolso']) {
+      expect(ler(`src/Views/${pagina}.html`)).not.toMatch(/class="preencher"|\[[A-ZÇÃÕÉ][^\]]+\]/);
+    }
+    expect(textoVisivel(ler('src/Views/privacidade.html'))).toMatch(/Controlador:\s+Miguel Fidelis de Jesus/);
+    expect(textoVisivel(ler('src/Views/termos.html'))).toContain('foro de Itapevi/SP');
+  });
+
+  test('nenhuma página legal publica CPF', () => {
+    for (const pagina of ['privacidade', 'termos', 'cookies', 'reembolso']) {
+      expect(ler(`src/Views/${pagina}.html`)).not.toMatch(/\d{3}\.\d{3}\.\d{3}-\d{2}|\bCPF\b/);
+    }
+  });
+
+  test('os textos dizem o que o serviço realmente faz: gratuito, hospedado no Render, prazos de guarda', () => {
+    expect(textoVisivel(ler('src/Views/termos.html'))).toMatch(/não há planos pagos/);
+    expect(textoVisivel(ler('src/Views/reembolso.html'))).toMatch(/não tem planos pagos, então não há valores a reembolsar/);
+    const privacidade = textoVisivel(ler('src/Views/privacidade.html'));
+    expect(privacidade).toContain('Render');
+    expect(privacidade).toMatch(/até 7 dias/);
+    expect(privacidade).toMatch(/até 90 dias/);
   });
 
   test('/termos.html redireciona para /termos', async () => {
@@ -351,11 +373,11 @@ describe('Páginas de cookies e reembolso', () => {
     expect(html).not.toMatch(/google-analytics|googletagmanager|fbq\(/i);
   });
 
-  test('/reembolso cita o arrependimento de 7 dias (CDC art. 49) e deixa a decisão de preços em [PREENCHER]', () => {
+  test('/reembolso cita o arrependimento de 7 dias (CDC art. 49) e não deixa nada por preencher', () => {
     const html = ler('src/Views/reembolso.html');
     expect(html).toMatch(/7 dias corridos/);
     expect(html).toMatch(/art\. 49/);
-    expect(html).toMatch(/class="preencher"/);
+    expect(html).not.toMatch(/class="preencher"/);
   });
 
   test('rodapé da landing liga para cookies e reembolso', () => {
