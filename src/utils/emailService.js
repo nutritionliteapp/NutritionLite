@@ -176,4 +176,37 @@ async function enviarEmailConfirmacao(email, nome, token) {
   return enviarEmail(email, 'Confirme seu e-mail - NutritionLite', html, text);
 }
 
-module.exports = { enviarEmail, enviarEmailConfirmacao, escapeHtml, separarRemetente, provedorApi };
+
+/** Lembrete para quem criou a conta há 7+ dias e não confirmou o e-mail. Link vale 24 h. */
+async function enviarLembreteConfirmacao(email, nome, token, linkParar) {
+  const link = `${urlBase()}/api/usuarios/confirmar-email/${token}`;
+  const { html, text } = renderEmail({
+    titulo: `Oi${nome ? ', ' + nome : ''}! Falta só um passo`,
+    preheader: 'Sua conta no NutritionLite ainda não foi ativada.',
+    paragrafos: [
+      'Você criou sua conta no NutritionLite, mas o e-mail ainda não foi confirmado. Sem isso não dá para entrar.',
+      'Confirme no botão abaixo e já entre. Este link vale por 24 horas.',
+    ],
+    botao: { texto: 'Confirmar e entrar', url: link },
+    rodape: `Não quer mais receber lembretes? Clique aqui: ${linkParar}`,
+  });
+  return enviarEmail(email, 'Falta confirmar seu e-mail no NutritionLite', html, text);
+}
+
+/** Lembrete para quem não anota nada há 7+ dias. */
+async function enviarLembreteVolta(email, nome, dias, linkParar) {
+  const { html, text } = renderEmail({
+    titulo: `${nome ? nome + ', faz' : 'Faz'} ${dias} dias que a gente não se vê`,
+    preheader: `Faz ${dias} dias que você não anota nada no NutritionLite.`,
+    paragrafos: [
+      `Faz ${dias} dias que você não registra sua alimentação no NutritionLite.`,
+      'Que tal anotar o que você comer hoje? Leva menos de um minuto e já mostra quanto falta para a sua meta do dia.',
+    ],
+    botao: { texto: 'Anotar minha alimentação de hoje', url: `${urlBase()}/diario` },
+    avisoLink: false,
+    rodape: `Não quer mais receber lembretes? Clique aqui: ${linkParar}`,
+  });
+  return enviarEmail(email, `Faz ${dias} dias que você não aparece no NutritionLite`, html, text);
+}
+
+module.exports = { enviarEmail, enviarEmailConfirmacao, enviarLembreteConfirmacao, enviarLembreteVolta, escapeHtml, separarRemetente, provedorApi };
