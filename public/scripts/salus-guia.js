@@ -323,7 +323,7 @@
     }
   }
 
-  var CSS_URL = '/css/salus-guia.css?v=20261215';
+  var CSS_URL = '/css/salus-guia.css?v=20261229';
   var cssPronto = null;
   function carregarCSS() {
     if (cssPronto) return cssPronto;
