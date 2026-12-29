@@ -189,14 +189,15 @@ describe('Front: avatar, sessão e barra flutuante', () => {
     expect(js).toMatch(/Bearer ' \+ atual/);
   });
 
-  test('a barra mobile tem botão central, cápsula ativa, folha "Mais" e respeita a área segura do aparelho', () => {
+  test('a barra mobile tem itens do mesmo tamanho, cápsula ativa, folha "Mais" e respeita a área segura do aparelho', () => {
     const css = ler('public', 'css', 'nav-mobile.css');
-    for (const trecho of ['.nl-fab', 'env(safe-area-inset-bottom)', '.nl-mais-folha', '.nl-mais-perfil', 'backdrop-filter', '@media (max-width: 768px)']) {
+    for (const trecho of ['env(safe-area-inset-bottom)', '.nl-mais-folha', '.nl-mais-perfil', 'backdrop-filter', '@media (max-width: 768px)']) {
       expect(css).toContain(trecho);
     }
     expect((css.match(/\{/g) || []).length).toBe((css.match(/\}/g) || []).length);
     const js = ler('public', 'scripts', 'nav-mobile.js');
-    expect(js).toContain("BOTAO_CENTRAL = '/rotulos'");
+    // Rótulos deixou de ser botão de destaque (29/12): nenhum item da barra é marcado como central.
+    expect(js).not.toContain("classList.add('nl-fab')");
     for (const v of ['home', 'dashboard', 'minhas-fichas', 'rotulos', 'diario', 'cardapio']) {
       expect(ler('src', 'Views', `${v}.html`)).toContain('/css/nav-mobile.css');
     }
