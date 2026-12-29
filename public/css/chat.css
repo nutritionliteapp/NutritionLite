@@ -272,3 +272,21 @@ button[type="submit"]:not(:disabled) {
     transform: translateX(-50%);
 }
 .chat-container { padding-bottom: 112px; }
+
+/* iPhone: 100vh do Safari conta a área atrás da barra de endereço, e o campo ficava escondido embaixo dela.
+   100dvh é a altura que de fato aparece. */
+body { height: 100dvh; }
+html.nl-anonimo body { height: calc(100dvh - 64px); }
+
+@media (max-width: 768px) {
+    /* O campo de mensagem fica acima da barra de navegação e respeita a borda de baixo do iPhone. */
+    .main-area { min-height: 0; }
+    .input-container { padding-bottom: 10px; }
+    /* Com o teclado aberto, a barra de navegação de baixo sai do caminho para o campo ficar visível. */
+    html.nl-teclado body { padding-bottom: 0 !important; }
+    html.nl-teclado .nl-sidebar { display: none !important; }
+    html.nl-teclado .sg-dica { display: none !important; }
+    /* Botões do topo menores para caber no celular. */
+    nav button { padding: 7px 12px; font-size: 0.8rem; }
+    #eco-mode { margin-left: 8px !important; }
+}

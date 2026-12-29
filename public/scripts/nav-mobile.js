@@ -1,5 +1,5 @@
 /*
- * Navegação do celular: barra inferior com 4 atalhos (o do meio, "Rótulos", vira botão de destaque)
+ * Navegação do celular: barra inferior com 4 atalhos do mesmo tamanho
  * + "Mais", uma folha com o resto do menu e o atalho para o perfil. O visual está em /css/nav-mobile.css.
  * No PC nada muda: a lista completa continua na lateral.
  *
@@ -10,7 +10,6 @@
   'use strict';
 
   var PRIMARIOS = ['/home', '/diario', '/rotulos', '/chat'];
-  var BOTAO_CENTRAL = '/rotulos';
 
   function caminhoDe(a) {
     try { return new URL(a.getAttribute('href'), location.origin).pathname.replace(/\/+$/, '') || '/'; }
@@ -49,7 +48,7 @@
       if (!a) return;
       var caminho = caminhoDe(a);
       a.addEventListener('click', vibrar);
-      if (caminho === BOTAO_CENTRAL) li.classList.add('nl-fab');
+      // Rótulos deixou de ser botão de destaque: todos os itens da barra têm o mesmo tamanho.
       if (PRIMARIOS.indexOf(caminho) === -1) {
         li.classList.add('nl-secundario');
         secundarios.push({
