@@ -50,7 +50,10 @@
   },
   "overrides": {
     "swagger-jsdoc": {
-      "glob": "^14.0.7"
+      "glob": "^15.0.21"
+    },
+    "@sentry/bundler-plugins": {
+      "glob": "^15.0.21"
     }
   }
 }
